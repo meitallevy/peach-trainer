@@ -22,10 +22,6 @@ import com.peachtrainer.app.training.PlacementSource
 import com.peachtrainer.app.training.PlannedSource
 import com.peachtrainer.app.training.Question
 import com.peachtrainer.app.training.planSession
-import com.peachtrainer.app.update.Release
-import com.peachtrainer.app.update.UpdateState
-import com.peachtrainer.app.update.Updater
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -92,7 +88,6 @@ data class Playing(val tune: Tune? = null, val tuneIndex: Int = -1)
 class TrainerViewModel(
     private val repository: Repository,
     private val player: SoundPlayer,
-    private val updater: Updater,
     installLessons: suspend () -> Unit,
 ) : ViewModel() {
     private val _screen = MutableStateFlow<Screen>(Screen.Path)
@@ -108,7 +103,6 @@ class TrainerViewModel(
     val editedLessons: StateFlow<Set<String>> = repository.editedLessons.shared(emptySet())
     val settings: StateFlow<Settings> = repository.settings.shared(Settings())
     val stats: StateFlow<Stats?> = repository.stats.shared(null)
-    val update: StateFlow<UpdateState> get() = updater.state
 
     private var sound: Job? = null
     private var autoAdvance: Job? = null
@@ -404,26 +398,6 @@ class TrainerViewModel(
     fun saveSettings(settings: Settings) {
         if (skill.value in settings.hidden) settings.skills.firstOrNull()?.let { _skill.value = it }
         viewModelScope.launch { repository.saveSettings(settings) }
-    }
-
-    fun checkForUpdateDaily() {
-        viewModelScope.launch {
-            if (now() - repository.lastUpdateCheck() < TimeUnit.DAYS.toMillis(1)) return@launch
-            checkForUpdate(quiet = true)
-        }
-    }
-
-    fun checkForUpdateNow() {
-        viewModelScope.launch { checkForUpdate(quiet = false) }
-    }
-
-    /** While an update is waiting, every start checks again, so the reminder doesn't disappear for a day. */
-    private suspend fun checkForUpdate(quiet: Boolean) {
-        if (updater.check(quiet) && update.value !is UpdateState.Available) repository.saveUpdateCheck()
-    }
-
-    fun install(release: Release) {
-        viewModelScope.launch { updater.downloadAndInstall(release) }
     }
 
     private fun <T> Flow<T>.shared(initial: T): StateFlow<T> = stateIn(viewModelScope, SharingStarted.Eagerly, initial)

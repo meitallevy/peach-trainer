@@ -49,7 +49,6 @@ import com.peachtrainer.app.data.PathStep
 import com.peachtrainer.app.lessons.Lesson
 import com.peachtrainer.app.music.NoteNames
 import com.peachtrainer.app.music.Skill
-import com.peachtrainer.app.update.UpdateState
 
 @Composable
 fun PathScreen(
@@ -57,12 +56,10 @@ fun PathScreen(
     skill: Skill,
     steps: List<PathStep>,
     names: NoteNames,
-    update: UpdateState,
     onSkill: (Skill) -> Unit,
     onOpen: (Lesson) -> Unit,
     onSkipTo: (Lesson) -> Unit,
     onSession: () -> Unit,
-    onUpdate: () -> Unit,
 ) {
     var locked by remember { mutableStateOf<Lesson?>(null) }
     val list = rememberLazyListState()
@@ -71,7 +68,6 @@ fun PathScreen(
 
     Box(Modifier.fillMaxSize()) {
         Column {
-            if (update is UpdateState.Available) UpdateBanner(update, onUpdate)
             if (skills.size > 1) SkillTabs(skills, skill, onSkill)
             Lessons(skill, steps, names, current, list) { if (it.unlocked) onOpen(it.lesson) else locked = it.lesson }
         }
@@ -131,22 +127,6 @@ private fun Lessons(skill: Skill, steps: List<PathStep>, names: NoteNames, curre
         itemsIndexed(steps, key = { _, step -> step.lesson.id }) { i, step ->
             PathRow(step, names, number = i + 1, isCurrent = i == current, isLast = i == steps.lastIndex, onClick = { onClick(step) })
         }
-    }
-}
-
-@Composable
-private fun UpdateBanner(update: UpdateState.Available, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 4.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Peach.Soft)
-            .clickable(onClick = onClick)
-            .padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text("Version ${update.release.version} is ready", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-        Text("See update", style = MaterialTheme.typography.labelLarge, color = Peach.OrangeDeep)
     }
 }
 

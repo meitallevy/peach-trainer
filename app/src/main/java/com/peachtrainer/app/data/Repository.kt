@@ -268,10 +268,6 @@ class Repository(
 
     suspend fun saveWelcomed() = save(WELCOMED to "true")
 
-    suspend fun lastUpdateCheck(): Long = dao.setting(LAST_UPDATE_CHECK)?.toLong() ?: 0
-
-    suspend fun saveUpdateCheck() = save(LAST_UPDATE_CHECK to now().toString())
-
     private suspend fun save(vararg values: Pair<String, String>) =
         dao.saveSettings(values.map { (name, value) -> SettingRow(name, value) })
 
@@ -288,6 +284,5 @@ class Repository(
         const val HIDDEN = "hidden_skills"
         const val CUSTOM = "custom_drill_"
         const val WELCOMED = "welcomed"
-        const val LAST_UPDATE_CHECK = "last_update_check"
     }
 }

@@ -44,8 +44,6 @@ import com.peachtrainer.app.music.NoteNaming
 import com.peachtrainer.app.music.Skill
 import com.peachtrainer.app.music.Transposition
 import com.peachtrainer.app.sound.Timbre
-import com.peachtrainer.app.update.Release
-import com.peachtrainer.app.update.UpdateState
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -187,14 +185,11 @@ private fun Figure(value: String, label: String, modifier: Modifier) {
 @Composable
 fun SettingsScreen(
     settings: Settings,
-    update: UpdateState,
     version: String,
     onChange: (Settings) -> Unit,
     onPlacement: () -> Unit,
     onExport: () -> Unit,
     onImport: () -> Unit,
-    onCheck: () -> Unit,
-    onInstall: (Release) -> Unit,
 ) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
@@ -261,7 +256,12 @@ fun SettingsScreen(
             ChunkyButton("Take the placement test", onPlacement, Modifier.fillMaxWidth(), quiet = true)
         }
         BackupCard(onExport, onImport)
-        UpdateCard(update, version, onCheck, onInstall)
+        Text(
+            "Version $version",
+            Modifier.align(Alignment.CenterHorizontally),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Peach.Quiet,
+        )
     }
 }
 
@@ -315,49 +315,3 @@ private fun BackupCard(onExport: () -> Unit, onImport: () -> Unit) {
         )
     }
 }
-
-@Composable
-private fun UpdateCard(update: UpdateState, version: String, onCheck: () -> Unit, onInstall: (Release) -> Unit) {
-    PeachCard {
-        Text("App updates", style = MaterialTheme.typography.titleLarge)
-        Text("You have version $version", style = MaterialTheme.typography.bodyMedium, color = Peach.Quiet)
-        Spacer(Modifier.height(12.dp))
-        when (update) {
-            UpdateState.Idle -> CheckButton(onCheck)
-            UpdateState.Checking -> Text("Checking GitHub…", style = MaterialTheme.typography.bodyLarge)
-            UpdateState.UpToDate -> {
-                Text("This is the newest version.", style = MaterialTheme.typography.bodyLarge)
-                Spacer(Modifier.height(12.dp))
-                CheckButton(onCheck)
-            }
-            UpdateState.NothingPublished -> {
-                Text("No published version was found on GitHub.", style = MaterialTheme.typography.bodyLarge)
-                Spacer(Modifier.height(12.dp))
-                CheckButton(onCheck)
-            }
-            is UpdateState.Available -> {
-                Text("Version ${update.release.version} is ready", style = MaterialTheme.typography.titleMedium)
-                if (update.release.notes.isNotEmpty()) {
-                    Text(update.release.notes, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyMedium)
-                }
-                Spacer(Modifier.height(12.dp))
-                ChunkyButton("Update", { onInstall(update.release) }, Modifier.fillMaxWidth())
-            }
-            is UpdateState.Downloading -> {
-                Text("Downloading, ${update.percent}%", style = MaterialTheme.typography.bodyLarge)
-                Spacer(Modifier.height(10.dp))
-                LinearProgressIndicator({ update.percent / 100f }, Modifier.fillMaxWidth(), color = Peach.Orange, trackColor = Peach.Line)
-            }
-            is UpdateState.Installing -> Text("Installing. The app will close when it’s done.", style = MaterialTheme.typography.bodyLarge)
-            is UpdateState.Failed -> {
-                Text(update.message, style = MaterialTheme.typography.bodyLarge, color = Peach.Bad)
-                Spacer(Modifier.height(12.dp))
-                val release = update.release
-                if (release == null) CheckButton(onCheck) else ChunkyButton("Try again", { onInstall(release) }, Modifier.fillMaxWidth())
-            }
-        }
-    }
-}
-
-@Composable
-private fun CheckButton(onCheck: () -> Unit) = ChunkyButton("Check now", onCheck, Modifier.fillMaxWidth(), quiet = true)

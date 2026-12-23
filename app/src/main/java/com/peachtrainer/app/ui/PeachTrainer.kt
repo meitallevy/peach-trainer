@@ -18,11 +18,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.peachtrainer.app.BuildConfig
 import com.peachtrainer.app.R
 import com.peachtrainer.app.music.Skill
-import com.peachtrainer.app.update.Release
 
 /** Things only the Android side of the app can do. */
 class DeviceActions(
-    val install: (Release) -> Unit,
     val exportBackup: () -> Unit,
     val importBackup: () -> Unit,
 )
@@ -67,7 +65,6 @@ private fun accentOf(screen: Screen, model: TrainerViewModel): Accent {
 private fun Content(screen: Screen, model: TrainerViewModel, actions: DeviceActions) {
     val paths by model.paths.collectAsStateWithLifecycle()
     val settings by model.settings.collectAsStateWithLifecycle()
-    val update by model.update.collectAsStateWithLifecycle()
     val playing by model.playing.collectAsStateWithLifecycle()
     val names = settings.names
 
@@ -80,12 +77,10 @@ private fun Content(screen: Screen, model: TrainerViewModel, actions: DeviceActi
                 skill = skill,
                 steps = paths[skill].orEmpty(),
                 names = names,
-                update = update,
                 onSkill = model::selectSkill,
                 onOpen = model::open,
                 onSkipTo = model::startCheck,
                 onSession = { model.start(Run.Session) },
-                onUpdate = { model.show(Screen.SettingsScreen) },
             )
         }
         Screen.Custom -> {
@@ -100,14 +95,11 @@ private fun Content(screen: Screen, model: TrainerViewModel, actions: DeviceActi
         }
         Screen.SettingsScreen -> SettingsScreen(
             settings = settings,
-            update = update,
             version = BuildConfig.VERSION_NAME,
             onChange = model::saveSettings,
             onPlacement = { model.start(Run.Placement) },
             onExport = actions.exportBackup,
             onImport = actions.importBackup,
-            onCheck = model::checkForUpdateNow,
-            onInstall = actions.install,
         )
         is Screen.LessonIntro -> LessonScreen(
             lesson = screen.lesson,

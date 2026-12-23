@@ -12,8 +12,6 @@ import com.peachtrainer.app.lessons.parseLessons
 import com.peachtrainer.app.music.Skill
 import com.peachtrainer.app.sound.SamplePlayer
 import com.peachtrainer.app.sound.SoundPlayer
-import com.peachtrainer.app.update.Updater
-import com.peachtrainer.app.update.Version
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -27,9 +25,6 @@ class PeachApp : Application() {
     }
     val repository by lazy { Repository(database.dao()) }
     val player: SoundPlayer by lazy { SamplePlayer(assets) }
-    val updater by lazy {
-        Updater(this, BuildConfig.UPDATE_REPO, checkNotNull(Version.parse(BuildConfig.VERSION_NAME)))
-    }
 
     suspend fun installLessons() = repository.installLessons(BuildConfig.VERSION_NAME, ::shippedLessons)
 

@@ -16,8 +16,6 @@ import com.peachtrainer.app.ui.DrillState
 import com.peachtrainer.app.ui.Run
 import com.peachtrainer.app.ui.Screen
 import com.peachtrainer.app.ui.TrainerViewModel
-import com.peachtrainer.app.update.Updater
-import com.peachtrainer.app.update.Version
 import java.time.Duration
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -52,7 +50,7 @@ class TrainerViewModelTest {
                 played += events to timbre
             }
         }
-        model = TrainerViewModel(repository, player, Updater(context, "none/none", Version(0, 1, 0))) {
+        model = TrainerViewModel(repository, player) {
             repository.installLessons("1") { shippedLessons.values.flatten() }
         }
         waitFor("the welcome") { model.screen.value == Screen.Welcome && model.paths.value.size == 5 }

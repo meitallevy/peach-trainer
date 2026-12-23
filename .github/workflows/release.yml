@@ -1,5 +1,5 @@
 # Tests, builds and signs the app, then publishes it as a GitHub release.
-# Installed apps find the release and offer it as an update.
+# The app doesn't look for new versions; download the APK from the release and install it.
 #
 # Before running: raise appVersion in app/build.gradle.kts and describe the changes in RELEASE_NOTES.md.
 # Needs one repository secret, SIGNING_KEY, holding "<password>:<base64 of the PKCS12 key file>".

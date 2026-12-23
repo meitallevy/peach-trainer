@@ -44,9 +44,6 @@ import com.peachtrainer.app.ui.StatsScreen
 import com.peachtrainer.app.ui.WelcomeScreen
 import com.peachtrainer.app.ui.accent
 import com.peachtrainer.app.ui.defaultCustomDrill
-import com.peachtrainer.app.update.Release
-import com.peachtrainer.app.update.UpdateState
-import com.peachtrainer.app.update.Version
 import java.time.LocalDate
 import org.junit.Rule
 import org.junit.Test
@@ -64,7 +61,6 @@ class ScreenshotTest {
     val compose = createComposeRule()
 
     private val names = NoteNames()
-    private val update = UpdateState.Available(Release(Version(1, 1, 0), "More lessons", "https://example.com/a.apk", "", 0))
 
     private fun lesson(id: String): Lesson = shippedLessons.values.flatten().first { it.id == id }
 
@@ -80,22 +76,22 @@ class ScreenshotTest {
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
     }
 
-    private fun path(skill: Skill, done: Int, update: UpdateState) = show(skill) {
+    private fun path(skill: Skill, done: Int) = show(skill) {
         val steps = shippedLessons.getValue(skill).mapIndexed { i, lesson ->
             PathStep(lesson, stars = if (i < done) 3 - i % 3 else 0, bestPercent = 0, skipped = false, unlocked = i <= done)
         }
-        PathScreen(Skill.entries, skill, steps, names, update, {}, {}, {}, {}, {})
+        PathScreen(Skill.entries, skill, steps, names, {}, {}, {}, {})
     }
 
     @Test
     fun pathOfNotes() {
-        path(Skill.NOTES, 2, update)
+        path(Skill.NOTES, 2)
         save("path-notes")
     }
 
     @Test
     fun pathOfChords() {
-        path(Skill.CHORDS, 5, UpdateState.Idle)
+        path(Skill.CHORDS, 5)
         save("path-chords")
     }
 
@@ -212,9 +208,9 @@ class ScreenshotTest {
 
     @Test
     fun settings() {
-        show { SettingsScreen(Settings(hidden = setOf(Skill.SCALES)), update, "1.0.0", {}, {}, {}, {}, {}, {}) }
+        show { SettingsScreen(Settings(hidden = setOf(Skill.SCALES)), "1.0.0", {}, {}, {}, {}) }
         save("settings-1")
-        compose.onAllNodesWithText("Update").onFirst().performScrollTo()
+        compose.onAllNodesWithText("Version 1.0.0").onFirst().performScrollTo()
         save("settings-2")
     }
 }
