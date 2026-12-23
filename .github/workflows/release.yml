@@ -1,0 +1,59 @@
+# Tests, builds and signs the app, then publishes it as a GitHub release.
+# Installed apps find the release and offer it as an update.
+#
+# Before running: raise appVersion in app/build.gradle.kts and describe the changes in RELEASE_NOTES.md.
+# Needs one repository secret, SIGNING_KEY, holding "<password>:<base64 of the PKCS12 key file>".
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Read the version
+        run: echo "VERSION=$(./gradlew -q :app:printVersion | tail -1)" >> "$GITHUB_ENV"
+      - name: Stop if this version is already published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "::error::v$VERSION is already published. Raise appVersion in app/build.gradle.kts first."
+            exit 1
+          fi
+      - name: Unpack the signing key
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          if [ -z "$SIGNING_KEY" ]; then
+            echo "::error::The SIGNING_KEY secret is missing."
+            exit 1
+          fi
+          password="${SIGNING_KEY%%:*}"
+          echo "::add-mask::$password"
+          printf '%s' "${SIGNING_KEY#*:}" | base64 -d > "$RUNNER_TEMP/peach.p12"
+          echo "SIGNING_KEY_FILE=$RUNNER_TEMP/peach.p12" >> "$GITHUB_ENV"
+          echo "SIGNING_KEY_PASSWORD=$password" >> "$GITHUB_ENV"
+      - name: Test and build
+        run: ./gradlew testDebugUnitTest assembleRelease
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk="peach-trainer-$VERSION.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
+          gh release create "v$VERSION" "$apk" --target "$GITHUB_SHA" --title "Peach Trainer $VERSION" --notes-file RELEASE_NOTES.md
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/peach.p12"

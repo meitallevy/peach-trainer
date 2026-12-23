@@ -1,0 +1,164 @@
+package com.peachtrainer.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.Typography
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.peachtrainer.app.R
+
+object Peach {
+    val Background = Color(0xFFFFF4EC)
+    val Card = Color.White
+    val Orange = Color(0xFFD9541E)
+    val OrangeDeep = Color(0xFFAB3D10)
+    val Soft = Color(0xFFFFE0CC)
+    val Fruit = Color(0xFFFF9A62)
+    val Ink = Color(0xFF3B2A22)
+    val Quiet = Color(0xFF7A6257)
+    val Line = Color(0xFFEBD9CD)
+    val Good = Color(0xFF2E7D4F)
+    val GoodSoft = Color(0xFFD5F0DF)
+    val Bad = Color(0xFFB3261E)
+    val BadSoft = Color(0xFFFBDCD9)
+    val Star = Color(0xFFF2A900)
+}
+
+@OptIn(ExperimentalTextApi::class)
+private val Nunito = FontFamily(
+    listOf(500, 700, 800).map { weight ->
+        Font(R.font.nunito, FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
+    },
+)
+
+private fun style(size: Int, line: Int, weight: Int = 500) =
+    TextStyle(fontFamily = Nunito, fontSize = size.sp, lineHeight = line.sp, fontWeight = FontWeight(weight))
+
+@Composable
+fun PeachTheme(content: @Composable () -> Unit) {
+    MaterialTheme(
+        colorScheme = lightColorScheme(
+            primary = Peach.Orange,
+            onPrimary = Color.White,
+            primaryContainer = Peach.Soft,
+            onPrimaryContainer = Peach.Ink,
+            secondaryContainer = Peach.Soft,
+            onSecondaryContainer = Peach.Ink,
+            background = Peach.Background,
+            onBackground = Peach.Ink,
+            surface = Peach.Card,
+            onSurface = Peach.Ink,
+            onSurfaceVariant = Peach.Quiet,
+            surfaceContainer = Peach.Card,
+            surfaceContainerHigh = Peach.Card,
+            surfaceContainerHighest = Peach.Line,
+            outline = Peach.Quiet,
+            outlineVariant = Peach.Line,
+            error = Peach.Bad,
+        ),
+        typography = Typography(
+            displaySmall = style(44, 50, 800),
+            headlineMedium = style(28, 34, 800),
+            headlineSmall = style(23, 29, 800),
+            titleLarge = style(20, 26, 800),
+            titleMedium = style(17, 23, 700),
+            bodyLarge = style(17, 25),
+            bodyMedium = style(15, 21),
+            labelLarge = style(17, 22, 800),
+            labelMedium = style(13, 17, 700),
+            labelSmall = style(12, 16, 700),
+        ),
+        content = content,
+    )
+}
+
+/** A chunky button that sinks when pressed. */
+@Composable
+fun ChunkyButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: Int? = null,
+    quiet: Boolean = false,
+    enabled: Boolean = true,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val shape = RoundedCornerShape(18.dp)
+    val face = if (quiet) Peach.Card else Peach.Orange
+    val edge = if (quiet) Peach.Line else Peach.OrangeDeep
+    val ink = if (quiet) Peach.Ink else Color.White
+    val fade = if (enabled) 1f else 0.45f
+    Box(
+        modifier
+            .clip(shape)
+            .background(edge.copy(alpha = fade))
+            .clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick),
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(bottom = 5.dp)
+                .offset(y = if (pressed) 4.dp else 0.dp)
+                .clip(shape)
+                .background(if (enabled) face else Peach.Background)
+                .border(1.5.dp, if (quiet || !enabled) Peach.Line else Color.Transparent, shape)
+                .heightIn(min = 54.dp)
+                .padding(horizontal = 18.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val color = if (enabled) ink else Peach.Quiet
+            if (icon != null) Icon(painterResource(icon), contentDescription = null, tint = color, modifier = Modifier.size(24.dp))
+            Text(text, style = MaterialTheme.typography.labelLarge, color = color, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+fun PeachCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val shape = RoundedCornerShape(22.dp)
+    Column(
+        modifier
+            .fillMaxWidth()
+            .shadow(2.dp, shape, ambientColor = Peach.OrangeDeep, spotColor = Peach.OrangeDeep)
+            .background(Peach.Card, shape)
+            .padding(18.dp),
+        content = content,
+    )
+}
