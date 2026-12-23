@@ -32,43 +32,47 @@ import androidx.compose.ui.unit.dp
 import com.peachtrainer.app.R
 import com.peachtrainer.app.lessons.Lesson
 import com.peachtrainer.app.lessons.Tune
-import com.peachtrainer.app.music.NoteNaming
-import com.peachtrainer.app.music.pitchClass
+import com.peachtrainer.app.music.Item
+import com.peachtrainer.app.music.NoteNames
+import com.peachtrainer.app.music.Skill
 
 @Composable
 fun LessonScreen(
     lesson: Lesson,
-    naming: NoteNaming,
+    names: NoteNames,
     playing: Playing?,
     onBack: () -> Unit,
-    onPlayNote: (Int) -> Unit,
+    onEdit: () -> Unit,
+    onPlayItem: (Item) -> Unit,
     onPlayTune: (Tune) -> Unit,
     onStart: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
-        IconButton(onBack, Modifier.padding(start = 8.dp, top = 8.dp)) {
-            Icon(painterResource(R.drawable.ic_back), "Back", tint = Peach.Ink)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp).padding(top = 8.dp), Arrangement.SpaceBetween) {
+            IconButton(onBack) { Icon(painterResource(R.drawable.ic_back), "Back", tint = Peach.Ink) }
+            IconButton(onEdit) { Icon(painterResource(R.drawable.ic_edit), "Change this lesson", tint = Peach.Quiet) }
         }
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Column {
-                Text(lesson.title, style = MaterialTheme.typography.headlineMedium)
+                Text(lesson.displayTitle(names), style = MaterialTheme.typography.headlineMedium)
                 if (lesson.mood.isNotEmpty()) {
-                    Text(lesson.mood, style = MaterialTheme.typography.titleMedium, color = Peach.OrangeDeep)
+                    Text(lesson.mood, style = MaterialTheme.typography.titleMedium, color = LocalAccent.current.deep)
                 }
             }
-            if (lesson.newNotes.isNotEmpty()) {
+            val items = lesson.skill.items.filter { it.id in lesson.newItems }
+            for (pair in items.chunked(2)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    for (note in lesson.newNotes) {
-                        ChunkyButton("Hear ${naming.name(note)}", { onPlayNote(note) }, Modifier.weight(1f), icon = R.drawable.ic_sound, quiet = true)
+                    for (item in pair) {
+                        ChunkyButton(item.name(names), { onPlayItem(item) }, Modifier.weight(1f), icon = R.drawable.ic_sound, quiet = true)
                     }
                 }
             }
             Text(lesson.explanation, style = MaterialTheme.typography.bodyLarge)
             for (tune in lesson.tunes) {
-                TuneCard(tune, naming, playing?.takeIf { it.tune == tune }?.tuneIndex, { onPlayTune(tune) })
+                TuneCard(tune, lesson.skill, names, playing?.takeIf { it.tune == tune }?.tuneIndex, { onPlayTune(tune) })
             }
             Spacer(Modifier.height(8.dp))
         }
@@ -78,16 +82,18 @@ fun LessonScreen(
 
 /** A tune drawn as bubbles that rise and fall with the melody. */
 @Composable
-private fun TuneCard(tune: Tune, naming: NoteNaming, active: Int?, onPlay: () -> Unit) {
+private fun TuneCard(tune: Tune, skill: Skill, names: NoteNames, active: Int?, onPlay: () -> Unit) {
     PeachCard {
         Text(tune.name, style = MaterialTheme.typography.titleLarge)
         Text(
-            "Listen for ${naming.name(tune.note)}, shown in orange",
+            "Listen for ${skill.item(tune.item).phrase(names)} in the coloured notes",
             style = MaterialTheme.typography.bodyMedium,
             color = Peach.Quiet,
         )
         Spacer(Modifier.height(14.dp))
         val notes = tune.notes()
+        val marked = tune.markedNotes(skill)
+        val accent = LocalAccent.current
         val low = notes.min()
         val span = (notes.max() - low).coerceAtLeast(1)
         BoxWithConstraints(Modifier.fillMaxWidth().height(132.dp)) {
@@ -108,18 +114,18 @@ private fun TuneCard(tune: Tune, naming: NoteNaming, active: Int?, onPlay: () ->
                 }
             }
             notes.forEachIndexed { i, midi ->
-                val isTarget = pitchClass(midi) == tune.note
+                val isTarget = i in marked
                 val color = when {
                     i == active -> Peach.Ink
-                    isTarget -> Peach.Orange
-                    else -> Peach.Soft
+                    isTarget -> accent.main
+                    else -> accent.soft
                 }
                 Box(
                     Modifier.offset(x(i), y(i)).size(bubble).background(color, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        naming.name(midi),
+                        names[midi],
                         style = MaterialTheme.typography.labelMedium,
                         color = if (isTarget || i == active) Color.White else Peach.Ink,
                         softWrap = false,

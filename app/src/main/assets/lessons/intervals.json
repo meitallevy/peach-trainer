@@ -1,0 +1,203 @@
+[
+  {
+    "id": "intervals-octave",
+    "skill": "INTERVALS",
+    "mood": "The same note, higher",
+    "explanation": "An interval is the distance between two notes. The octave is the easiest to hear: the second note sounds like the first one again, only higher. In this lesson you only decide whether you hear an octave or something smaller.",
+    "tunes": [
+      {"name": "Take Me Out to the Ball Game", "item": "12", "melody": ["60:2", "72:1", "69:1", "67:1", "64:1", "67:3", "62:3"], "marked": [0, 1], "beatMs": 380}
+    ],
+    "newItems": ["12"],
+    "items": ["12"],
+    "yesNoQuestions": 20
+  },
+  {
+    "id": "intervals-fifth",
+    "skill": "INTERVALS",
+    "mood": "Open and strong",
+    "explanation": "The perfect 5th is wide, open and very stable. It is the leap at the start of many fanfares, and it sounds neither happy nor sad. An octave blends into one sound; a fifth still leaves two clear notes.",
+    "tunes": [
+      {"name": "Twinkle, Twinkle, Little Star", "item": "7", "melody": ["60:1", "60:1", "67:1", "67:1", "69:1", "69:1", "67:2"], "marked": [1, 2]}
+    ],
+    "newItems": ["7"],
+    "items": ["7", "12"]
+  },
+  {
+    "id": "intervals-major-third",
+    "skill": "INTERVALS",
+    "mood": "Bright and friendly",
+    "explanation": "The major 3rd is the bright, friendly step that makes a major chord sound happy. It is much smaller than a fifth. Try singing the note in between: there is exactly one scale step to fill in.",
+    "tunes": [
+      {"name": "When the Saints Go Marching In", "item": "4", "melody": ["60:1", "64:1", "65:1", "67:4"], "marked": [0, 1], "beatMs": 380}
+    ],
+    "newItems": ["4"],
+    "items": ["4", "7", "12"]
+  },
+  {
+    "id": "intervals-minor-third",
+    "skill": "INTERVALS",
+    "mood": "Gentle and sad",
+    "explanation": "Make the major 3rd half a step smaller and the light goes down. The minor 3rd sounds gentle or sad. Telling the two thirds apart is one of the most useful skills in ear training, so take your time here.",
+    "tunes": [
+      {"name": "Greensleeves", "item": "3", "melody": ["69:1", "72:2", "74:1", "76:1.5", "77:0.5", "76:1", "74:2"], "marked": [0, 1], "beatMs": 400}
+    ],
+    "newItems": ["3"],
+    "items": ["3", "4", "7", "12"]
+  },
+  {
+    "id": "intervals-fourth",
+    "skill": "INTERVALS",
+    "mood": "A call to start",
+    "explanation": "The perfect 4th sounds like a beginning. Many songs use it to step from the pickup onto the first strong beat. It is just a little narrower than the fifth and wants to rest on its upper note.",
+    "tunes": [
+      {"name": "Amazing Grace", "item": "5", "melody": ["67:1", "72:2", "76:0.5", "72:0.5", "76:2", "74:1", "72:2"], "marked": [0, 1], "beatMs": 520}
+    ],
+    "newItems": ["5"],
+    "items": ["3", "4", "5", "7", "12"]
+  },
+  {
+    "id": "intervals-check-1",
+    "skill": "INTERVALS",
+    "title": "First intervals",
+    "explanation": "This checkpoint mixes the thirds, the fourth, the fifth and the octave. If you are unsure, sing the first note, then slide up to the second and feel how far you travel.",
+    "items": ["3", "4", "5", "7", "12"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "intervals-seconds",
+    "skill": "INTERVALS",
+    "mood": "Small steps",
+    "explanation": "These are the two smallest steps. The major 2nd is an ordinary step of a scale. The minor 2nd is the tightest interval there is, tense and close, like a shark approaching.",
+    "tunes": [
+      {"name": "Frère Jacques", "item": "2", "melody": ["60:1", "62:1", "64:1", "60:1"], "marked": [0, 1]},
+      {"name": "Ode to Joy", "item": "1", "melody": ["64:1", "64:1", "65:1", "67:1", "67:1", "65:1", "64:1", "62:1"], "marked": [1, 2]}
+    ],
+    "newItems": ["2", "1"],
+    "items": ["1", "2", "3", "4", "5", "7", "12"]
+  },
+  {
+    "id": "intervals-sixths",
+    "skill": "INTERVALS",
+    "mood": "Wide and lyrical",
+    "explanation": "Sixths are wide and singable. The major 6th is sunny, like the start of an old folk song. The minor 6th has the same reach but a bittersweet colour. A sixth is one step wider than a fifth.",
+    "tunes": [
+      {"name": "My Bonnie Lies over the Ocean", "item": "9", "melody": ["67:1", "76:1.5", "74:0.5", "72:1", "74:1", "72:1", "69:1", "67:1", "64:3"], "marked": [0, 1], "beatMs": 400},
+      {"name": "The Entertainer", "item": "8", "melody": ["62:0.5", "63:0.5", "64:0.5", "72:1", "64:0.5", "72:1", "64:0.5", "72:2"], "marked": [2, 3], "beatMs": 420}
+    ],
+    "newItems": ["9", "8"],
+    "items": ["1", "2", "3", "4", "5", "7", "8", "9", "12"]
+  },
+  {
+    "id": "intervals-sevenths",
+    "skill": "INTERVALS",
+    "mood": "Almost an octave",
+    "explanation": "Sevenths nearly reach the octave and stop short. The major 7th is only half a step away from it and sounds sharp and yearning. The minor 7th is a little smaller, softer and bluesy.",
+    "newItems": ["10", "11"],
+    "items": ["1", "2", "3", "4", "5", "7", "8", "9", "10", "11", "12"]
+  },
+  {
+    "id": "intervals-tritone",
+    "skill": "INTERVALS",
+    "mood": "Unsettled",
+    "explanation": "The tritone cuts the octave exactly in half. It sounds unsettled, as if the floor were missing. It sits between the perfect 4th and the perfect 5th, but has none of their calm.",
+    "newItems": ["6"],
+    "items": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]
+  },
+  {
+    "id": "intervals-check-up",
+    "skill": "INTERVALS",
+    "title": "All intervals going up",
+    "explanation": "All twelve intervals, always going up. Decide first whether the leap is small, medium or wide. Then choose between the two or three that are left.",
+    "items": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "intervals-down-1",
+    "skill": "INTERVALS",
+    "title": "Stable intervals going down",
+    "mood": "Falling and firm",
+    "explanation": "Now the second note is lower. A falling interval feels quite different from a rising one, so it deserves its own practice. Start with the three stable ones.",
+    "tunes": [
+      {"name": "Minuet in G", "item": "7", "melody": ["74:1", "67:0.5", "69:0.5", "71:0.5", "72:0.5", "74:1", "67:1", "67:1"], "marked": [0, 1], "beatMs": 560},
+      {"name": "O Come, All Ye Faithful", "item": "5", "melody": ["67:1", "67:2", "62:1", "67:1", "69:2", "62:2"], "marked": [1, 2], "beatMs": 420}
+    ],
+    "newItems": ["12", "7", "5"],
+    "items": ["5", "7", "12"],
+    "play": ["DOWN"]
+  },
+  {
+    "id": "intervals-down-2",
+    "skill": "INTERVALS",
+    "title": "Thirds going down",
+    "mood": "Falling softly",
+    "explanation": "Falling thirds are everywhere in songs, and children call to each other with the minor one. The major 3rd falls firmly. The minor 3rd falls softly.",
+    "tunes": [
+      {"name": "Beethoven’s Fifth", "item": "4", "melody": ["67:0.5", "67:0.5", "67:0.5", "63:3"], "marked": [2, 3]},
+      {"name": "The Star-Spangled Banner", "item": "3", "melody": ["67:0.75", "64:0.25", "60:1", "64:1", "67:1", "72:2"], "marked": [0, 1], "beatMs": 560}
+    ],
+    "newItems": ["4", "3"],
+    "items": ["3", "4", "5", "7", "12"],
+    "play": ["DOWN"]
+  },
+  {
+    "id": "intervals-down-3",
+    "skill": "INTERVALS",
+    "title": "Seconds going down",
+    "mood": "Steps and sighs",
+    "explanation": "Small steps downwards. The major 2nd is a relaxed step. The minor 2nd is a sigh, and it often lands on a note that feels like home.",
+    "tunes": [
+      {"name": "Mary Had a Little Lamb", "item": "2", "melody": ["64:1", "62:1", "60:1", "62:1", "64:1", "64:1", "64:2"], "marked": [0, 1], "beatMs": 420},
+      {"name": "Für Elise", "item": "1", "melody": ["76:0.5", "75:0.5", "76:0.5", "75:0.5", "76:0.5", "71:0.5", "74:0.5", "72:0.5", "69:1.5"], "marked": [0, 1]}
+    ],
+    "newItems": ["2", "1"],
+    "items": ["1", "2", "3", "4", "5", "7", "12"],
+    "play": ["DOWN"]
+  },
+  {
+    "id": "intervals-down-4",
+    "skill": "INTERVALS",
+    "title": "Wide leaps going down",
+    "mood": "Deep drops",
+    "explanation": "The wide leaps, going down. The minor 6th drops with a heavy heart and the major 6th more lightly. The sevenths fall almost to the octave, and the tritone still refuses to settle.",
+    "newItems": ["8", "9", "6", "10", "11"],
+    "items": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+    "play": ["DOWN"]
+  },
+  {
+    "id": "intervals-check-down",
+    "skill": "INTERVALS",
+    "title": "All intervals going down",
+    "explanation": "All twelve intervals, always going down. If one is hard, sing it backwards from the low note to the high one. You already know it that way.",
+    "items": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+    "play": ["DOWN"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "intervals-together-1",
+    "skill": "INTERVALS",
+    "title": "Together: smooth",
+    "mood": "Blended",
+    "explanation": "Both notes now sound at the same time. Listen to the blend. The octave melts into one, the fifth is hollow and open, the thirds are sweet, and the fourth hangs slightly in the air.",
+    "items": ["3", "4", "5", "7", "12"],
+    "play": ["TOGETHER"]
+  },
+  {
+    "id": "intervals-together-2",
+    "skill": "INTERVALS",
+    "title": "Together: all",
+    "mood": "Smooth and rough",
+    "explanation": "Now the rougher blends join in. Seconds grind, sevenths buzz, and the tritone sounds like a warning. Notice how rough the sound is before you think about its size.",
+    "items": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+    "play": ["TOGETHER"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "intervals-any",
+    "skill": "INTERVALS",
+    "title": "Any direction",
+    "explanation": "Up, down or together, in any order. This is the last interval lesson, and it covers everything you need to follow a melody by ear.",
+    "items": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+    "play": ["UP", "DOWN", "TOGETHER"],
+    "yesNoQuestions": 0
+  }
+]

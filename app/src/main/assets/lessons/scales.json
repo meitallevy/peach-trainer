@@ -1,0 +1,109 @@
+[
+  {
+    "id": "scales-major",
+    "skill": "SCALES",
+    "mood": "Do, re, mi",
+    "explanation": "A scale is a staircase of notes from one octave to the next. The major scale is the familiar do-re-mi. It sounds bright and complete. Here you only decide whether you hear it or not.",
+    "newItems": ["major"],
+    "items": ["major"],
+    "yesNoQuestions": 20
+  },
+  {
+    "id": "scales-minor",
+    "skill": "SCALES",
+    "mood": "Sad and calm",
+    "explanation": "The natural minor scale lowers the 3rd, 6th and 7th steps. The third note tells you first: if the opening three notes sound sad, you are in minor.",
+    "newItems": ["minor"],
+    "items": ["major", "minor"]
+  },
+  {
+    "id": "scales-harmonic",
+    "skill": "SCALES",
+    "mood": "Dramatic",
+    "explanation": "Harmonic minor is natural minor with a raised 7th. That leaves a large gap just before the top, and the gap gives the scale its dramatic, eastern flavour.",
+    "newItems": ["harmonic"],
+    "items": ["major", "minor", "harmonic"]
+  },
+  {
+    "id": "scales-melodic",
+    "skill": "SCALES",
+    "mood": "Sad, then bright",
+    "explanation": "Melodic minor starts out sad and ends bright. Only the 3rd is low; the upper half is the same as in major. Listen for the change of mood halfway up.",
+    "newItems": ["melodic"],
+    "items": ["major", "minor", "harmonic", "melodic"]
+  },
+  {
+    "id": "scales-check-1",
+    "skill": "SCALES",
+    "title": "Major and minors",
+    "explanation": "Major and the three minor scales. Check the third note first, and then listen to the last steps before the top.",
+    "items": ["major", "minor", "harmonic", "melodic"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "scales-pentatonic",
+    "skill": "SCALES",
+    "title": "Pentatonics",
+    "mood": "Open, no clashes",
+    "explanation": "Pentatonic scales have only five notes and no half steps, so nothing clashes. The major one is sunny and folk-like. The minor one is the sound of rock guitar solos.",
+    "newItems": ["major-pentatonic", "minor-pentatonic"],
+    "items": ["major", "minor", "major-pentatonic", "minor-pentatonic"]
+  },
+  {
+    "id": "scales-blues",
+    "skill": "SCALES",
+    "mood": "Gritty",
+    "explanation": "The blues scale is minor pentatonic with one extra note squeezed into the middle. That short run of half steps is the blue note, and it gives the scale its growl.",
+    "newItems": ["blues"],
+    "items": ["major-pentatonic", "minor-pentatonic", "blues"]
+  },
+  {
+    "id": "scales-dorian-mixolydian",
+    "skill": "SCALES",
+    "mood": "Folk and rock",
+    "explanation": "Dorian is a minor scale with a bright 6th: sad, but hopeful. Mixolydian is a major scale with a low 7th: happy, but not quite finished. Many folk and rock songs use them.",
+    "newItems": ["dorian", "mixolydian"],
+    "items": ["major", "minor", "dorian", "mixolydian"]
+  },
+  {
+    "id": "scales-check-2",
+    "skill": "SCALES",
+    "title": "Familiar scales",
+    "explanation": "A checkpoint on everything so far. Count roughly how many notes you hear. Five or six points to a pentatonic or blues scale, and seven to all the others.",
+    "items": ["major", "minor", "harmonic", "melodic", "major-pentatonic", "minor-pentatonic", "blues", "dorian", "mixolydian"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "scales-phrygian-lydian",
+    "skill": "SCALES",
+    "mood": "Flamenco and floating",
+    "explanation": "Phrygian is a minor scale that starts with a half step, like flamenco. Lydian is a major scale with a raised 4th, and it seems to float. Listen near the start for Phrygian and in the middle for Lydian.",
+    "newItems": ["phrygian", "lydian"],
+    "items": ["dorian", "mixolydian", "phrygian", "lydian"]
+  },
+  {
+    "id": "scales-whole-chromatic",
+    "skill": "SCALES",
+    "mood": "Perfectly even",
+    "explanation": "These two are perfectly even. The whole tone scale moves only in large steps and feels like a dream. The chromatic scale plays every key and feels like a slow siren.",
+    "newItems": ["whole-tone", "chromatic"],
+    "items": ["major", "lydian", "whole-tone", "chromatic"]
+  },
+  {
+    "id": "scales-check-all",
+    "skill": "SCALES",
+    "title": "All scales",
+    "explanation": "All thirteen scales going up. Narrow it down step by step: how many notes, major or minor at the start, and what happens near the top.",
+    "items": ["major", "minor", "harmonic", "melodic", "major-pentatonic", "minor-pentatonic", "blues", "dorian", "mixolydian", "phrygian", "lydian", "whole-tone", "chromatic"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "scales-down",
+    "skill": "SCALES",
+    "title": "Going down",
+    "explanation": "The same scales from top to bottom. The clues arrive in the opposite order, so the 7th and 6th come first and the 3rd comes late.",
+    "items": ["major", "minor", "harmonic", "melodic", "major-pentatonic", "minor-pentatonic", "blues", "dorian", "mixolydian", "phrygian", "lydian"],
+    "play": ["DOWN"],
+    "yesNoQuestions": 0
+  }
+]

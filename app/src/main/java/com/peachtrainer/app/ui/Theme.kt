@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +26,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,6 +34,8 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -41,6 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.peachtrainer.app.R
+import com.peachtrainer.app.music.Skill
 
 object Peach {
     val Background = Color(0xFFFFF4EC)
@@ -58,6 +64,21 @@ object Peach {
     val BadSoft = Color(0xFFFBDCD9)
     val Star = Color(0xFFF2A900)
 }
+
+/** The colours of one trainer. */
+data class Accent(val main: Color, val deep: Color, val soft: Color, val light: Color)
+
+val Skill.accent: Accent
+    get() = when (this) {
+        Skill.NOTES -> Accent(Peach.Orange, Peach.OrangeDeep, Peach.Soft, Peach.Fruit)
+        Skill.INTERVALS -> Accent(Color(0xFF2C6DB2), Color(0xFF1D4E85), Color(0xFFD6E6F7), Color(0xFF7FB2E5))
+        Skill.CHORDS -> Accent(Color(0xFF8347A0), Color(0xFF5F3177), Color(0xFFEDDDF5), Color(0xFFBE8FD4))
+        Skill.SCALES -> Accent(Color(0xFF2E7D6B), Color(0xFF1E5A4D), Color(0xFFD3EDE6), Color(0xFF79BFAF))
+        Skill.PROGRESSIONS -> Accent(Color(0xFFB23A62), Color(0xFF842646), Color(0xFFF8DBE4), Color(0xFFE18BA7))
+    }
+
+/** The accent of the trainer on screen. Screens about all trainers use the peach one. */
+val LocalAccent = staticCompositionLocalOf { Skill.NOTES.accent }
 
 @OptIn(ExperimentalTextApi::class)
 private val Nunito = FontFamily(
@@ -77,6 +98,7 @@ fun PeachTheme(content: @Composable () -> Unit) {
             onPrimary = Color.White,
             primaryContainer = Peach.Soft,
             onPrimaryContainer = Peach.Ink,
+            secondary = Peach.Ink,
             secondaryContainer = Peach.Soft,
             onSecondaryContainer = Peach.Ink,
             background = Peach.Background,
@@ -120,8 +142,9 @@ fun ChunkyButton(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val shape = RoundedCornerShape(18.dp)
-    val face = if (quiet) Peach.Card else Peach.Orange
-    val edge = if (quiet) Peach.Line else Peach.OrangeDeep
+    val accent = LocalAccent.current
+    val face = if (quiet) Peach.Card else accent.main
+    val edge = if (quiet) Peach.Line else accent.deep
     val ink = if (quiet) Peach.Ink else Color.White
     val fade = if (enabled) 1f else 0.45f
     Box(
@@ -161,4 +184,48 @@ fun PeachCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
             .padding(18.dp),
         content = content,
     )
+}
+
+/** A small choice that can be on or off. */
+@Composable
+fun ChoiceChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, single: Boolean = false) {
+    val accent = LocalAccent.current
+    val shape = RoundedCornerShape(14.dp)
+    Box(
+        modifier
+            .clip(shape)
+            .background(if (selected) accent.main else accent.soft)
+            .then(
+                if (single) {
+                    Modifier.selectable(selected, role = Role.RadioButton, onClick = onClick)
+                } else {
+                    Modifier.toggleable(selected, role = Role.Checkbox, onValueChange = { onClick() })
+                },
+            )
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.titleMedium,
+            color = if (selected) Color.White else Peach.Ink,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+fun StepButton(sign: String, description: String, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .size(48.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (enabled) LocalAccent.current.soft else Peach.Background)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .clearAndSetSemantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(sign, style = MaterialTheme.typography.titleLarge, color = if (enabled) Peach.Ink else Peach.Quiet)
+    }
 }

@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.peachtrainer.app.music.NoteNames
 import com.peachtrainer.app.music.NoteNaming
 
 enum class KeyMark { CORRECT, WRONG }
@@ -31,7 +32,7 @@ enum class KeyMark { CORRECT, WRONG }
 @Composable
 fun PianoKeyboard(
     enabled: Collection<Int>,
-    naming: NoteNaming,
+    names: NoteNames,
     onKey: (note: Int) -> Unit,
     modifier: Modifier = Modifier,
     marks: Map<Int, KeyMark> = emptyMap(),
@@ -39,11 +40,11 @@ fun PianoKeyboard(
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val whiteWidth = maxWidth / WHITE.size
         WHITE.forEachIndexed { i, note ->
-            Key(note, whiteWidth, 210.dp, whiteWidth * i, false, note in enabled, marks[note], naming, onKey)
+            Key(note, whiteWidth, 210.dp, whiteWidth * i, false, note in enabled, marks[note], names, onKey)
         }
         val blackWidth = whiteWidth * 0.78f
         for ((note, afterWhite) in BLACK) {
-            Key(note, blackWidth, 124.dp, whiteWidth * afterWhite - blackWidth / 2, true, note in enabled, marks[note], naming, onKey)
+            Key(note, blackWidth, 124.dp, whiteWidth * afterWhite - blackWidth / 2, true, note in enabled, marks[note], names, onKey)
         }
     }
 }
@@ -57,7 +58,7 @@ private fun Key(
     black: Boolean,
     enabled: Boolean,
     mark: KeyMark?,
-    naming: NoteNaming,
+    names: NoteNames,
     onKey: (Int) -> Unit,
 ) {
     val shape = RoundedCornerShape(bottomStart = 10.dp, bottomEnd = 10.dp, topStart = 4.dp, topEnd = 4.dp)
@@ -75,7 +76,7 @@ private fun Key(
         black -> Color.White
         else -> Peach.Ink
     }
-    val name = naming.name(note)
+    val name = names[note]
     Box(
         Modifier
             .offset(x = x)
@@ -89,7 +90,7 @@ private fun Key(
             .semantics { contentDescription = name },
         contentAlignment = Alignment.BottomCenter,
     ) {
-        val style = if (naming == NoteNaming.SOLFEGE) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelLarge
+        val style = if (names.naming == NoteNaming.SOLFEGE) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelLarge
         Text(name, Modifier.padding(bottom = 12.dp), color = ink, style = style, maxLines = 1, softWrap = false)
     }
 }

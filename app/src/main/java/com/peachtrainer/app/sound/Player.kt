@@ -12,17 +12,25 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-interface SoundPlayer {
-    /** Plays the notes and returns when they have finished. Cancelling stops the sound. */
-    suspend fun play(events: List<NoteEvent>)
+enum class Timbre(val label: String, val folder: String) {
+    PIANO("Piano", "piano"),
+    GUITAR("Guitar", "guitar"),
+    CELLO("Cello", "cello"),
+    CLARINET("Clarinet", "clarinet"),
+    TRUMPET("Trumpet", "trumpet"),
 }
 
-class PianoPlayer(private val assets: AssetManager) : SoundPlayer {
-    private var piano: Instrument? = null
+interface SoundPlayer {
+    /** Plays the notes and returns when they have finished. Cancelling stops the sound. */
+    suspend fun play(events: List<NoteEvent>, timbre: Timbre)
+}
+
+class SamplePlayer(private val assets: AssetManager) : SoundPlayer {
+    private val loaded = mutableMapOf<Timbre, Instrument>()
     private val loading = Mutex()
 
-    override suspend fun play(events: List<NoteEvent>) = withContext(Dispatchers.Default) {
-        val sound = mix(piano(), events)
+    override suspend fun play(events: List<NoteEvent>, timbre: Timbre) = withContext(Dispatchers.Default) {
+        val sound = mix(instrument(timbre), events)
         if (sound.isEmpty()) return@withContext
         val track = AudioTrack.Builder()
             .setAudioAttributes(
@@ -50,8 +58,8 @@ class PianoPlayer(private val assets: AssetManager) : SoundPlayer {
         }
     }
 
-    private suspend fun piano(): Instrument = loading.withLock {
-        piano ?: withContext(Dispatchers.IO) { loadInstrument(assets, "sounds/piano") }.also { piano = it }
+    private suspend fun instrument(timbre: Timbre): Instrument = loading.withLock {
+        loaded.getOrPut(timbre) { withContext(Dispatchers.IO) { loadInstrument(assets, "sounds/${timbre.folder}") } }
     }
 }
 

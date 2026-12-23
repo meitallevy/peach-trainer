@@ -1,0 +1,113 @@
+[
+  {
+    "id": "progressions-authentic-half",
+    "skill": "PROGRESSIONS",
+    "title": "Full stop or comma",
+    "mood": "Finished or waiting",
+    "explanation": "Chords are numbered by the step of the scale they stand on. I is home and V pulls back to it. An authentic cadence ends V to I, like a full stop. A half cadence ends on V, like a comma.",
+    "newItems": ["authentic", "half"],
+    "items": ["authentic", "half"]
+  },
+  {
+    "id": "progressions-plagal",
+    "skill": "PROGRESSIONS",
+    "title": "Plagal cadence",
+    "mood": "Amen",
+    "explanation": "The plagal cadence goes from IV to I. It comes home too, but gently, like the “amen” at the end of a hymn. The authentic cadence arrives with more force.",
+    "newItems": ["plagal"],
+    "items": ["authentic", "half", "plagal"]
+  },
+  {
+    "id": "progressions-deceptive",
+    "skill": "PROGRESSIONS",
+    "title": "Deceptive cadence",
+    "mood": "A surprise",
+    "explanation": "V promises to go home and lands on vi instead. The last chord is minor where you expected major. That small surprise is the deceptive cadence.",
+    "newItems": ["deceptive"],
+    "items": ["authentic", "half", "plagal", "deceptive"]
+  },
+  {
+    "id": "progressions-check-cadences",
+    "skill": "PROGRESSIONS",
+    "title": "All cadences",
+    "explanation": "All four cadences. Listen only to the last chord: is it home, waiting, or a surprise? If it is home, ask how it got there.",
+    "items": ["authentic", "half", "plagal", "deceptive"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "progressions-1-4-5-1",
+    "skill": "PROGRESSIONS",
+    "mood": "Three-chord songs",
+    "explanation": "I, IV, V and back to I. Three major chords carry thousands of folk, country and rock songs. Follow the bass as it steps up from IV to V before it returns.",
+    "newItems": ["1-4-5-1"],
+    "items": ["authentic", "plagal", "1-4-5-1"]
+  },
+  {
+    "id": "progressions-1-5-6-4",
+    "skill": "PROGRESSIONS",
+    "mood": "The pop loop",
+    "explanation": "This is the pop progression of the last forty years. It starts at home, opens up on V, turns thoughtful on vi and lifts again on IV. It ends without closing, so it can loop for ever.",
+    "newItems": ["1-5-6-4"],
+    "items": ["1-4-5-1", "1-5-6-4"]
+  },
+  {
+    "id": "progressions-pop-turns",
+    "skill": "PROGRESSIONS",
+    "mood": "Same chords, new order",
+    "explanation": "The same four chords in other orders. I–vi–IV–V is the sweet sound of 1950s ballads. vi–IV–I–V begins on the minor chord, so it sounds darker from the start.",
+    "newItems": ["1-6-4-5", "6-4-1-5"],
+    "items": ["1-4-5-1", "1-5-6-4", "1-6-4-5", "6-4-1-5"]
+  },
+  {
+    "id": "progressions-check-pop",
+    "skill": "PROGRESSIONS",
+    "title": "Pop progressions",
+    "explanation": "Four progressions from popular music. Name the first chord, then the second. In most cases those two are enough to decide.",
+    "items": ["1-4-5-1", "1-5-6-4", "1-6-4-5", "6-4-1-5"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "progressions-2-5-1",
+    "skill": "PROGRESSIONS",
+    "mood": "The heart of jazz",
+    "explanation": "The most important progression in jazz. The bass falls in fifths, and the 7th chords melt into each other until the major 7th lands softly at home.",
+    "newItems": ["2-5-1"],
+    "items": ["1-4-5-1", "1-5-6-4", "2-5-1"]
+  },
+  {
+    "id": "progressions-turnarounds",
+    "skill": "PROGRESSIONS",
+    "title": "Turnarounds",
+    "mood": "Round and round",
+    "explanation": "A turnaround fills the end of a section and leads back to the start. Both of these end ii–V. One begins at home on I, and the other begins on the minor iii.",
+    "newItems": ["1-6-2-5", "3-6-2-5"],
+    "items": ["1-6-4-5", "2-5-1", "1-6-2-5", "3-6-2-5"]
+  },
+  {
+    "id": "progressions-check-jazz",
+    "skill": "PROGRESSIONS",
+    "title": "Pop and jazz",
+    "explanation": "Pop loops, ii–V–I and the turnarounds together. Listen for the third chord. IV sounds major and open, while ii sounds minor.",
+    "items": ["1-4-5-1", "1-5-6-4", "1-6-4-5", "6-4-1-5", "2-5-1", "1-6-2-5", "3-6-2-5"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "progressions-blues",
+    "skill": "PROGRESSIONS",
+    "title": "12-bar blues",
+    "mood": "Twelve bars",
+    "explanation": "Twelve bars, one chord for each: four bars that stay near I, two on IV, two back on I, then V, IV, I and V. The quick-change blues jumps to IV already in the second bar. The minor blues is dark all the way through.",
+    "newItems": ["blues", "quick-blues", "minor-blues"],
+    "items": ["blues", "quick-blues", "minor-blues"],
+    "yesNoQuestions": 4,
+    "questions": 12
+  },
+  {
+    "id": "progressions-check-all",
+    "skill": "PROGRESSIONS",
+    "title": "All progressions",
+    "explanation": "Every progression in the app. The blues gives itself away by its length. For the rest, trust the first two chords and the ending.",
+    "items": ["1-4-5-1", "1-5-6-4", "1-6-4-5", "6-4-1-5", "2-5-1", "1-6-2-5", "3-6-2-5", "blues", "quick-blues", "minor-blues"],
+    "yesNoQuestions": 0
+  }
+]

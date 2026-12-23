@@ -1,104 +1,179 @@
 [
   {
-    "id": "notes-c", "skill": "NOTES", "title": "C", "mood": "Home",
+    "id": "notes-c",
+    "skill": "NOTES",
+    "mood": "Home",
     "explanation": "C is where most beginners start, and it will be your home base. Listen to it a few times and let it settle. In this lesson you only decide one thing: is this C, or something else?",
-    "tunes": [{ "name": "Frère Jacques", "note": 0, "melody": ["60:1", "62:1", "64:1", "60:1", "60:1", "62:1", "64:1", "60:1"] }],
-    "newNotes": [0], "notes": [0], "yesNoQuestions": 20
+    "tunes": [
+      {"name": "Frère Jacques", "melody": ["60:1", "62:1", "64:1", "60:1", "60:1", "62:1", "64:1", "60:1"], "item": "0"}
+    ],
+    "yesNoQuestions": 20,
+    "newItems": ["0"],
+    "items": ["0"]
   },
   {
-    "id": "notes-g", "skill": "NOTES", "title": "G", "mood": "Open and steady",
+    "id": "notes-g",
+    "skill": "NOTES",
+    "mood": "Open and steady",
     "explanation": "G sits a perfect fifth above C. It sounds open and stable, like a held trumpet call. Next to C it feels higher and further away, but the two fit together easily.",
-    "tunes": [{ "name": "Twinkle, Twinkle, Little Star", "note": 7, "melody": ["60:1", "60:1", "67:1", "67:1", "69:1", "69:1", "67:2"] }],
-    "newNotes": [7], "notes": [0, 7]
+    "tunes": [
+      {"name": "Twinkle, Twinkle, Little Star", "melody": ["60:1", "60:1", "67:1", "67:1", "69:1", "69:1", "67:2"], "item": "7"}
+    ],
+    "newItems": ["7"],
+    "items": ["0", "7"]
   },
   {
-    "id": "notes-e", "skill": "NOTES", "title": "E", "mood": "Warm",
+    "id": "notes-e",
+    "skill": "NOTES",
+    "mood": "Warm",
     "explanation": "E lies between C and G. Together the three make a C major chord, and E is the note that makes it sound happy. Listen for something warm and sweet in the middle.",
-    "tunes": [{ "name": "Ode to Joy", "note": 4, "melody": ["64:1", "64:1", "65:1", "67:1", "67:1", "65:1", "64:1", "62:1"] }],
-    "newNotes": [4], "notes": [0, 4, 7]
+    "tunes": [
+      {"name": "Ode to Joy", "melody": ["64:1", "64:1", "65:1", "67:1", "67:1", "65:1", "64:1", "62:1"], "item": "4"}
+    ],
+    "newItems": ["4"],
+    "items": ["0", "4", "7"]
   },
   {
-    "id": "notes-d-a", "skill": "NOTES", "title": "D and A", "mood": "Wistful",
+    "id": "notes-d-a",
+    "skill": "NOTES",
+    "mood": "Wistful",
     "explanation": "D is the step just above C, and it wants to move. A is the step just above G, a little softer and sadder. The same song teaches both: it starts on D and leaps up to A.",
     "tunes": [
-      { "name": "Scarborough Fair", "note": 2, "melody": ["62:2", "62:1", "69:1", "69:1", "69:1", "64:1.5", "65:0.5", "64:1", "62:3"], "beatMs": 420 }
+      {"name": "Scarborough Fair", "melody": ["62:2", "62:1", "69:1", "69:1", "69:1", "64:1.5", "65:0.5", "64:1", "62:3"], "beatMs": 420, "item": "2"}
     ],
-    "newNotes": [2, 9], "notes": [0, 2, 4, 7, 9]
+    "newItems": ["2", "9"],
+    "items": ["0", "2", "4", "7", "9"]
   },
   {
-    "id": "notes-f-b", "skill": "NOTES", "title": "F and B", "mood": "Settled and restless",
+    "id": "notes-f-b",
+    "skill": "NOTES",
+    "mood": "Settled and restless",
     "explanation": "F is solid and gentle, one small step above E. B is the restless one: it sits right under C and pulls hard towards it. When a note makes you want to hear one more, think of B.",
     "tunes": [
-      { "name": "Old MacDonald", "note": 5, "melody": ["65:1", "65:1", "65:1", "60:1", "62:1", "62:1", "60:2"], "beatMs": 400 },
-      { "name": "Für Elise", "note": 11, "melody": ["76:0.5", "75:0.5", "76:0.5", "75:0.5", "76:0.5", "71:0.5", "74:0.5", "72:0.5", "69:1.5"] }
+      {"name": "Old MacDonald", "melody": ["65:1", "65:1", "65:1", "60:1", "62:1", "62:1", "60:2"], "beatMs": 400, "item": "5"},
+      {"name": "Für Elise", "melody": ["76:0.5", "75:0.5", "76:0.5", "75:0.5", "76:0.5", "71:0.5", "74:0.5", "72:0.5", "69:1.5"], "item": "11"}
     ],
-    "newNotes": [5, 11], "notes": [0, 2, 4, 5, 7, 9, 11]
+    "newItems": ["5", "11"],
+    "items": ["0", "2", "4", "5", "7", "9", "11"]
   },
   {
-    "id": "notes-check-white", "skill": "NOTES", "title": "All white keys",
+    "id": "notes-check-white",
+    "skill": "NOTES",
+    "title": "All white keys",
     "explanation": "You now know all seven white keys. This checkpoint mixes them evenly. If two of them keep trading places, replay them one after the other when the results appear.",
-    "notes": [0, 2, 4, 5, 7, 9, 11], "yesNoQuestions": 0
+    "yesNoQuestions": 0,
+    "items": ["0", "2", "4", "5", "7", "9", "11"]
   },
   {
-    "id": "notes-f-sharp", "skill": "NOTES", "title": "F sharp", "mood": "Bright",
+    "id": "notes-f-sharp",
+    "skill": "NOTES",
+    "mood": "Bright",
     "explanation": "F sharp is the first black key. It sits exactly halfway between one C and the next, and it sounds sharp and glittering. Take care not to mix it up with its neighbours F and G.",
-    "tunes": [{ "name": "Happy Birthday", "note": 6, "melody": ["62:0.75", "62:0.25", "64:1", "62:1", "67:1", "66:2"] }],
-    "newNotes": [6], "notes": [0, 2, 4, 5, 6, 7, 9, 11]
+    "tunes": [
+      {"name": "Happy Birthday", "melody": ["62:0.75", "62:0.25", "64:1", "62:1", "67:1", "66:2"], "item": "6"}
+    ],
+    "newItems": ["6"],
+    "items": ["0", "2", "4", "5", "6", "7", "9", "11"]
   },
   {
-    "id": "notes-b-flat", "skill": "NOTES", "title": "B flat", "mood": "Smooth",
+    "id": "notes-b-flat",
+    "skill": "NOTES",
+    "mood": "Smooth",
     "explanation": "B flat has a round, relaxed sound, and brass bands love it. Compare it with B: B strains upwards to C, while B flat is happy where it is.",
-    "tunes": [{ "name": "When the Saints Go Marching In", "note": 10, "melody": ["70:1", "74:1", "75:1", "77:4"], "beatMs": 380 }],
-    "newNotes": [10], "notes": [0, 2, 4, 5, 6, 7, 9, 10, 11]
+    "tunes": [
+      {"name": "When the Saints Go Marching In", "melody": ["70:1", "74:1", "75:1", "77:4"], "beatMs": 380, "item": "10"}
+    ],
+    "newItems": ["10"],
+    "items": ["0", "2", "4", "5", "6", "7", "9", "10", "11"]
   },
   {
-    "id": "notes-e-flat", "skill": "NOTES", "title": "E flat", "mood": "Dark",
+    "id": "notes-e-flat",
+    "skill": "NOTES",
+    "mood": "Dark",
     "explanation": "Lower E by half a step and the warmth turns serious. E flat is the long note at the end of the most famous four notes in music.",
-    "tunes": [{ "name": "Beethoven’s Fifth", "note": 3, "melody": ["67:0.5", "67:0.5", "67:0.5", "63:3"] }],
-    "newNotes": [3], "notes": [0, 2, 3, 4, 5, 6, 7, 9, 10, 11]
+    "tunes": [
+      {"name": "Beethoven’s Fifth", "melody": ["67:0.5", "67:0.5", "67:0.5", "63:3"], "item": "3"}
+    ],
+    "newItems": ["3"],
+    "items": ["0", "2", "3", "4", "5", "6", "7", "9", "10", "11"]
   },
   {
-    "id": "notes-a-flat-d-flat", "skill": "NOTES", "title": "A flat and D flat", "mood": "Soft and mysterious",
+    "id": "notes-a-flat-d-flat",
+    "skill": "NOTES",
+    "mood": "Soft and mysterious",
     "explanation": "These are the last two. A flat is soft and glowing, half a step above G. D flat leans on C from above and sounds a little mysterious. After this lesson you know all twelve notes.",
     "tunes": [
-      { "name": "Silent Night", "note": 8, "melody": ["68:1.5", "70:0.5", "68:1", "65:3"], "beatMs": 520 },
-      { "name": "Amazing Grace", "note": 1, "melody": ["56:1", "61:2", "65:0.5", "61:0.5", "65:2", "63:1", "61:2"], "beatMs": 520 }
+      {"name": "Silent Night", "melody": ["68:1.5", "70:0.5", "68:1", "65:3"], "beatMs": 520, "item": "8"},
+      {"name": "Amazing Grace", "melody": ["56:1", "61:2", "65:0.5", "61:0.5", "65:2", "63:1", "61:2"], "beatMs": 520, "item": "1"}
     ],
-    "newNotes": [1, 8], "notes": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    "newItems": ["1", "8"],
+    "items": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]
   },
   {
-    "id": "notes-check-all", "skill": "NOTES", "title": "All twelve notes",
+    "id": "notes-check-all",
+    "skill": "NOTES",
+    "title": "All twelve notes",
     "explanation": "Every key in the middle octave can come up now. Take your time. A slow right answer teaches your ear more than a fast guess.",
-    "notes": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "yesNoQuestions": 0
+    "yesNoQuestions": 0,
+    "items": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]
   },
   {
-    "id": "notes-low-white", "skill": "NOTES", "title": "Low white keys", "mood": "Deep",
+    "id": "notes-low-white",
+    "skill": "NOTES",
+    "title": "Low white keys",
+    "mood": "Deep",
     "explanation": "The same notes, one octave lower. A low C still has the character of C, only heavier. Listen for that character and not for how high or low the sound is.",
-    "notes": [0, 2, 4, 5, 7, 9, 11], "octaves": ["LOW"], "yesNoQuestions": 4
+    "octaves": ["LOW"],
+    "yesNoQuestions": 4,
+    "items": ["0", "2", "4", "5", "7", "9", "11"]
   },
   {
-    "id": "notes-low-all", "skill": "NOTES", "title": "All low notes", "mood": "Deep",
+    "id": "notes-low-all",
+    "skill": "NOTES",
+    "title": "All low notes",
+    "mood": "Deep",
     "explanation": "Now the black keys join in the low octave. Low notes that are close together blur easily, so replay the sound as often as you like before you answer.",
-    "notes": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "octaves": ["LOW"], "yesNoQuestions": 0
+    "octaves": ["LOW"],
+    "yesNoQuestions": 0,
+    "items": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]
   },
   {
-    "id": "notes-high-white", "skill": "NOTES", "title": "High white keys", "mood": "Light",
+    "id": "notes-high-white",
+    "skill": "NOTES",
+    "title": "High white keys",
+    "mood": "Light",
     "explanation": "One octave above the middle, the notes become light and clear. They also fade sooner. Try humming the note lower, where your ear already knows it.",
-    "notes": [0, 2, 4, 5, 7, 9, 11], "octaves": ["HIGH"], "yesNoQuestions": 4
+    "octaves": ["HIGH"],
+    "yesNoQuestions": 4,
+    "items": ["0", "2", "4", "5", "7", "9", "11"]
   },
   {
-    "id": "notes-high-all", "skill": "NOTES", "title": "All high notes", "mood": "Light",
+    "id": "notes-high-all",
+    "skill": "NOTES",
+    "title": "All high notes",
+    "mood": "Light",
     "explanation": "All twelve notes in the high octave. The moods you learned still hold: a bright F sharp, a dark E flat, a restless B.",
-    "notes": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "octaves": ["HIGH"], "yesNoQuestions": 0
+    "octaves": ["HIGH"],
+    "yesNoQuestions": 0,
+    "items": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]
   },
   {
-    "id": "notes-any-octave", "skill": "NOTES", "title": "Any octave",
+    "id": "notes-any-octave",
+    "skill": "NOTES",
+    "title": "Any octave",
     "explanation": "Low, middle and high notes now come in any order. Only the name of the note matters, whichever octave it is in.",
-    "notes": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "octaves": ["LOW", "MIDDLE", "HIGH"], "yesNoQuestions": 0
+    "octaves": ["LOW", "MIDDLE", "HIGH"],
+    "yesNoQuestions": 0,
+    "items": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]
   },
   {
-    "id": "notes-no-reference", "skill": "NOTES", "title": "Without the reference",
+    "id": "notes-no-reference",
+    "skill": "NOTES",
+    "title": "Without the reference",
     "explanation": "The final step. No C plays before the question, even if it is switched on in settings. Trust your memory of each note.",
-    "notes": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "octaves": ["LOW", "MIDDLE", "HIGH"], "yesNoQuestions": 0, "reference": false
+    "octaves": ["LOW", "MIDDLE", "HIGH"],
+    "yesNoQuestions": 0,
+    "reference": false,
+    "items": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]
   }
 ]

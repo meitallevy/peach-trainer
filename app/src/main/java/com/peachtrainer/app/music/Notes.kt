@@ -1,19 +1,35 @@
 package com.peachtrainer.app.music
 
+import kotlinx.serialization.Serializable
+
 /** How the twelve notes are written on screen. */
-enum class NoteNaming(val label: String, private val names: List<String>) {
+enum class NoteNaming(val label: String, val notes: List<String>) {
     FLATS("Flats", listOf("C", "D♭", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B")),
     SHARPS("Sharps", listOf("C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B")),
-    SOLFEGE("Do Re Mi", listOf("Do", "Re♭", "Re", "Mi♭", "Mi", "Fa", "Fa♯", "Sol", "La♭", "La", "Si♭", "Si"));
-
-    fun name(note: Int): String = names[pitchClass(note)]
+    SOLFEGE("Do Re Mi", listOf("Do", "Re♭", "Re", "Mi♭", "Mi", "Fa", "Fa♯", "Sol", "La♭", "La", "Si♭", "Si")),
 }
 
-/** The note without its octave: 0 is C, 11 is B. Works for MIDI numbers and pitch classes alike. */
+/** Instruments that write a different note from the one that sounds. */
+enum class Transposition(val label: String, val semitonesUp: Int) {
+    CONCERT("None", 0),
+    B_FLAT("B♭", 2),
+    E_FLAT("E♭", 9),
+    F("F", 7),
+}
+
+/** The user's way of naming notes. */
+data class NoteNames(
+    val naming: NoteNaming = NoteNaming.FLATS,
+    val transposition: Transposition = Transposition.CONCERT,
+) {
+    /** Works for MIDI numbers and for pitch classes. */
+    operator fun get(note: Int): String = naming.notes[pitchClass(note + transposition.semitonesUp)]
+}
+
+/** The note without its octave: 0 is C, 11 is B. */
 fun pitchClass(midi: Int): Int = Math.floorMod(midi, 12)
 
-fun isBlackKey(midi: Int): Boolean = pitchClass(midi) in setOf(1, 3, 6, 8, 10)
-
+@Serializable
 enum class Octave(val label: String, val lowestMidi: Int) {
     LOW("Low", 48),
     MIDDLE("Middle", 60),

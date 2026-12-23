@@ -1,5 +1,6 @@
 package com.peachtrainer.app.data
 
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -15,18 +16,28 @@ import kotlinx.coroutines.flow.Flow
 @Entity(tableName = "lessons")
 data class LessonRow(@PrimaryKey val id: String, val position: Int, val json: String)
 
+/** The user's changes to a lesson. An app update never touches them. */
+@Entity(tableName = "lesson_edits")
+data class LessonEditRow(
+    @PrimaryKey val lessonId: String,
+    /** The whole edited lesson, or null if only its place changed. */
+    val json: String? = null,
+    val position: Int? = null,
+)
+
 @Entity(tableName = "lesson_progress")
 data class ProgressRow(
     @PrimaryKey val lessonId: String,
     val stars: Int = 0,
     val bestPercent: Int = 0,
-    /** Opened by passing the quick check instead of the lesson. */
+    /** Opened by a check or the placement test instead of the lesson. */
     val skipped: Boolean = false,
 )
 
 @Entity(tableName = "sessions")
 data class SessionRow(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** The lesson, or one of the special names for runs that aren't about one lesson. */
     val lessonId: String,
     val startedAt: Long,
     val durationMs: Long = 0,
@@ -39,6 +50,7 @@ data class AnswerRow(
     val skill: String,
     /** The sound the question was about, such as "0" for C. */
     val item: String,
+    /** The root of the sound that played. */
     val midi: Int,
     val yesNo: Boolean,
     val given: String?,
@@ -59,7 +71,7 @@ data class MasteryRow(
 @Entity(tableName = "settings")
 data class SettingRow(@PrimaryKey val name: String, val value: String)
 
-data class Totals(val answers: Int, val correct: Int)
+data class SkillTotals(val skill: String, val answers: Int, val correct: Int)
 
 @Dao
 abstract class PeachDao {
@@ -78,6 +90,15 @@ abstract class PeachDao {
         insertLessons(rows)
     }
 
+    @Query("SELECT * FROM lesson_edits")
+    abstract fun lessonEdits(): Flow<List<LessonEditRow>>
+
+    @Query("SELECT * FROM lesson_edits WHERE lessonId = :lessonId")
+    abstract suspend fun lessonEdit(lessonId: String): LessonEditRow?
+
+    @Upsert
+    abstract suspend fun saveLessonEdits(rows: List<LessonEditRow>)
+
     @Query("SELECT * FROM lesson_progress")
     abstract fun progress(): Flow<List<ProgressRow>>
 
@@ -93,6 +114,9 @@ abstract class PeachDao {
     @Query("UPDATE sessions SET durationMs = :durationMs WHERE id = :id")
     abstract suspend fun setSessionDuration(id: Long, durationMs: Long)
 
+    @Query("SELECT * FROM sessions WHERE durationMs > 0 ORDER BY startedAt")
+    abstract fun sessions(): Flow<List<SessionRow>>
+
     @Insert
     protected abstract suspend fun insertAnswer(row: AnswerRow)
 
@@ -106,14 +130,14 @@ abstract class PeachDao {
         setSessionDuration(answer.sessionId, durationMs)
     }
 
-    @Query("SELECT * FROM mastery WHERE skill = :skill")
-    abstract fun mastery(skill: String): Flow<List<MasteryRow>>
+    @Query("SELECT * FROM mastery")
+    abstract fun mastery(): Flow<List<MasteryRow>>
 
-    @Query("SELECT COUNT(*) AS answers, COALESCE(SUM(correct), 0) AS correct FROM answers")
-    abstract fun totals(): Flow<Totals>
+    @Query("SELECT * FROM mastery WHERE skill = :skill AND item = :item")
+    abstract suspend fun masteryOf(skill: String, item: String): MasteryRow?
 
-    @Query("SELECT COALESCE(SUM(durationMs), 0) FROM sessions")
-    abstract fun practiceMs(): Flow<Long>
+    @Query("SELECT skill, COUNT(*) AS answers, SUM(correct) AS correct FROM answers GROUP BY skill")
+    abstract fun totals(): Flow<List<SkillTotals>>
 
     @Query("SELECT * FROM settings")
     abstract fun settings(): Flow<List<SettingRow>>
@@ -122,20 +146,23 @@ abstract class PeachDao {
     abstract suspend fun setting(name: String): String?
 
     @Upsert
-    abstract suspend fun saveSetting(row: SettingRow)
+    abstract suspend fun saveSettings(rows: List<SettingRow>)
 }
 
 @Database(
     entities = [
-        LessonRow::class, ProgressRow::class, SessionRow::class,
+        LessonRow::class, LessonEditRow::class, ProgressRow::class, SessionRow::class,
         AnswerRow::class, MasteryRow::class, SettingRow::class,
     ],
-    version = 1,
+    version = PeachDatabase.VERSION,
+    autoMigrations = [AutoMigration(1, 2)],
 )
 abstract class PeachDatabase : RoomDatabase() {
     abstract fun dao(): PeachDao
 
     companion object {
+        const val VERSION = 2
+
         /** Lives in /data/data/com.peachtrainer.app/databases/. */
         const val FILE_NAME = "peach.db"
     }

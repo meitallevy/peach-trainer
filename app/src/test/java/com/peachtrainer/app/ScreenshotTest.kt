@@ -1,34 +1,53 @@
 package com.peachtrainer.app
 
+import android.app.Application
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.peachtrainer.app.data.PathStep
 import com.peachtrainer.app.data.Settings
+import com.peachtrainer.app.data.SkillStats
 import com.peachtrainer.app.data.Stats
-import com.peachtrainer.app.lessons.parseLessons
+import com.peachtrainer.app.lessons.Lesson
+import com.peachtrainer.app.music.NoteNames
 import com.peachtrainer.app.music.NoteNaming
+import com.peachtrainer.app.music.Prompt
+import com.peachtrainer.app.music.Skill
+import com.peachtrainer.app.sound.Timbre
 import com.peachtrainer.app.training.Answer
 import com.peachtrainer.app.training.Question
+import com.peachtrainer.app.ui.CustomScreen
 import com.peachtrainer.app.ui.DrillResult
 import com.peachtrainer.app.ui.DrillScreen
 import com.peachtrainer.app.ui.DrillState
+import com.peachtrainer.app.ui.EditorScreen
 import com.peachtrainer.app.ui.LessonScreen
+import com.peachtrainer.app.ui.LocalAccent
 import com.peachtrainer.app.ui.PathScreen
 import com.peachtrainer.app.ui.Peach
 import com.peachtrainer.app.ui.PeachTheme
+import com.peachtrainer.app.ui.PlacedScreen
 import com.peachtrainer.app.ui.ResultsScreen
+import com.peachtrainer.app.ui.Run
 import com.peachtrainer.app.ui.SettingsScreen
 import com.peachtrainer.app.ui.StatsScreen
+import com.peachtrainer.app.ui.WelcomeScreen
+import com.peachtrainer.app.ui.accent
+import com.peachtrainer.app.ui.defaultCustomDrill
 import com.peachtrainer.app.update.Release
 import com.peachtrainer.app.update.UpdateState
 import com.peachtrainer.app.update.Version
-import java.io.File
+import java.time.LocalDate
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,82 +58,163 @@ import org.robolectric.annotation.GraphicsMode
 /** Draws every screen. `./gradlew recordRoborazziDebug` saves the pictures in app/build/outputs/roborazzi. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35], qualifiers = "w393dp-h820dp-420dpi", application = android.app.Application::class)
+@Config(sdk = [35], qualifiers = "w393dp-h820dp-420dpi", application = Application::class)
 class ScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val lessons = parseLessons(File("src/main/assets/lessons/notes.json").readText())
-    private val update = UpdateState.Available(
-        Release(Version(0, 2, 0), "Intervals and chords", "https://example.com/a.apk", "", 0),
-    )
+    private val names = NoteNames()
+    private val update = UpdateState.Available(Release(Version(1, 1, 0), "More lessons", "https://example.com/a.apk", "", 0))
 
-    private fun shoot(name: String, content: @Composable () -> Unit) {
-        compose.setContent {
-            PeachTheme { Box(Modifier.fillMaxSize().background(Peach.Background)) { content() } }
+    private fun lesson(id: String): Lesson = shippedLessons.values.flatten().first { it.id == id }
+
+    private fun show(skill: Skill = Skill.NOTES, content: @Composable () -> Unit) = compose.setContent {
+        PeachTheme {
+            CompositionLocalProvider(LocalAccent provides skill.accent) {
+                Box(Modifier.fillMaxSize().background(Peach.Background)) { content() }
+            }
         }
+    }
+
+    private fun save(name: String) {
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
     }
 
-    @Test
-    fun path() = shoot("path") {
-        val steps = lessons.mapIndexed { i, lesson ->
-            PathStep(lesson, stars = listOf(3, 2, 1).getOrElse(i) { 0 }, bestPercent = 0, skipped = false, unlocked = i <= 3)
+    private fun path(skill: Skill, done: Int, update: UpdateState) = show(skill) {
+        val steps = shippedLessons.getValue(skill).mapIndexed { i, lesson ->
+            PathStep(lesson, stars = if (i < done) 3 - i % 3 else 0, bestPercent = 0, skipped = false, unlocked = i <= done)
         }
-        PathScreen(steps, update, {}, {}, {}, {})
+        PathScreen(Skill.entries, skill, steps, names, update, {}, {}, {}, {}, {})
     }
 
     @Test
-    fun lesson() = shoot("lesson") {
-        LessonScreen(lessons.first { it.id == "notes-f-b" }, NoteNaming.FLATS, null, {}, {}, {}, {})
+    fun pathOfNotes() {
+        path(Skill.NOTES, 2, update)
+        save("path-notes")
     }
 
     @Test
-    fun lessonWithOneTune() = shoot("lesson-one-tune") {
-        LessonScreen(lessons.first { it.id == "notes-f-sharp" }, NoteNaming.SOLFEGE, null, {}, {}, {}, {})
+    fun pathOfChords() {
+        path(Skill.CHORDS, 5, UpdateState.Idle)
+        save("path-chords")
     }
 
-    private val drill = DrillState(lessons[9], false, Question.Choice(63, lessons[9].notes), 8, 20, canAnswer = true)
+    @Test
+    fun welcome() {
+        show { WelcomeScreen({}, {}) }
+        save("welcome")
+    }
 
     @Test
-    fun drillQuestion() = shoot("drill-question") {
+    fun placed() {
+        show { PlacedScreen(Skill.entries.map { it to shippedLessons.getValue(it).getOrNull(6).takeIf { l -> l?.skill != Skill.CHORDS } }, names, {}) }
+        save("placed")
+    }
+
+    @Test
+    fun intervalLesson() {
+        show(Skill.INTERVALS) { LessonScreen(lesson("intervals-sixths"), names, null, {}, {}, {}, {}, {}) }
+        save("lesson-intervals")
+    }
+
+    @Test
+    fun scaleLesson() {
+        show(Skill.SCALES) { LessonScreen(lesson("scales-dorian-mixolydian"), names, null, {}, {}, {}, {}, {}) }
+        save("lesson-scales")
+    }
+
+    private fun drill(question: Question, answer: Answer? = null, names: NoteNames = this.names, playing: Boolean = false) = show(question.skill) {
         DrillScreen(
-            drill.copy(lesson = lessons[4], question = Question.Choice(64, listOf(0, 2, 4, 5, 7, 9, 11))),
-            NoteNaming.FLATS, false, {}, {}, {}, {}, {}, {},
+            DrillState(Run.OfLesson(question.lesson), question, 8, 20, Timbre.PIANO, canAnswer = true, answer = answer),
+            names, playing, {}, {}, {}, {}, {}, {},
         )
     }
 
     @Test
-    fun drillMistake() = shoot("drill-mistake") {
-        val answer = Answer(drill.question, false, 3, 4)
-        DrillScreen(drill.copy(answer = answer), NoteNaming.SOLFEGE, false, {}, {}, {}, {}, {}, {})
+    fun noteMistake() {
+        val question = Question.Choice(lesson("notes-check-all"), "3", Prompt(60))
+        drill(question, Answer(question, false, "3", "4"), NoteNames(NoteNaming.SOLFEGE))
+        save("drill-notes")
     }
 
     @Test
-    fun drillYesNo() = shoot("drill-yes-no") {
-        val question = Question.YesNo(60, 0)
-        DrillScreen(drill.copy(question = question, answer = Answer(question, true, 0, null)), NoteNaming.FLATS, false, {}, {}, {}, {}, {}, {})
+    fun allScales() {
+        drill(Question.Choice(lesson("scales-check-all"), "major", Prompt(60)))
+        save("drill-scales")
+    }
+
+    @Test
+    fun allProgressions() {
+        val question = Question.Choice(lesson("progressions-check-all"), "2-5-1", Prompt(60))
+        drill(question, Answer(question, false, "2-5-1", "1-6-2-5"))
+        save("drill-progressions")
+    }
+
+    @Test
+    fun chordYesNo() {
+        val question = Question.YesNo(lesson("chords-minor"), "minor", Prompt(60), "minor")
+        drill(question, Answer(question, true, "minor", null))
+        save("drill-chords")
     }
 
     @Test
     @Config(qualifiers = "w320dp-h568dp-320dpi", fontScale = 1.3f)
-    fun drillOnSmallPhoneWithLargeText() = shoot("drill-small") {
-        DrillScreen(drill.copy(answer = Answer(drill.question, false, 3, 4)), NoteNaming.SOLFEGE, false, {}, {}, {}, {}, {}, {})
+    fun smallPhoneWithLargeText() {
+        val question = Question.Choice(lesson("scales-check-all"), "melodic", Prompt(60))
+        drill(question, Answer(question, false, "melodic", "harmonic"))
+        save("drill-small")
     }
 
     @Test
-    fun results() = shoot("results") {
-        ResultsScreen(
-            DrillResult(lessons[4], false, 85, 17, 20, 1, true, listOf(65 to 64, 71 to 72), lessons[5]),
-            NoteNaming.FLATS, { _, _ -> }, {}, {}, {},
+    fun results() {
+        val lesson = lesson("intervals-check-1")
+        fun mistake(sounding: String, given: String) = Answer(Question.Choice(lesson, sounding, Prompt(60)), false, sounding, given)
+        show(Skill.INTERVALS) {
+            ResultsScreen(
+                DrillResult(Run.OfLesson(lesson), 85, 17, 20, 1, true, listOf(mistake("4", "3"), mistake("7", "5")), lesson("intervals-seconds")),
+                names, {}, {}, {}, {},
+            )
+        }
+        save("results")
+    }
+
+    @Test
+    fun custom() {
+        show(Skill.CHORDS) { CustomScreen(Skill.entries, defaultCustomDrill(Skill.CHORDS), names, {}, {}, {}) }
+        save("custom")
+    }
+
+    @Test
+    fun editor() {
+        show(Skill.INTERVALS) { EditorScreen(lesson("intervals-fifth"), names, true, 1, 19, {}, {}, {}, {}) }
+        save("editor-1")
+        compose.onAllNodesWithText("Melody").onFirst().performScrollTo()
+        save("editor-2")
+    }
+
+    @Test
+    fun statistics() {
+        val today = LocalDate.of(2026, 12, 23)
+        val stats = Stats(
+            skills = Skill.entries.associateWith { skill ->
+                if (skill == Skill.PROGRESSIONS) return@associateWith SkillStats(0, 0, emptyMap(), skill.items.size)
+                SkillStats(240, 197, skill.items.take(6).mapIndexed { i, item -> item.id to 1.0 - i * 0.12 }.toMap(), skill.items.size)
+            },
+            week = listOf(6L, 0L, 12L, 5L, 0L, 15L, 8L).mapIndexed { i, m -> today.minusDays(6L - i) to m * 60_000 },
+            totalMs = 5_400_000, bestDayMs = 900_000, bestWeekMs = 3_000_000, streak = 2,
         )
+        show { StatsScreen(stats, Skill.entries, names) }
+        save("statistics-1")
+        compose.onAllNodesWithText("Intervals").onFirst().performScrollTo().performClick()
+        compose.onAllNodesWithText("Major 2nd").onFirst().performScrollTo()
+        save("statistics-2")
     }
 
     @Test
-    fun statistics() = shoot("statistics") {
-        StatsScreen(Stats(240, 197, 41 * 60_000L, mapOf(0 to 0.95, 7 to 0.9, 4 to 0.7, 2 to 0.55, 9 to 0.4)), NoteNaming.FLATS)
+    fun settings() {
+        show { SettingsScreen(Settings(hidden = setOf(Skill.SCALES)), update, "1.0.0", {}, {}, {}, {}, {}, {}) }
+        save("settings-1")
+        compose.onAllNodesWithText("Update").onFirst().performScrollTo()
+        save("settings-2")
     }
-
-    @Test
-    fun settings() = shoot("settings") { SettingsScreen(Settings(), update, "0.1.0", {}, {}, {}) }
 }

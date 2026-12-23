@@ -10,77 +10,152 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.peachtrainer.app.BuildConfig
 import com.peachtrainer.app.R
+import com.peachtrainer.app.music.Skill
 import com.peachtrainer.app.update.Release
 
-@Composable
-fun PeachTrainer(model: TrainerViewModel, onInstall: (Release) -> Unit) {
-    val screen by model.screen.collectAsStateWithLifecycle()
-    val path by model.path.collectAsStateWithLifecycle()
-    val settings by model.settings.collectAsStateWithLifecycle()
-    val stats by model.stats.collectAsStateWithLifecycle()
-    val update by model.update.collectAsStateWithLifecycle()
-    val playing by model.playing.collectAsStateWithLifecycle()
+/** Things only the Android side of the app can do. */
+class DeviceActions(
+    val install: (Release) -> Unit,
+    val exportBackup: () -> Unit,
+    val importBackup: () -> Unit,
+)
 
-    BackHandler(enabled = screen != Screen.Path) { model.back() }
+@Composable
+fun PeachTrainer(model: TrainerViewModel, actions: DeviceActions) {
+    val screen by model.screen.collectAsStateWithLifecycle()
+    BackHandler(enabled = screen != Screen.Path && screen != Screen.Welcome) { model.back() }
 
     Scaffold(
         containerColor = Peach.Background,
-        bottomBar = { if (screen.isTab) Tabs(screen, model::show) },
+        bottomBar = { if (screen in TABS.map { it.first }) Tabs(screen, model::show) },
     ) { padding ->
         Box(Modifier.padding(padding)) {
-            when (val current = screen) {
-                Screen.Path -> PathScreen(
-                    steps = path,
-                    update = update,
-                    onOpen = { model.show(Screen.LessonIntro(it)) },
-                    onSkipTo = model::startSkipCheck,
-                    onContinue = model::continuePath,
-                    onUpdate = { model.show(Screen.SettingsScreen) },
-                )
-                Screen.Statistics -> StatsScreen(stats, settings.naming)
-                Screen.SettingsScreen -> SettingsScreen(
-                    settings, update, BuildConfig.VERSION_NAME, model::saveSettings, model::checkForUpdateNow, onInstall,
-                )
-                is Screen.LessonIntro -> LessonScreen(
-                    lesson = current.lesson,
-                    naming = settings.naming,
-                    playing = playing,
-                    onBack = model::back,
-                    onPlayNote = model::playNote,
-                    onPlayTune = model::playTune,
-                    onStart = { model.startDrill(current.lesson) },
-                )
-                is Screen.DrillRun -> DrillScreen(
-                    state = current.state,
-                    naming = settings.naming,
-                    isPlaying = playing != null,
-                    onClose = model::back,
-                    onReplay = model::replayQuestion,
-                    onNote = model::answerNote,
-                    onYesNo = model::answerYesNo,
-                    onReplayAnswer = model::replayAnswer,
-                    onNext = model::nextQuestion,
-                )
-                is Screen.Results -> ResultsScreen(
-                    result = current.result,
-                    naming = settings.naming,
-                    onReplayPair = model::playPair,
-                    onNext = { current.result.next?.let { model.show(Screen.LessonIntro(it)) } },
-                    onRetry = { model.startDrill(current.result.lesson, current.result.isSkipCheck) },
-                    onPath = model::back,
-                )
-            }
+            CompositionLocalProvider(LocalAccent provides accentOf(screen, model)) { Content(screen, model, actions) }
         }
     }
 }
 
-private val Screen.isTab get() = this == Screen.Path || this == Screen.Statistics || this == Screen.SettingsScreen
+@Composable
+private fun accentOf(screen: Screen, model: TrainerViewModel): Accent {
+    val selected by model.skill.collectAsStateWithLifecycle()
+    val custom by model.customDrill.collectAsStateWithLifecycle()
+    val skill = when (screen) {
+        Screen.Path -> selected
+        Screen.Custom -> custom?.skill
+        is Screen.LessonIntro -> screen.lesson.skill
+        is Screen.LessonEditor -> screen.lesson.skill
+        is Screen.DrillRun -> screen.state.question.skill
+        is Screen.Results -> when (val run = screen.result.run) {
+            is Run.OfLesson -> run.lesson.skill
+            is Run.Check -> run.target.skill
+            is Run.Custom -> run.lesson.skill
+            Run.Session, Run.Placement -> null
+        }
+        is Screen.Placed, Screen.Welcome, Screen.Statistics, Screen.SettingsScreen -> null
+    }
+    return (skill ?: Skill.NOTES).accent
+}
+
+@Composable
+private fun Content(screen: Screen, model: TrainerViewModel, actions: DeviceActions) {
+    val paths by model.paths.collectAsStateWithLifecycle()
+    val settings by model.settings.collectAsStateWithLifecycle()
+    val update by model.update.collectAsStateWithLifecycle()
+    val playing by model.playing.collectAsStateWithLifecycle()
+    val names = settings.names
+
+    when (screen) {
+        Screen.Welcome -> WelcomeScreen({ model.finishWelcome(true) }, { model.finishWelcome(false) })
+        Screen.Path -> {
+            val skill by model.skill.collectAsStateWithLifecycle()
+            PathScreen(
+                skills = settings.skills,
+                skill = skill,
+                steps = paths[skill].orEmpty(),
+                names = names,
+                update = update,
+                onSkill = model::selectSkill,
+                onOpen = model::open,
+                onSkipTo = model::startCheck,
+                onSession = { model.start(Run.Session) },
+                onUpdate = { model.show(Screen.SettingsScreen) },
+            )
+        }
+        Screen.Custom -> {
+            val drill by model.customDrill.collectAsStateWithLifecycle()
+            drill?.let {
+                CustomScreen(settings.skills, it, names, model::loadCustomDrill, model::changeCustomDrill) { model.start(Run.Custom(it)) }
+            }
+        }
+        Screen.Statistics -> {
+            val stats by model.stats.collectAsStateWithLifecycle()
+            StatsScreen(stats, settings.skills, names)
+        }
+        Screen.SettingsScreen -> SettingsScreen(
+            settings = settings,
+            update = update,
+            version = BuildConfig.VERSION_NAME,
+            onChange = model::saveSettings,
+            onPlacement = { model.start(Run.Placement) },
+            onExport = actions.exportBackup,
+            onImport = actions.importBackup,
+            onCheck = model::checkForUpdateNow,
+            onInstall = actions.install,
+        )
+        is Screen.LessonIntro -> LessonScreen(
+            lesson = screen.lesson,
+            names = names,
+            playing = playing,
+            onBack = model::back,
+            onEdit = { model.show(Screen.LessonEditor(screen.lesson)) },
+            onPlayItem = { model.introduce(screen.lesson, it) },
+            onPlayTune = model::playTune,
+            onStart = { model.start(Run.OfLesson(screen.lesson)) },
+        )
+        is Screen.LessonEditor -> {
+            val edited by model.editedLessons.collectAsStateWithLifecycle()
+            val path = paths[screen.lesson.skill].orEmpty()
+            EditorScreen(
+                original = screen.lesson,
+                names = names,
+                isEdited = screen.lesson.id in edited,
+                position = path.indexOfFirst { it.lesson.id == screen.lesson.id },
+                pathLength = path.size,
+                onBack = model::back,
+                onMove = { model.moveLesson(screen.lesson, it) },
+                onRestore = { model.restoreLesson(screen.lesson) },
+                onSave = model::saveLesson,
+            )
+        }
+        is Screen.DrillRun -> DrillScreen(
+            state = screen.state,
+            names = names,
+            isPlaying = playing != null,
+            onClose = model::back,
+            onReplay = model::replayQuestion,
+            onChoose = model::choose,
+            onYesNo = model::answerYesNo,
+            onReplayAnswer = model::replayAnswer,
+            onNext = model::nextQuestion,
+        )
+        is Screen.Results -> ResultsScreen(
+            result = screen.result,
+            names = names,
+            onReplay = { model.playAnswer(it) },
+            onNext = { screen.result.next?.let(model::open) },
+            onRetry = { model.start(screen.result.run) },
+            onPath = model::back,
+        )
+        is Screen.Placed -> PlacedScreen(screen.starts, names, model::back)
+    }
+}
 
 @Composable
 private fun Tabs(current: Screen, onSelect: (Screen) -> Unit) {
@@ -98,6 +173,7 @@ private fun Tabs(current: Screen, onSelect: (Screen) -> Unit) {
 
 private val TABS = listOf(
     Triple(Screen.Path, R.drawable.ic_path, "Path"),
+    Triple(Screen.Custom, R.drawable.ic_drill, "Drills"),
     Triple(Screen.Statistics, R.drawable.ic_stats, "Statistics"),
     Triple(Screen.SettingsScreen, R.drawable.ic_settings, "Settings"),
 )

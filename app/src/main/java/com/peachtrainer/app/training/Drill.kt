@@ -1,53 +1,120 @@
 package com.peachtrainer.app.training
 
 import com.peachtrainer.app.lessons.Lesson
-import com.peachtrainer.app.music.pitchClass
+import com.peachtrainer.app.music.Item
+import com.peachtrainer.app.music.Prompt
+import com.peachtrainer.app.music.Skill
+import com.peachtrainer.app.sound.NoteEvent
 import kotlin.random.Random
 
+/** What the next question is about. The lesson decides how it sounds and what the choices are. */
+data class Topic(val lesson: Lesson, val item: String, val yesNo: Boolean)
+
 sealed interface Question {
-    /** The MIDI note that plays. */
-    val midi: Int
+    val lesson: Lesson
+
+    /** The id of the item that plays. */
+    val sounding: String
+    val prompt: Prompt
+    val skill: Skill get() = lesson.skill
+
+    /** The sound of any item in the way this question plays it. */
+    fun soundOf(item: String): List<NoteEvent> = skill.item(item).sound(prompt)
 
     /** "Which note is this?" */
-    data class Choice(override val midi: Int, val options: List<Int>) : Question
+    data class Choice(override val lesson: Lesson, override val sounding: String, override val prompt: Prompt) : Question {
+        val options: List<Item> get() = skill.items.filter { it.id in lesson.items }
+    }
 
-    /** "Is this C?", where [asked] is the note named in the question. */
-    data class YesNo(override val midi: Int, val asked: Int) : Question {
-        val answerIsYes: Boolean get() = pitchClass(midi) == asked
+    /** "Is this a major chord?", where [asked] is the item named in the question. */
+    data class YesNo(
+        override val lesson: Lesson,
+        override val sounding: String,
+        override val prompt: Prompt,
+        val asked: String,
+    ) : Question {
+        val answerIsYes: Boolean get() = sounding == asked
     }
 }
 
-/** [note] is what the question was about, for mastery. [givenNote] is the wrong note chosen, if one was. */
-data class Answer(val question: Question, val correct: Boolean, val note: Int, val givenNote: Int?)
+/** [item] is what the question was about, for mastery. [given] is the wrong item chosen, if one was. */
+data class Answer(val question: Question, val correct: Boolean, val item: String, val given: String?)
 
-/**
- * One run of questions for a lesson. New and weak notes come up more often, and a missed note
- * comes back a few questions later.
- */
-class Drill(
+/** Decides what a run of questions is about. */
+interface QuestionSource {
+    /** The number of questions, or the most there can be if [topic] may end the run early. */
+    val length: Int
+
+    /** Whether a missed item should come back a few questions later. */
+    val repeatsMistakes: Boolean get() = true
+
+    /** The next topic, or null when the run is over. */
+    fun topic(answers: List<Answer>): Topic?
+}
+
+/** Questions from one lesson. New and weak items come up more often. */
+class LessonSource(
     private val lesson: Lesson,
-    private val masteryOf: (note: Int) -> Double,
-    val length: Int = lesson.questions,
+    private val scoreOf: (item: String) -> Double,
+    override val length: Int = lesson.questions,
     private val yesNoQuestions: Int = lesson.yesNoQuestions,
     private val random: Random = Random.Default,
-) {
+) : QuestionSource {
+    override fun topic(answers: List<Answer>): Topic? {
+        if (answers.size >= length) return null
+        val lastTwo = answers.takeLast(2).map { it.item }
+        // Never the same item three times in a row.
+        val worn = lastTwo.lastOrNull()?.takeIf { lastTwo.size == 2 && lastTwo[0] == lastTwo[1] }
+        val candidates = lesson.items.filter { it != worn }.ifEmpty { lesson.items }
+        val item = candidates.pickWeighted(random) { item ->
+            val weakness = 1.0 + 2.0 * (1.0 - scoreOf(item))
+            if (item in lesson.newItems) weakness * 2 else weakness
+        }
+        return Topic(lesson, item, yesNo = answers.size < yesNoQuestions)
+    }
+}
+
+private fun <T> List<T>.pickWeighted(random: Random, weight: (T) -> Double): T {
+    val weights = map(weight)
+    var roll = random.nextDouble() * weights.sum()
+    forEachIndexed { i, item ->
+        roll -= weights[i]
+        if (roll < 0) return item
+    }
+    return last()
+}
+
+/** A list of topics fixed in advance. */
+class PlannedSource(private val topics: List<Topic>) : QuestionSource {
+    override val length get() = topics.size
+
+    override fun topic(answers: List<Answer>): Topic? = topics.getOrNull(answers.size)
+}
+
+/** Runs through a [QuestionSource], keeping score. */
+class Drill(private val source: QuestionSource, private val random: Random = Random.Default) {
     private val _answers = mutableListOf<Answer>()
     val answers: List<Answer> get() = _answers
 
-    private val retries = mutableMapOf<Int, Int>()
-    private val recentNotes = ArrayDeque<Int>()
+    private val retries = mutableMapOf<Topic, Int>()
 
-    var current: Question = makeQuestion(0)
+    /** Null when the drill is over. */
+    var current: Question? = null
         private set
+    private var currentTopic: Topic? = null
 
-    val isFinished: Boolean get() = answers.size >= length
+    val length: Int get() = source.length
     val correctCount: Int get() = answers.count { it.correct }
     val percent: Int get() = if (answers.isEmpty()) 0 else correctCount * 100 / answers.size
 
-    fun answerNote(note: Int): Answer {
+    init {
+        advance()
+    }
+
+    fun choose(item: String): Answer {
         val question = current as Question.Choice
-        val correct = pitchClass(question.midi) == note
-        return record(Answer(question, correct, pitchClass(question.midi), note.takeUnless { correct }))
+        val correct = item == question.sounding
+        return record(Answer(question, correct, question.sounding, item.takeUnless { correct }))
     }
 
     fun answerYesNo(yes: Boolean): Answer {
@@ -57,57 +124,49 @@ class Drill(
         return record(Answer(question, correct, question.asked, question.asked.takeIf { !correct && yes }))
     }
 
-    /** Moves on to the next question. Call only while the drill is not finished. */
+    /** Moves on to the next question, or to null at the end. */
     fun advance() {
-        check(!isFinished)
-        current = makeQuestion(answers.size)
+        val planned = source.topic(answers)
+        val due = retries.entries.firstOrNull { it.value <= answers.size }?.key
+        val topic = if (planned != null && due != null) due.also { retries.remove(it) } else planned
+        currentTopic = topic
+        current = topic?.let(::ask)
     }
 
     private fun record(answer: Answer): Answer {
         check(answers.lastOrNull()?.question !== answer.question) { "Already answered" }
         _answers += answer
-        if (!answer.correct) retries[answer.note] = answers.size + RETRY_AFTER
+        val topic = checkNotNull(currentTopic)
+        if (!answer.correct && source.repeatsMistakes) retries[topic] = answers.size + RETRY_AFTER
         return answer
     }
 
-    private fun makeQuestion(index: Int): Question {
-        val due = retries.entries.firstOrNull { it.value <= index }?.key?.also { retries.remove(it) }
-        val note = due ?: pickNote()
-        recentNotes.addLast(note)
-        if (recentNotes.size > 2) recentNotes.removeFirst()
-        if (index >= yesNoQuestions) return Question.Choice(midiFor(note), lesson.notes)
-        val sounding = if (random.nextBoolean()) note else otherNote(note)
-        return Question.YesNo(midiFor(sounding), asked = note)
+    private fun ask(topic: Topic): Question {
+        val prompt = topic.lesson.prompt(random)
+        if (!topic.yesNo) return Question.Choice(topic.lesson, topic.item, prompt)
+        val sounding = if (random.nextBoolean()) topic.item else otherItem(topic)
+        return Question.YesNo(topic.lesson, sounding, prompt, asked = topic.item)
     }
 
-    private fun pickNote(): Int {
-        val justRepeated = recentNotes.size == 2 && recentNotes[0] == recentNotes[1]
-        val candidates = lesson.notes.filterNot { justRepeated && lesson.notes.size > 1 && it == recentNotes.last() }
-        val weights = candidates.map { note ->
-            val weakness = 1.0 + 2.0 * (1.0 - masteryOf(note))
-            if (note in lesson.newNotes) weakness * 2 else weakness
-        }
-        var roll = random.nextDouble() * weights.sum()
-        candidates.forEachIndexed { i, note ->
-            roll -= weights[i]
-            if (roll < 0) return note
-        }
-        return candidates.last()
-    }
-
-    /** A different note for a "no" answer. A one-note lesson borrows from the rest of the scale. */
-    private fun otherNote(note: Int): Int {
-        val pool = lesson.notes.filter { it != note }.ifEmpty { WHITE_KEYS.filter { it != note } }
+    /** A different item for a "no" answer. A one-item lesson borrows from the start of the trainer. */
+    private fun otherItem(topic: Topic): String {
+        val pool = topic.lesson.items.filter { it != topic.item }
+            .ifEmpty { BEGINNER_CONTRASTS.getValue(topic.lesson.skill).filter { it != topic.item } }
         return pool.random(random)
     }
-
-    private fun midiFor(note: Int): Int = lesson.octaves.random(random).midi(note)
 
     companion object {
         /** How many other questions come between a mistake and its repeat. */
         const val RETRY_AFTER = 2
         const val SKIP_CHECK_QUESTIONS = 10
-        private val WHITE_KEYS = listOf(0, 2, 4, 5, 7, 9, 11)
+
+        private val BEGINNER_CONTRASTS = mapOf(
+            Skill.NOTES to listOf("0", "2", "4", "5", "7", "9", "11"),
+            Skill.INTERVALS to listOf("3", "4", "5", "7", "12"),
+            Skill.CHORDS to listOf("major", "minor", "dim"),
+            Skill.SCALES to listOf("major", "minor", "harmonic"),
+            Skill.PROGRESSIONS to listOf("authentic", "half", "plagal"),
+        )
     }
 }
 

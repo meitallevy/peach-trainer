@@ -2,6 +2,7 @@ package com.peachtrainer.app.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -27,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,28 +47,35 @@ import androidx.compose.ui.unit.dp
 import com.peachtrainer.app.R
 import com.peachtrainer.app.data.PathStep
 import com.peachtrainer.app.lessons.Lesson
+import com.peachtrainer.app.music.NoteNames
+import com.peachtrainer.app.music.Skill
 import com.peachtrainer.app.update.UpdateState
 
 @Composable
 fun PathScreen(
+    skills: List<Skill>,
+    skill: Skill,
     steps: List<PathStep>,
+    names: NoteNames,
     update: UpdateState,
+    onSkill: (Skill) -> Unit,
     onOpen: (Lesson) -> Unit,
     onSkipTo: (Lesson) -> Unit,
-    onContinue: () -> Unit,
+    onSession: () -> Unit,
     onUpdate: () -> Unit,
 ) {
     var locked by remember { mutableStateOf<Lesson?>(null) }
     val list = rememberLazyListState()
     val current = steps.indexOfFirst { it.unlocked && !it.isDone }
-    LaunchedEffect(steps.isNotEmpty()) { if (current > 2) list.scrollToItem(current - 1) }
+    LaunchedEffect(skill, steps.isNotEmpty()) { list.scrollToItem(if (current > 2) current - 1 else 0) }
 
     Box(Modifier.fillMaxSize()) {
         Column {
             if (update is UpdateState.Available) UpdateBanner(update, onUpdate)
-            Lessons(steps, current, list) { if (it.unlocked) onOpen(it.lesson) else locked = it.lesson }
+            if (skills.size > 1) SkillTabs(skills, skill, onSkill)
+            Lessons(skill, steps, names, current, list) { if (it.unlocked) onOpen(it.lesson) else locked = it.lesson }
         }
-        PlayButton(onContinue, Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp))
+        PlayButton(onSession, Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp))
     }
 
     locked?.let { lesson ->
@@ -75,7 +85,7 @@ fun PathScreen(
             title = { Text("Skip ahead?", style = MaterialTheme.typography.titleLarge) },
             text = {
                 Text(
-                    "“${lesson.title}” is still locked. Get at least 8 of 10 questions right in a quick check to open it now.",
+                    "“${lesson.displayTitle(names)}” is still locked. Get at least 8 of 10 questions right in a quick check to open it now.",
                     style = MaterialTheme.typography.bodyLarge,
                 )
             },
@@ -92,20 +102,34 @@ fun PathScreen(
 }
 
 @Composable
-private fun Lessons(steps: List<PathStep>, current: Int, state: LazyListState, onClick: (PathStep) -> Unit) {
+private fun SkillTabs(skills: List<Skill>, selected: Skill, onSelect: (Skill) -> Unit) {
+    Row(
+        Modifier.horizontalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        for (skill in skills) {
+            CompositionLocalProvider(LocalAccent provides skill.accent) {
+                ChoiceChip(skill.label, skill == selected, { onSelect(skill) }, single = true)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Lessons(skill: Skill, steps: List<PathStep>, names: NoteNames, current: Int, state: LazyListState, onClick: (PathStep) -> Unit) {
     LazyColumn(
         state = state,
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 120.dp),
     ) {
         item {
             Column(Modifier.padding(bottom = 18.dp)) {
-                Text("Notes", style = MaterialTheme.typography.headlineMedium)
+                Text(skill.label, style = MaterialTheme.typography.headlineMedium)
                 val done = steps.count { it.isDone }
                 Text("$done of ${steps.size} lessons done", style = MaterialTheme.typography.bodyMedium, color = Peach.Quiet)
             }
         }
         itemsIndexed(steps, key = { _, step -> step.lesson.id }) { i, step ->
-            PathRow(step, number = i + 1, isCurrent = i == current, isLast = i == steps.lastIndex, onClick = { onClick(step) })
+            PathRow(step, names, number = i + 1, isCurrent = i == current, isLast = i == steps.lastIndex, onClick = { onClick(step) })
         }
     }
 }
@@ -127,13 +151,14 @@ private fun UpdateBanner(update: UpdateState.Available, onClick: () -> Unit) {
 }
 
 @Composable
-private fun PathRow(step: PathStep, number: Int, isCurrent: Boolean, isLast: Boolean, onClick: () -> Unit) {
+private fun PathRow(step: PathStep, names: NoteNames, number: Int, isCurrent: Boolean, isLast: Boolean, onClick: () -> Unit) {
+    val accent = LocalAccent.current
     Row(Modifier.height(IntrinsicSize.Min)) {
         Column(Modifier.width(44.dp).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(16.dp))
             val filled = step.isDone || isCurrent
             Box(
-                Modifier.size(40.dp).background(if (filled) Peach.Orange else Peach.Line, CircleShape),
+                Modifier.size(40.dp).background(if (filled) accent.main else Peach.Line, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 when {
@@ -143,7 +168,7 @@ private fun PathRow(step: PathStep, number: Int, isCurrent: Boolean, isLast: Boo
                 }
             }
             if (!isLast) {
-                Box(Modifier.weight(1f).width(4.dp).background(if (step.isDone) Peach.Fruit else Peach.Line))
+                Box(Modifier.weight(1f).width(4.dp).background(if (step.isDone) accent.light else Peach.Line))
             }
         }
         Spacer(Modifier.width(12.dp))
@@ -152,7 +177,7 @@ private fun PathRow(step: PathStep, number: Int, isCurrent: Boolean, isLast: Boo
             Modifier
                 .weight(1f)
                 .padding(bottom = 14.dp)
-                .shadow(if (step.unlocked) 2.dp else 0.dp, shape, ambientColor = Peach.OrangeDeep, spotColor = Peach.OrangeDeep)
+                .shadow(if (step.unlocked) 2.dp else 0.dp, shape, ambientColor = accent.deep, spotColor = accent.deep)
                 .clip(shape)
                 .background(if (step.unlocked) Peach.Card else Color(0xFFFBEDE4))
                 .clickable(onClick = onClick)
@@ -161,7 +186,7 @@ private fun PathRow(step: PathStep, number: Int, isCurrent: Boolean, isLast: Boo
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    step.lesson.title,
+                    step.lesson.displayTitle(names),
                     style = MaterialTheme.typography.titleLarge,
                     color = if (step.unlocked) Peach.Ink else Peach.Quiet,
                 )
@@ -189,7 +214,7 @@ fun Stars(count: Int, size: Int, modifier: Modifier = Modifier) {
 private fun PlayButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .size(84.dp)
+            .size(92.dp)
             .shadow(8.dp, CircleShape)
             .background(Peach.OrangeDeep, CircleShape)
             .padding(bottom = 6.dp)
@@ -198,6 +223,9 @@ private fun PlayButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(R.drawable.ic_play), "Continue training", Modifier.size(46.dp), tint = Color.White)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(painterResource(R.drawable.ic_play), "Start today’s session", Modifier.size(38.dp), tint = Color.White)
+            Text("Today", style = MaterialTheme.typography.labelMedium, color = Color.White)
+        }
     }
 }

@@ -1,0 +1,135 @@
+[
+  {
+    "id": "chords-major",
+    "skill": "CHORDS",
+    "mood": "Bright and solid",
+    "explanation": "A chord is three or more notes at once. The major chord stacks a major 3rd and then a minor 3rd. It sounds bright, solid and finished. Here you only decide whether a chord is major or not.",
+    "newItems": ["major"],
+    "items": ["major"],
+    "play": ["UP", "TOGETHER"],
+    "yesNoQuestions": 20
+  },
+  {
+    "id": "chords-minor",
+    "skill": "CHORDS",
+    "mood": "Dark and tender",
+    "explanation": "Lower the middle note of a major chord by half a step and you get minor. The outer notes stay the same, but the mood turns darker. Listen for that one note in the middle.",
+    "newItems": ["minor"],
+    "items": ["major", "minor"],
+    "play": ["UP", "TOGETHER"]
+  },
+  {
+    "id": "chords-major-minor",
+    "skill": "CHORDS",
+    "title": "Major or minor",
+    "explanation": "Major or minor, always played together. This is the most common question your ear will meet in real music, so make it automatic.",
+    "items": ["major", "minor"],
+    "play": ["TOGETHER"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "chords-diminished",
+    "skill": "CHORDS",
+    "mood": "Tense and cramped",
+    "explanation": "Two minor 3rds make a diminished chord. Its outer notes form a tritone, so it sounds tense and cramped, as if something is about to happen in a film.",
+    "newItems": ["dim"],
+    "items": ["major", "minor", "dim"],
+    "play": ["UP", "TOGETHER"]
+  },
+  {
+    "id": "chords-augmented",
+    "skill": "CHORDS",
+    "mood": "Dreamy and strange",
+    "explanation": "Two major 3rds make an augmented chord. It is stretched, dreamy and strange, and it never settles. Compare it with major: only the top note is raised.",
+    "newItems": ["aug"],
+    "items": ["major", "minor", "dim", "aug"],
+    "play": ["UP", "TOGETHER"]
+  },
+  {
+    "id": "chords-check-triads",
+    "skill": "CHORDS",
+    "title": "All triads",
+    "explanation": "All four three-note chords, played together. Ask yourself two questions. Is it stable? If so, it is major or minor. If not, is it cramped or stretched?",
+    "items": ["major", "minor", "dim", "aug"],
+    "play": ["TOGETHER"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "chords-dominant",
+    "skill": "CHORDS",
+    "mood": "Leaning forwards",
+    "explanation": "Add a minor 7th on top of a major chord. The dominant 7th is still bright, but it leans forwards and wants to go somewhere. Blues and rock are full of it.",
+    "newItems": ["7"],
+    "items": ["major", "minor", "7"],
+    "play": ["UP", "TOGETHER"]
+  },
+  {
+    "id": "chords-major-minor-7",
+    "skill": "CHORDS",
+    "mood": "Warm and mellow",
+    "explanation": "Two smoother chords. The major 7th is warm and floating, like a late evening. The minor 7th is mellow and relaxed, less sad than a plain minor chord.",
+    "newItems": ["maj7", "m7"],
+    "items": ["7", "maj7", "m7"],
+    "play": ["UP", "TOGETHER"]
+  },
+  {
+    "id": "chords-check-sevenths",
+    "skill": "CHORDS",
+    "title": "Triads and 7ths",
+    "explanation": "Triads and 7th chords together. First decide whether the chord has three notes or four. A fourth note makes the sound thicker and less final.",
+    "items": ["major", "minor", "dim", "aug", "7", "maj7", "m7"],
+    "play": ["TOGETHER"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "chords-diminished-7",
+    "skill": "CHORDS",
+    "mood": "Suspense",
+    "explanation": "Both of these grow out of the diminished chord. The diminished 7th is pure suspense. The half-diminished 7th is softer and sadder, and jazz ballads love it.",
+    "newItems": ["m7b5", "dim7"],
+    "items": ["dim", "m7", "m7b5", "dim7"],
+    "play": ["UP", "TOGETHER"]
+  },
+  {
+    "id": "chords-first-inversion",
+    "skill": "CHORDS",
+    "title": "First inversion",
+    "mood": "Lighter",
+    "explanation": "The same chords with their lowest note moved to the top. In first inversion the chord sounds lighter, but major is still bright and minor is still dark. Listen to the colour and not to the bass.",
+    "items": ["major", "minor", "dim", "aug"],
+    "play": ["TOGETHER"],
+    "inversions": [1],
+    "yesNoQuestions": 4
+  },
+  {
+    "id": "chords-all-inversions",
+    "skill": "CHORDS",
+    "title": "Every inversion",
+    "explanation": "Root position, first inversion and second inversion in any order. An augmented chord sounds the same in all of them. The others keep their mood.",
+    "items": ["major", "minor", "dim", "aug"],
+    "play": ["TOGETHER"],
+    "inversions": [0, 1, 2],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "chords-open",
+    "skill": "CHORDS",
+    "title": "Open voicings",
+    "mood": "Airy",
+    "explanation": "Real pianists and guitarists spread chords out. Here the middle note moves up an octave, which leaves more air between the notes.",
+    "items": ["major", "minor", "dim", "aug", "7", "maj7", "m7"],
+    "play": ["TOGETHER"],
+    "open": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "chords-check-all",
+    "skill": "CHORDS",
+    "title": "All chords",
+    "explanation": "Every chord you know, in any inversion. Take a moment after the sound stops, and let it ring in your head before you answer.",
+    "items": ["major", "minor", "dim", "aug", "7", "maj7", "m7", "m7b5", "dim7"],
+    "play": ["TOGETHER"],
+    "inversions": [0, 1, 2],
+    "yesNoQuestions": 0
+  }
+]

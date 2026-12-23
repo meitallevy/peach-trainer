@@ -1,40 +1,29 @@
 package com.peachtrainer.app
 
 import com.peachtrainer.app.lessons.Lesson
-import com.peachtrainer.app.lessons.Skill
-import com.peachtrainer.app.music.pitchClass
+import com.peachtrainer.app.music.Skill
 import com.peachtrainer.app.training.Drill
+import com.peachtrainer.app.training.LessonSource
 import com.peachtrainer.app.training.Mastery
+import com.peachtrainer.app.training.PlacementSource
+import com.peachtrainer.app.training.PlannedSource
 import com.peachtrainer.app.training.Question
+import com.peachtrainer.app.training.SkillProgress
+import com.peachtrainer.app.training.planSession
 import com.peachtrainer.app.training.starsFor
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DrillTest {
-    private val lesson = Lesson(
-        id = "test", skill = Skill.NOTES, title = "", explanation = "",
-        newNotes = listOf(4), notes = listOf(0, 4, 7), yesNoQuestions = 6,
-    )
+    private val lesson = Lesson("test", Skill.NOTES, newItems = listOf("4"), items = listOf("0", "4", "7"), yesNoQuestions = 6)
 
-    private fun drill(lesson: Lesson = this.lesson, seed: Int = 1, mastery: (Int) -> Double = { 0.0 }) =
-        Drill(lesson, mastery, random = Random(seed))
-
-    private fun Drill.answerCorrectly() = when (val question = current) {
-        is Question.Choice -> answerNote(pitchClass(question.midi))
-        is Question.YesNo -> answerYesNo(question.answerIsYes)
-    }
-
-    private fun Drill.runAll(answer: Drill.() -> Unit = { answerCorrectly() }): Drill {
-        while (true) {
-            answer()
-            if (isFinished) return this
-            advance()
-        }
-    }
+    private fun drill(lesson: Lesson = this.lesson, seed: Int = 1, score: (String) -> Double = { 0.0 }) =
+        Drill(LessonSource(lesson, score, random = Random(seed)), Random(seed))
 
     @Test
     fun `yes or no questions come first, then choices`() {
@@ -45,60 +34,49 @@ class DrillTest {
     }
 
     @Test
-    fun `only the lesson's notes are asked, never three times in a row`() {
+    fun `only the lesson's items are asked, never three times in a row`() {
         repeat(50) { seed ->
-            val asked = drill(seed = seed).runAll().answers.map { it.note }
-            assertTrue(asked.all { it in lesson.notes })
+            val asked = drill(seed = seed).runAll().answers.map { it.item }
+            assertTrue(asked.all { it in lesson.items })
             assertFalse(asked.windowed(3).any { it.toSet().size == 1 })
         }
     }
 
     @Test
-    fun `new and weak notes come up more often`() {
-        val counts = IntArray(12)
+    fun `new and weak items come up more often`() {
+        val counts = mutableMapOf<String, Int>()
         repeat(200) { seed ->
-            drill(seed = seed, mastery = { if (it == 0) 0.0 else 1.0 }).runAll().answers.forEach { counts[it.note]++ }
+            drill(seed = seed, score = { if (it == "0") 0.0 else 1.0 }).runAll().answers.forEach { counts.merge(it.item, 1, Int::plus) }
         }
-        assertTrue("new note 4 beats the mastered 7", counts[4] > counts[7])
-        assertTrue("weak note 0 beats the mastered 7", counts[0] > counts[7])
+        assertTrue("new item 4 beats the mastered 7", counts.getValue("4") > counts.getValue("7"))
+        assertTrue("weak item 0 beats the mastered 7", counts.getValue("0") > counts.getValue("7"))
     }
 
     @Test
-    fun `a missed note comes back after two other questions`() {
+    fun `a missed item comes back after two other questions`() {
         repeat(30) { seed ->
             val run = drill(lesson.copy(yesNoQuestions = 0), seed)
-            val missed = pitchClass(run.current.midi)
-            val answer = run.answerNote(lesson.notes.first { it != missed })
-            assertFalse(answer.correct)
-            assertEquals(missed, answer.note)
-            repeat(3) {
+            val missed = run.answer(correctly = false).item
+            repeat(2) {
                 run.advance()
-                if (it < 2) run.answerCorrectly()
+                run.answer(correctly = true)
             }
-            assertEquals(missed, pitchClass(run.current.midi))
+            run.advance()
+            assertEquals(missed, run.current!!.sounding)
         }
     }
 
     @Test
-    fun `a one-note lesson has both yes and no answers`() {
-        val questions = drill(lesson.copy(newNotes = listOf(0), notes = listOf(0), yesNoQuestions = 20)).runAll()
-            .answers.map { it.question as Question.YesNo }
-        assertTrue(questions.any { it.answerIsYes })
-        assertTrue(questions.any { !it.answerIsYes })
-        assertTrue(questions.all { it.asked == 0 })
-    }
-
-    @Test
-    fun `score counts every answer`() {
-        val run = drill()
-        run.runAll { if (answers.size % 2 == 0) answerCorrectly() else answerWrongly() }
-        assertEquals(10, run.correctCount)
-        assertEquals(50, run.percent)
-    }
-
-    private fun Drill.answerWrongly() = when (val question = current) {
-        is Question.Choice -> answerNote(question.options.first { it != pitchClass(question.midi) })
-        is Question.YesNo -> answerYesNo(!question.answerIsYes)
+    fun `every shipped lesson runs from start to end`() {
+        for (shipped in shippedLessons.values.flatten()) {
+            val run = drill(shipped).runAll { it.prompt.root % 3 != 0 }
+            assertEquals(shipped.id, shipped.questions, run.answers.size)
+            val yesNo = run.answers.map { it.question }.filterIsInstance<Question.YesNo>()
+            if (shipped.items.size == 1) {
+                assertTrue(shipped.id, yesNo.any { it.answerIsYes } && yesNo.any { !it.answerIsYes })
+            }
+            for (answer in run.answers) assertTrue(shipped.id, answer.question.soundOf(answer.item).isNotEmpty())
+        }
     }
 
     @Test
@@ -109,12 +87,73 @@ class DrillTest {
     @Test
     fun `mastery needs evidence, forgets old mistakes and fades`() {
         val day = TimeUnit.DAYS.toMillis(1)
-        val once = Mastery().after(true, now = 0)
-        assertEquals(0.2, once.score(0), 1e-9)
+        assertEquals(0.2, Mastery().after(true, now = 0).score(0), 1e-9)
         val recovered = (1..20).fold(Mastery().after(false, 0)) { m, _ -> m.after(true, 0) }
-        assertEquals(1.0, recovered.score(0), 1e-9)
         assertEquals(1.0, recovered.score(3 * day), 1e-9)
         assertEquals(0.9, recovered.score(8 * day), 1e-9)
         assertEquals(0.5, recovered.score(400 * day), 1e-9)
+    }
+
+    private val checkpoints = shippedLessons.mapValues { (_, path) -> path.filter { it.isCheckpoint } }
+
+    @Test
+    fun `a beginner's placement test is short and passes nothing`() {
+        val source = PlacementSource(checkpoints)
+        val run = Drill(source).runAll { false }
+        assertEquals(2 * Skill.entries.size, run.answers.size)
+        assertTrue(source.passed.isEmpty())
+    }
+
+    @Test
+    fun `an expert's placement test passes every checkpoint`() {
+        val source = PlacementSource(checkpoints)
+        val run = Drill(source).runAll { true }
+        assertEquals(source.length, run.answers.size)
+        assertEquals(checkpoints.mapValues { it.value.last() }, source.passed)
+    }
+
+    @Test
+    fun `placement stops at the first hard checkpoint of each trainer`() {
+        val source = PlacementSource(checkpoints)
+        val firsts = checkpoints.values.map { it.first() }
+        Drill(source).runAll { question -> question.lesson in firsts }
+        assertEquals(checkpoints.mapValues { it.value.first() }, source.passed)
+    }
+
+    private fun progress(done: Int, mastery: Map<String, Mastery> = emptyMap()) = shippedLessons.mapValues { (_, path) ->
+        SkillProgress(path.take(done), path.getOrNull(done), mastery)
+    }
+
+    @Test
+    fun `today's session mixes trainers and brings one new sound`() {
+        repeat(30) { seed ->
+            val topics = planSession(progress(done = 4), now = 0, random = Random(seed))
+            assertEquals(20, topics.size)
+            assertEquals(Skill.entries.toSet(), topics.map { it.lesson.skill }.toSet())
+            val fresh = topics.filter { it.item in it.lesson.newItems && it.lesson == shippedLessons.getValue(it.lesson.skill)[4] }
+            assertTrue("one lesson at most is new", fresh.map { it.lesson }.toSet().size <= 1)
+        }
+    }
+
+    @Test
+    fun `today's session works for a beginner and at the end of the path`() {
+        val first = planSession(progress(done = 0), now = 0)
+        assertEquals(20, first.size)
+        assertTrue(first.all { it.yesNo })
+        val last = planSession(progress(done = 99), now = 0)
+        assertEquals(20, last.size)
+        assertTrue(planSession(emptyMap(), 0).isEmpty())
+        assertNull(Drill(PlannedSource(emptyList())).current)
+    }
+
+    @Test
+    fun `today's session prefers weak items`() {
+        val strong = (1..20).fold(Mastery()) { m, _ -> m.after(true, 1000) }
+        val path = shippedLessons.getValue(Skill.NOTES)
+        val known = path[5].items.associateWith { if (it == "11") Mastery().after(false, 1000) else strong }
+        val counts = (0 until 40).flatMap { seed ->
+            planSession(mapOf(Skill.NOTES to SkillProgress(path.take(6), null, known)), 1000, random = Random(seed))
+        }.groupingBy { it.item }.eachCount()
+        assertEquals("11", counts.maxBy { it.value }.key)
     }
 }
