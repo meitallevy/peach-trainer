@@ -1,9 +1,13 @@
-# Builds, signs and publishes the app after every change to it on main, such as a merged fix.
+# Builds and signs the app after every change to it on main, such as a merged fix.
+#
+# The app holds a key to this repository, and the repository is public. So the APK goes into a draft
+# release, which only people with write access can see. NEVER publish these drafts or upload the APK elsewhere.
+#
 # The version is appVersion from app/build.gradle.kts, or the next one after the latest release.
 #
 # Needs two repository secrets:
 #   SIGNING_KEY         "<password>:<base64 of the PKCS12 key file>"
-#   PEACH_GITHUB_TOKEN  goes into the app, which opens issues with it. Keep the releases private because of it.
+#   PEACH_GITHUB_TOKEN  goes into the app, which opens issues with it
 name: Release
 
 on:
@@ -32,12 +36,6 @@ jobs:
             echo "::error::Add the secrets SIGNING_KEY and PEACH_GITHUB_TOKEN under Settings, Secrets and variables, Actions."
             exit 1
           fi
-      - name: Make sure the repository is private
-        run: |
-          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" != true ]; then
-            echo "::error::The app holds a key to this repository, so it can only be published while the repository is private."
-            exit 1
-          fi
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
@@ -46,10 +44,13 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          # Pull requests from strangers can read this repository's caches, and build results hold the key.
+          cache-disabled: true
       - name: Choose the version
         run: |
           wanted=$(sed -n 's/^val appVersion = .*"\([0-9.]*\)"$/\1/p' app/build.gradle.kts)
-          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name[1:]')
+          latest=$(git tag --list 'v*' --sort=-version:refname | head -1 | cut -c2-)
           if [ "$wanted" != "$latest" ] && [ "$(printf '%s\n' "$wanted" "$latest" | sort -V | tail -1)" = "$wanted" ]; then
             version=$wanted
             cp RELEASE_NOTES.md "$RUNNER_TEMP/notes.md"
@@ -67,9 +68,12 @@ jobs:
           echo "::add-mask::$SIGNING_KEY_PASSWORD"
           trap 'rm -f "$SIGNING_KEY_FILE"' EXIT
           printf '%s' "${SIGNING_KEY#*:}" | base64 -d > "$SIGNING_KEY_FILE"
-          ./gradlew testDebugUnitTest assembleRelease
-      - name: Publish
+          ./gradlew testDebugUnitTest assembleRelease --no-build-cache
+      - name: Save as a draft that only the owner sees
         run: |
           apk="peach-trainer-$APP_VERSION.apk"
           cp app/build/outputs/apk/release/app-release.apk "$apk"
-          gh release create "v$APP_VERSION" "$apk" --target "$GITHUB_SHA" --title "Peach Trainer $APP_VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          printf '\n%s\n' "Keep this a draft: the APK holds a GitHub key." >> "$RUNNER_TEMP/notes.md"
+          git tag "v$APP_VERSION"
+          git push origin "v$APP_VERSION"
+          gh release create "v$APP_VERSION" "$apk" --draft --title "Peach Trainer $APP_VERSION" --notes-file "$RUNNER_TEMP/notes.md"

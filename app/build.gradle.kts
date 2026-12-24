@@ -24,7 +24,7 @@ android {
         versionName = appVersion
         versionCode = appVersion.split(".").map(String::toInt)
             .let { (major, minor, patch) -> major * 10_000 + minor * 100 + patch }
-        // Lets the app open issues. It comes from a repository secret, so APKs that hold it must stay private.
+        // Lets the app open issues. It comes from a repository secret, so APKs that hold it must never be public.
         buildConfigField("String", "GITHUB_KEY", "\"${System.getenv("PEACH_GITHUB_TOKEN").orEmpty().trim()}\"")
     }
 
