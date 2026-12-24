@@ -28,22 +28,27 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Look for the secrets
+        id: secrets
         env:
-          HAS_KEY: ${{ secrets.PEACH_GITHUB_TOKEN != '' && (secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '') }}
+          READY: ${{ secrets.PEACH_GITHUB_TOKEN != '' && (secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '') }}
         run: |
-          if [ "$HAS_KEY" != true ]; then
-            echo "::error::Add the secrets CLAUDE_CODE_OAUTH_TOKEN and PEACH_GITHUB_TOKEN under Settings, Secrets and variables, Actions. Then run this workflow again."
-            exit 1
+          echo "ready=$READY" >> "$GITHUB_OUTPUT"
+          if [ "$READY" != true ]; then
+            echo "::notice::No suggestion: add the secrets CLAUDE_CODE_OAUTH_TOKEN and PEACH_GITHUB_TOKEN under Settings, Secrets and variables, Actions. Then run this workflow with the issue's number."
           fi
       - uses: actions/checkout@v7
+        if: steps.secrets.outputs.ready == 'true'
         with:
           fetch-depth: 0
       - uses: actions/setup-java@v6
+        if: steps.secrets.outputs.ready == 'true'
         with:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
+        if: steps.secrets.outputs.ready == 'true'
       - uses: anthropics/claude-code-action@v1
+        if: steps.secrets.outputs.ready == 'true'
         with:
           # The built-in token can't open pull requests here, and its pull requests would start no checks.
           github_token: ${{ secrets.PEACH_GITHUB_TOKEN }}
