@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-enum class FeedbackStep { DRAW, WRITE, DONE, CONNECT }
+enum class FeedbackStep { DRAW, WRITE, DONE }
 
 data class FeedbackState(
     val step: FeedbackStep,
@@ -42,15 +42,9 @@ class FeedbackViewModel(private val outbox: Outbox) : ViewModel() {
     private val _state = MutableStateFlow<FeedbackState?>(null)
     /** Null while the feedback window is closed. */
     val state: StateFlow<FeedbackState?> = _state
-    val waiting: StateFlow<Int> = outbox.waiting
-    val connected: StateFlow<Boolean> = outbox.connected
 
     fun open(picture: Bitmap?, place: String) {
         _state.value = FeedbackState(if (picture == null) FeedbackStep.WRITE else FeedbackStep.DRAW, place, picture)
-    }
-
-    fun openConnection() {
-        _state.value = FeedbackState(FeedbackStep.CONNECT)
     }
 
     fun change(edit: (FeedbackState) -> FeedbackState) = _state.update { it?.let(edit) }
@@ -94,21 +88,9 @@ class FeedbackViewModel(private val outbox: Outbox) : ViewModel() {
         }
     }
 
-    fun connect(key: String) {
-        if (_state.value?.busy != false) return
-        change { it.copy(busy = true, obstacle = null) }
-        viewModelScope.launch {
-            val obstacle = outbox.useKey(key.trim())
-            changeBusy { it.copy(obstacle = obstacle) }
-            if (obstacle == null) sendWaiting()
-        }
-    }
-
-    fun disconnect() = outbox.forgetKey()
-
     /** Tries again quietly. Whatever can't go now keeps waiting. */
     fun sendWaiting() {
-        if (connected.value && waiting.value > 0) viewModelScope.launch { outbox.sendAll() }
+        if (outbox.waiting.value > 0) viewModelScope.launch { outbox.sendAll() }
     }
 }
 

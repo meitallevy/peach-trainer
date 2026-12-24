@@ -1,6 +1,6 @@
 # Claude looks into every new issue and opens a pull request with a suggested fix.
-# It never merges: Meital decides. Needs the Claude GitHub App on this repository and
-# the secret CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`) or ANTHROPIC_API_KEY.
+# It never merges: Meital decides. Needs the secrets PEACH_GITHUB_TOKEN and
+# CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`) or ANTHROPIC_API_KEY.
 name: Suggest a fix
 
 on:
@@ -16,7 +16,6 @@ permissions:
   contents: write
   issues: write
   pull-requests: write
-  id-token: write
 
 concurrency:
   group: suggest-fix-${{ github.event.issue.number || inputs.issue }}
@@ -28,12 +27,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Look for the Claude key
+      - name: Look for the secrets
         env:
-          HAS_KEY: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '' }}
+          HAS_KEY: ${{ secrets.PEACH_GITHUB_TOKEN != '' && (secrets.CLAUDE_CODE_OAUTH_TOKEN != '' || secrets.ANTHROPIC_API_KEY != '') }}
         run: |
           if [ "$HAS_KEY" != true ]; then
-            echo "::error::Add the secret CLAUDE_CODE_OAUTH_TOKEN under Settings, Secrets and variables, Actions. Then run this workflow again."
+            echo "::error::Add the secrets CLAUDE_CODE_OAUTH_TOKEN and PEACH_GITHUB_TOKEN under Settings, Secrets and variables, Actions. Then run this workflow again."
             exit 1
           fi
       - uses: actions/checkout@v7
@@ -46,6 +45,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - uses: anthropics/claude-code-action@v1
         with:
+          # The built-in token can't open pull requests here, and its pull requests would start no checks.
+          github_token: ${{ secrets.PEACH_GITHUB_TOKEN }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           claude_args: |
@@ -66,8 +67,9 @@ jobs:
             1. Read README.md and the code involved, and find the real cause.
             2. Fix it on the branch claude/fix-issue-${{ github.event.issue.number || inputs.issue }} from main, in the style of the code
                around it, with a test where one makes sense. Keep existing progress safe: a change to the database needs a
-               migration. The app works offline and only uses the internet to send feedback. Don't touch .github/, release/,
-               RELEASE_NOTES.md or appVersion, because versions are signed and published separately.
+               migration. The app works offline and only uses the internet to send feedback. Don't touch .github/,
+               RELEASE_NOTES.md or appVersion: merging publishes a new version by itself, with the commit subjects as its
+               notes, so write those for someone who uses the app.
             3. Run `./gradlew testDebugUnitTest assembleDebug`. Everything has to pass. If the fix changes a screen, also run
                `./gradlew recordRoborazziDebug` and look at the pictures in app/build/outputs/roborazzi.
             4. Push the branch and open the pull request to main with `gh pr create`. The description starts with

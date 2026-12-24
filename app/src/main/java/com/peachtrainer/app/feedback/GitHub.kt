@@ -24,11 +24,6 @@ class GitHubException(val code: Int, message: String) : IOException(message)
 
 /** The only part of the app that uses the internet. Every call blocks. */
 class GitHub(private val key: String, private val server: String = "https://api.github.com") {
-    /** Fails if the key can't see the repository's issues. */
-    fun check() {
-        call("GET", "issues?per_page=1") { it.jsonArray }
-    }
-
     fun uploadPicture(report: Report, jpeg: ByteArray) {
         val body = buildJsonObject {
             put("message", "Screenshot for feedback ${report.id}")
@@ -96,9 +91,5 @@ class GitHub(private val key: String, private val server: String = "https://api.
         const val PICTURE_BRANCH = "feedback-screenshots"
         const val LABEL = "feedback"
         private const val TIMEOUT_MS = 30_000
-
-        /** GitHub's page for a new key, with everything filled in but the repository, which has to be picked by hand. */
-        const val NEW_KEY_PAGE = "https://github.com/settings/personal-access-tokens/new" +
-            "?name=Peach+Trainer+feedback&target_name=meitallevy&expires_in=366&contents=write&issues=write"
     }
 }

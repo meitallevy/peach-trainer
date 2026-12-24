@@ -1,7 +1,6 @@
 package com.peachtrainer.app
 
 import android.app.Application
-import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -21,7 +20,6 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
 import androidx.core.graphics.createBitmap
-import androidx.test.core.app.ApplicationProvider
 import com.peachtrainer.app.feedback.GitHub
 import com.peachtrainer.app.feedback.Issue
 import com.peachtrainer.app.feedback.Mark
@@ -97,24 +95,21 @@ class FeedbackTest {
     @After
     fun stop() = server.close()
 
-    private val preferences = ApplicationProvider.getApplicationContext<Application>().getSharedPreferences("test", Context.MODE_PRIVATE)
-
-    private fun outbox() = Outbox(File(folder.root, "feedback"), preferences) { GitHub(it, "http://localhost:${server.localPort}") }
+    private fun outbox(key: String? = "key") =
+        Outbox(File(folder.root, "feedback"), key?.let { GitHub(it, "http://localhost:${server.localPort}") })
 
     private fun report(id: String = "20261224-185000-abcd", hasPicture: Boolean = true) =
         Report(id, "Wrong chord", "It says major", "Settings", "Peach Trainer 1", "Phone", hasPicture)
 
     @Test
-    fun feedbackWaitsForTheKeyAndThenBecomesAnIssue() = runBlocking {
-        val outbox = outbox()
+    fun feedbackWaitsForAKeyAndThenBecomesAnIssue() = runBlocking {
+        val outbox = outbox(key = null)
         outbox.add(report(), byteArrayOf(1, 2, 3))
-        assertEquals(Obstacle.NOT_CONNECTED, outbox.sendAll().obstacle)
+        assertEquals(Obstacle.NO_KEY, outbox.sendAll().obstacle)
         assertTrue(asked.isEmpty())
 
-        assertNull(outbox.useKey("github_pat_1"))
         val later = outbox()
         assertEquals(1, later.waiting.value)
-        asked.clear()
         assertEquals(mapOf(report().id to Issue(7, "https://github.com/issue/7")), later.sendAll().sent)
         assertEquals(0, later.waiting.value)
         assertEquals(2, asked.size)
@@ -128,7 +123,6 @@ class FeedbackTest {
     @Test
     fun aLostAnswerDoesNotMakeASecondIssue() = runBlocking {
         val outbox = outbox()
-        outbox.useKey("key")
         outbox.add(report(), byteArrayOf(1))
         val works = answer
         answer = { if (it.startsWith("POST")) 502 to "" else works(it) }
@@ -145,7 +139,6 @@ class FeedbackTest {
     @Test
     fun aPictureThatIsAlreadyThereIsFine() = runBlocking {
         val outbox = outbox()
-        outbox.useKey("key")
         outbox.add(report(), byteArrayOf(1))
         val works = answer
         answer = { if (it.startsWith("PUT")) 422 to """{"message": "Invalid request.\n\n\"sha\" wasn't supplied."}""" else works(it) }
@@ -153,14 +146,14 @@ class FeedbackTest {
     }
 
     @Test
-    fun badKeysAreNotKept() = runBlocking {
+    fun refusedFeedbackKeepsWaiting() = runBlocking {
         val outbox = outbox()
-        assertEquals(Obstacle.KEY_REFUSED, outbox.useKey("two words"))
-        answer = { 404 to "" }
-        assertEquals(Obstacle.KEY_REFUSED, outbox.useKey("key"))
+        outbox.add(report(hasPicture = false), null)
+        answer = { 401 to "" }
+        assertEquals(Obstacle.KEY_REFUSED, outbox.sendAll().obstacle)
         answer = { 200 to "<html>" }
-        assertEquals(Obstacle.OFFLINE, outbox.useKey("key"))
-        assertFalse(outbox.connected.value)
+        assertEquals(Obstacle.OFFLINE, outbox.sendAll().obstacle)
+        assertEquals(1, outbox.waiting.value)
     }
 
     @Test
@@ -185,8 +178,6 @@ class FeedbackTest {
     @Test
     fun fromTheButtonToTheIssue() {
         val outbox = outbox()
-        runBlocking { outbox.useKey("key") }
-        asked.clear()
         val model = FeedbackViewModel(outbox)
         show(model)
         compose.onNodeWithContentDescription("Send feedback").performClick()

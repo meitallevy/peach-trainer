@@ -1,31 +1,75 @@
-# Publishes the signed APK from the release folder as a GitHub release.
-# It holds no secrets: the APK is signed before it is added to the repository.
+# Builds, signs and publishes the app after every change to it on main, such as a merged fix.
+# The version is appVersion from app/build.gradle.kts, or the next one after the latest release.
+#
+# Needs two repository secrets:
+#   SIGNING_KEY         "<password>:<base64 of the PKCS12 key file>"
+#   PEACH_GITHUB_TOKEN  goes into the app, which opens issues with it. Keep the releases private because of it.
 name: Release
 
 on:
+  push:
+    branches: [main]
+    paths: [app/src/main/**, app/build.gradle.kts, gradle/libs.versions.toml]
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency: release
+
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v7
-      - name: Publish
+      - name: Look for the secrets
         env:
-          GH_TOKEN: ${{ github.token }}
+          READY: ${{ secrets.SIGNING_KEY != '' && secrets.PEACH_GITHUB_TOKEN != '' }}
         run: |
-          version=$(sed -n 's/^val appVersion = "\(.*\)"$/\1/p' app/build.gradle.kts)
-          apk="release/peach-trainer-$version.apk"
-          if [ ! -f "$apk" ]; then
-            echo "::error::$apk is missing. Build, sign and add it first."
+          if [ "$READY" != true ]; then
+            echo "::error::Add the secrets SIGNING_KEY and PEACH_GITHUB_TOKEN under Settings, Secrets and variables, Actions."
             exit 1
           fi
-          if gh release view "v$version" >/dev/null 2>&1; then
-            echo "::error::v$version is already published."
+      - name: Make sure the repository is private
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" != true ]; then
+            echo "::error::The app holds a key to this repository, so it can only be published while the repository is private."
             exit 1
           fi
-          gh release create "v$version" "$apk" --target "$GITHUB_SHA" --title "Peach Trainer $version" --notes-file RELEASE_NOTES.md
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Choose the version
+        run: |
+          wanted=$(sed -n 's/^val appVersion = .*"\([0-9.]*\)"$/\1/p' app/build.gradle.kts)
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '.tag_name[1:]')
+          if [ "$wanted" != "$latest" ] && [ "$(printf '%s\n' "$wanted" "$latest" | sort -V | tail -1)" = "$wanted" ]; then
+            version=$wanted
+            cp RELEASE_NOTES.md "$RUNNER_TEMP/notes.md"
+          else
+            version="${latest%.*}.$((${latest##*.} + 1))"
+            git log --no-merges --format='- %s' "v$latest..HEAD" -- app/src/main > "$RUNNER_TEMP/notes.md"
+          fi
+          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
+      - name: Test, build and sign
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          PEACH_GITHUB_TOKEN: ${{ secrets.PEACH_GITHUB_TOKEN }}
+        run: |
+          export SIGNING_KEY_PASSWORD="${SIGNING_KEY%%:*}" SIGNING_KEY_FILE="$RUNNER_TEMP/peach.p12"
+          echo "::add-mask::$SIGNING_KEY_PASSWORD"
+          trap 'rm -f "$SIGNING_KEY_FILE"' EXIT
+          printf '%s' "${SIGNING_KEY#*:}" | base64 -d > "$SIGNING_KEY_FILE"
+          ./gradlew testDebugUnitTest assembleRelease
+      - name: Publish
+        run: |
+          apk="peach-trainer-$APP_VERSION.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
+          gh release create "v$APP_VERSION" "$apk" --target "$GITHUB_SHA" --title "Peach Trainer $APP_VERSION" --notes-file "$RUNNER_TEMP/notes.md"

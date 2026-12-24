@@ -40,7 +40,7 @@ fun PeachTrainer(model: TrainerViewModel, feedback: FeedbackViewModel, actions: 
             bottomBar = { if (screen in TABS.map { it.first }) Tabs(screen, model::show) },
         ) { padding ->
             Box(Modifier.padding(padding)) {
-                CompositionLocalProvider(LocalAccent provides accentOf(screen, model)) { Content(screen, model, feedback, actions) }
+                CompositionLocalProvider(LocalAccent provides accentOf(screen, model)) { Content(screen, model, actions) }
             }
         }
     }
@@ -68,7 +68,7 @@ private fun accentOf(screen: Screen, model: TrainerViewModel): Accent {
 }
 
 @Composable
-private fun Content(screen: Screen, model: TrainerViewModel, feedback: FeedbackViewModel, actions: DeviceActions) {
+private fun Content(screen: Screen, model: TrainerViewModel, actions: DeviceActions) {
     val paths by model.paths.collectAsStateWithLifecycle()
     val settings by model.settings.collectAsStateWithLifecycle()
     val playing by model.playing.collectAsStateWithLifecycle()
@@ -99,21 +99,14 @@ private fun Content(screen: Screen, model: TrainerViewModel, feedback: FeedbackV
             val stats by model.stats.collectAsStateWithLifecycle()
             StatsScreen(stats, settings.skills, names)
         }
-        Screen.SettingsScreen -> {
-            val connected by feedback.connected.collectAsStateWithLifecycle()
-            val waiting by feedback.waiting.collectAsStateWithLifecycle()
-            SettingsScreen(
-                settings = settings,
-                version = BuildConfig.VERSION_NAME,
-                onChange = model::saveSettings,
-                onPlacement = { model.start(Run.Placement) },
-                onExport = actions.exportBackup,
-                onImport = actions.importBackup,
-                feedbackConnected = connected,
-                feedbackWaiting = waiting,
-                onConnectFeedback = feedback::openConnection,
-            )
-        }
+        Screen.SettingsScreen -> SettingsScreen(
+            settings = settings,
+            version = BuildConfig.VERSION_NAME,
+            onChange = model::saveSettings,
+            onPlacement = { model.start(Run.Placement) },
+            onExport = actions.exportBackup,
+            onImport = actions.importBackup,
+        )
         is Screen.LessonIntro -> LessonScreen(
             lesson = screen.lesson,
             names = names,

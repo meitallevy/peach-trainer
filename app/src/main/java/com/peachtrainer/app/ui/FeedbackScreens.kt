@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -71,8 +70,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -80,7 +77,6 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.peachtrainer.app.R
-import com.peachtrainer.app.feedback.GitHub
 import com.peachtrainer.app.feedback.Line
 import com.peachtrainer.app.feedback.Mark
 import com.peachtrainer.app.feedback.Obstacle
@@ -172,7 +168,6 @@ fun ConfirmDialog(title: String, text: String, yes: String, no: String, onYes: (
 
 @Composable
 private fun FeedbackWindow(state: FeedbackState, model: FeedbackViewModel) {
-    val connected by model.connected.collectAsStateWithLifecycle()
     Dialog(model::back, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val view = LocalView.current
         SideEffect {
@@ -182,12 +177,12 @@ private fun FeedbackWindow(state: FeedbackState, model: FeedbackViewModel) {
                 isAppearanceLightNavigationBars = true
             }
         }
-        FeedbackPage(state, connected, model)
+        FeedbackPage(state, model)
     }
 }
 
 @Composable
-private fun FeedbackPage(state: FeedbackState, connected: Boolean, model: FeedbackViewModel) = when (state.step) {
+private fun FeedbackPage(state: FeedbackState, model: FeedbackViewModel) = when (state.step) {
     FeedbackStep.DRAW -> DrawPage(
         state,
         onClose = model::close,
@@ -195,8 +190,7 @@ private fun FeedbackPage(state: FeedbackState, connected: Boolean, model: Feedba
         onNext = { model.change { it.copy(step = FeedbackStep.WRITE) } },
     )
     FeedbackStep.WRITE -> WritePage(state, model::close, model::back, model::change, model::send)
-    FeedbackStep.DONE -> DonePage(state, model::close, model::openConnection)
-    FeedbackStep.CONNECT -> ConnectPage(state, connected, model::close, model::connect, model::disconnect)
+    FeedbackStep.DONE -> DonePage(state, model::close)
 }
 
 @Composable
@@ -332,16 +326,16 @@ fun WritePage(
 }
 
 @Composable
-fun DonePage(state: FeedbackState, onClose: () -> Unit, onConnect: () -> Unit) = Page("Feedback", onClose) {
+fun DonePage(state: FeedbackState, onClose: () -> Unit) = Page("Feedback", onClose) {
     val links = LocalUriHandler.current
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)) {
             val (title, text) = when {
                 state.issue != null -> "Sent" to "It’s issue ${state.issue.number} on GitHub. A suggested fix will show up there for you to merge."
-                state.obstacle == Obstacle.NOT_CONNECTED ->
-                    "Saved on your phone" to "Connect the app to GitHub once, and this feedback goes out right away."
+                state.obstacle == Obstacle.NO_KEY ->
+                    "Saved on your phone" to "This version was built without a GitHub key. A version from GitHub’s releases will send it."
                 state.obstacle == Obstacle.KEY_REFUSED ->
-                    "Saved on your phone" to "GitHub doesn’t accept the app’s key any more. Connect again with a new one to send it."
+                    "Saved on your phone" to "GitHub no longer accepts the app’s key. The next version with a new key will send it."
                 state.obstacle == Obstacle.OFFLINE ->
                     "Saved on your phone" to "GitHub can’t be reached now. The feedback goes out the next time you open the app with internet."
                 else -> "Saved on your phone" to "GitHub has trouble right now. The feedback goes out the next time you open the app."
@@ -352,74 +346,6 @@ fun DonePage(state: FeedbackState, onClose: () -> Unit, onConnect: () -> Unit) =
         if (state.issue != null) {
             ChunkyButton("Open it on GitHub", { links.openUri(state.issue.url) }, Modifier.fillMaxWidth(), quiet = true)
         }
-        val needsKey = state.issue == null && (state.obstacle == Obstacle.NOT_CONNECTED || state.obstacle == Obstacle.KEY_REFUSED)
-        if (needsKey) ChunkyButton("Connect to GitHub", onConnect, Modifier.fillMaxWidth())
-        ChunkyButton(if (needsKey) "Later" else "Back to the app", onClose, Modifier.fillMaxWidth(), quiet = needsKey)
+        ChunkyButton("Back to the app", onClose, Modifier.fillMaxWidth())
     }
 }
-
-@Composable
-fun ConnectPage(state: FeedbackState, connected: Boolean, onClose: () -> Unit, onConnect: (String) -> Unit, onDisconnect: () -> Unit) =
-    Page("Connect to GitHub", onClose) {
-        val links = LocalUriHandler.current
-        var key by remember { mutableStateOf("") }
-        Column(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            if (connected) {
-                PeachCard {
-                    Text("Connected", style = MaterialTheme.typography.titleLarge, color = Peach.Good)
-                    Text("Feedback goes straight to GitHub.", style = MaterialTheme.typography.bodyLarge)
-                    Spacer(Modifier.height(12.dp))
-                    ChunkyButton("Done", onClose, Modifier.fillMaxWidth())
-                    TextButton(onDisconnect, Modifier.align(Alignment.CenterHorizontally)) {
-                        Text("Disconnect", style = MaterialTheme.typography.labelLarge, color = Peach.Quiet)
-                    }
-                }
-                return@Column
-            }
-            PeachCard {
-                Text("1. Make a key", style = MaterialTheme.typography.titleLarge)
-                Text(
-                    "On the page that opens, under Repository access, choose “Only select repositories” and pick peach-trainer. " +
-                        "Everything else is filled in. Then press Generate token and copy it.",
-                    Modifier.padding(vertical = 8.dp),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                ChunkyButton("Open GitHub", { links.openUri(GitHub.NEW_KEY_PAGE) }, Modifier.fillMaxWidth(), quiet = true)
-            }
-            PeachCard {
-                Text("2. Paste it here", style = MaterialTheme.typography.titleLarge)
-                OutlinedTextField(
-                    key,
-                    { key = it.trim() },
-                    Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                    label = { Text("Key") },
-                    singleLine = true,
-                    isError = state.obstacle != null,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    textStyle = MaterialTheme.typography.bodyLarge,
-                )
-                val problem = when (state.obstacle) {
-                    null, Obstacle.NOT_CONNECTED -> null
-                    Obstacle.OFFLINE -> "GitHub can’t be reached. Check the internet connection."
-                    Obstacle.KEY_REFUSED -> "This key can’t open peach-trainer. Check that the repository is picked and the whole key is copied."
-                    Obstacle.GITHUB_TROUBLE -> "GitHub has trouble right now. Try again in a few minutes."
-                }
-                if (problem != null) Text(problem, Modifier.padding(bottom = 8.dp), style = MaterialTheme.typography.bodyMedium, color = Peach.Bad)
-                ChunkyButton(
-                    if (state.busy) "Checking…" else "Connect",
-                    { onConnect(key) },
-                    Modifier.fillMaxWidth(),
-                    enabled = key.isNotEmpty() && !state.busy,
-                )
-            }
-            Text(
-                "The key stays on this phone, isn’t part of backups, and only opens this one repository. GitHub ends it after a year.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Peach.Quiet,
-            )
-        }
-    }

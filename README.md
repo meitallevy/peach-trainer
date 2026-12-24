@@ -20,12 +20,9 @@ The tests check that every lesson makes sense.
 
 ## Feedback
 
-The tab at the edge of every screen takes a screenshot to draw on and turns it into an issue here, with the picture in the `feedback-screenshots` branch. Without internet it waits on the phone. The app needs a key once: **Settings**, **Connect to GitHub** leads through it.
+The tab at the edge of every screen takes a screenshot to draw on and turns it into an issue here, with the picture in the `feedback-screenshots` branch. Without internet it waits on the phone.
 
-The [Suggest a fix](.github/workflows/suggest-fix.yml) workflow then lets Claude look into every new issue and open a pull request. Nothing is merged by itself. It needs:
-
-- the [Claude GitHub App](https://github.com/apps/claude) on this repository
-- the [Actions secret](https://github.com/meitallevy/peach-trainer/settings/secrets/actions/new) `CLAUDE_CODE_OAUTH_TOKEN`, made with `claude setup-token`, or `ANTHROPIC_API_KEY`
+The [Suggest a fix](.github/workflows/suggest-fix.yml) workflow then lets Claude look into every new issue and open a pull request. Nothing is merged by itself. Merging one publishes a new version.
 
 To try an issue again, run the workflow by hand with its number.
 
@@ -37,14 +34,19 @@ Needs JDK 21 and the Android SDK.
     ./gradlew recordRoborazziDebug   # draw every screen into app/build/outputs/roborazzi
     ./gradlew assembleDebug          # build an APK for trying out
 
-## Add a new version
+## New versions
 
-1. Raise `appVersion` in [`app/build.gradle.kts`](app/build.gradle.kts).
-2. Run `./gradlew assembleRelease` with `SIGNING_KEY_FILE` and `SIGNING_KEY_PASSWORD` set.
-3. Replace the APK in [`release`](release) with `app/build/outputs/apk/release/app-release.apk`, named `peach-trainer-<version>.apk`, and describe the changes in [`RELEASE_NOTES.md`](RELEASE_NOTES.md).
-4. Run the **Release** workflow under Actions. It publishes that APK.
+The [Release](.github/workflows/release.yml) workflow builds, signs and publishes the app after every change to it on `main`. It counts the last number up by itself. For a bigger step, raise `appVersion` in [`app/build.gradle.kts`](app/build.gradle.kts) and describe the changes in [`RELEASE_NOTES.md`](RELEASE_NOTES.md).
 
-Every version must be signed with the same key, or Android refuses to install it over the old one. The key is never kept in this repository.
+Every version must be signed with the same key, or Android refuses to install it over the old one.
+
+## Secrets
+
+The workflows use three [Actions secrets](https://github.com/meitallevy/peach-trainer/settings/secrets/actions):
+
+- `PEACH_GITHUB_TOKEN`: a fine-grained token for this repository only, with contents, issues and pull requests. It is built into the app, so **the repository and the APKs have to stay private**. When it expires, replace it and run **Release** again.
+- `SIGNING_KEY`: the app's signing key, as `<password>:<base64 of the key file>`
+- `CLAUDE_CODE_OAUTH_TOKEN`: made with `claude setup-token`
 
 ## Credits
 

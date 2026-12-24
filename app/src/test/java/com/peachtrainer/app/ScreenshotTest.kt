@@ -8,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -32,7 +31,6 @@ import com.peachtrainer.app.music.Skill
 import com.peachtrainer.app.sound.Timbre
 import com.peachtrainer.app.training.Answer
 import com.peachtrainer.app.training.Question
-import com.peachtrainer.app.ui.ConnectPage
 import com.peachtrainer.app.ui.CustomScreen
 import com.peachtrainer.app.ui.DonePage
 import com.peachtrainer.app.ui.DrawPage
@@ -225,7 +223,7 @@ class ScreenshotTest {
 
     @Test
     fun settings() {
-        show { SettingsScreen(Settings(hidden = setOf(Skill.SCALES)), "1.0.0", {}, {}, {}, {}, false, 0, {}) }
+        show { SettingsScreen(Settings(hidden = setOf(Skill.SCALES)), "1.0.0", {}, {}, {}, {}) }
         save("settings-1")
         compose.onAllNodesWithText("Version 1.0.0").onFirst().performScrollTo()
         save("settings-2")
@@ -253,21 +251,15 @@ class ScreenshotTest {
 
     @Test
     fun feedbackSaved() {
-        show { DonePage(feedback(FeedbackStep.DONE).copy(obstacle = Obstacle.NOT_CONNECTED), {}, {}) }
+        show { DonePage(feedback(FeedbackStep.DONE).copy(obstacle = Obstacle.OFFLINE), {}) }
         save("feedback-saved")
-    }
-
-    @Test
-    fun feedbackConnecting() {
-        show { ConnectPage(feedback(FeedbackStep.CONNECT).copy(obstacle = Obstacle.KEY_REFUSED), false, {}, {}, {}) }
-        save("feedback-connect")
     }
 
     @Test
     fun feedbackTab() {
         val question = Question.Choice(lesson("notes-check-all"), "3", Prompt(60))
         show {
-            val outbox = Outbox(File("none"), LocalContext.current.getSharedPreferences("none", 0))
+            val outbox = Outbox(File("none"), null)
             FeedbackEverywhere(remember { FeedbackViewModel(outbox) }, { null }, { "" }) {
                 DrillScreen(
                     DrillState(Run.OfLesson(question.lesson), question, 8, 20, Timbre.PIANO, true, Answer(question, false, "3", "4")),

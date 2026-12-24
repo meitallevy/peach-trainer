@@ -188,9 +188,6 @@ fun SettingsScreen(
     onPlacement: () -> Unit,
     onExport: () -> Unit,
     onImport: () -> Unit,
-    feedbackConnected: Boolean,
-    feedbackWaiting: Int,
-    onConnectFeedback: () -> Unit,
 ) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
@@ -257,7 +254,6 @@ fun SettingsScreen(
             ChunkyButton("Take the placement test", onPlacement, Modifier.fillMaxWidth(), quiet = true)
         }
         BackupCard(onExport, onImport)
-        FeedbackCard(feedbackConnected, feedbackWaiting, onConnectFeedback)
         Text(
             "Version $version",
             Modifier.align(Alignment.CenterHorizontally),
@@ -278,24 +274,6 @@ private fun Toggle(title: String, detail: String?, checked: Boolean, onChange: (
             if (detail != null) Text(detail, style = MaterialTheme.typography.bodyMedium, color = Peach.Quiet)
         }
         Switch(checked, onCheckedChange = null)
-    }
-}
-
-@Composable
-private fun FeedbackCard(connected: Boolean, waiting: Int, onConnect: () -> Unit) {
-    PeachCard {
-        Text("Feedback", style = MaterialTheme.typography.titleLarge)
-        Text(
-            when {
-                !connected -> "The tab at the edge of every screen sends feedback to GitHub. Connect it once to start sending."
-                waiting > 0 -> "Connected to GitHub. $waiting waiting for a connection."
-                else -> "Connected to GitHub. The tab at the edge of every screen sends feedback there."
-            },
-            style = MaterialTheme.typography.bodyMedium,
-            color = Peach.Quiet,
-        )
-        Spacer(Modifier.height(12.dp))
-        ChunkyButton(if (connected) "Connection" else "Connect to GitHub", onConnect, Modifier.fillMaxWidth(), quiet = true)
     }
 }
 
