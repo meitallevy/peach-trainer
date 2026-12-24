@@ -23,6 +23,15 @@
     "items": ["0", "7"]
   },
   {
+    "id": "notes-c-or-g",
+    "skill": "NOTES",
+    "title": "C or G",
+    "mood": "Home or away",
+    "explanation": "Only two notes, and no more yes or no questions. C feels like standing still. G feels like looking at C from a distance.",
+    "items": ["0", "7"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "notes-e",
     "skill": "NOTES",
     "mood": "Warm",
@@ -34,6 +43,15 @@
     "items": ["0", "4", "7"]
   },
   {
+    "id": "notes-c-chord",
+    "skill": "NOTES",
+    "title": "The C major chord",
+    "mood": "Three good friends",
+    "explanation": "C, E and G belong together. Imagine the whole chord ringing, and decide whether the note is its floor, its middle or its top.",
+    "items": ["0", "4", "7"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "notes-d-a",
     "skill": "NOTES",
     "mood": "Wistful",
@@ -43,6 +61,24 @@
     ],
     "newItems": ["2", "9"],
     "items": ["0", "2", "4", "7", "9"]
+  },
+  {
+    "id": "notes-c-d-e",
+    "skill": "NOTES",
+    "title": "C, D and E",
+    "mood": "The first three steps",
+    "explanation": "Three neighbours in a row. C is at rest, E is warm, and D leans towards both of them.",
+    "items": ["0", "2", "4"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "notes-five",
+    "skill": "NOTES",
+    "title": "Five white keys",
+    "mood": "No sharp edges",
+    "explanation": "C, D, E, G and A make a scale without any clashes. Every pair sounds friendly, so listen for the mood of each note.",
+    "items": ["0", "2", "4", "7", "9"],
+    "yesNoQuestions": 0
   },
   {
     "id": "notes-f-b",
@@ -57,12 +93,40 @@
     "items": ["0", "2", "4", "5", "7", "9", "11"]
   },
   {
+    "id": "notes-e-f",
+    "skill": "NOTES",
+    "title": "E or F",
+    "mood": "Half a step apart",
+    "explanation": "E and F are the closest neighbours on the white keys. F feels a little heavier and wants to sink back into E.",
+    "items": ["4", "5"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "notes-upper-white",
+    "skill": "NOTES",
+    "title": "F, G, A and B",
+    "mood": "The upper half",
+    "explanation": "The four white keys at the top of the octave. The higher you go, the stronger the pull towards the next C.",
+    "items": ["5", "7", "9", "11"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "notes-edges",
+    "skill": "NOTES",
+    "title": "The outer edges",
+    "mood": "Low end, high end",
+    "explanation": "C and D sit at the bottom of the octave, A and B at the top. Decide on low or high first, and then on the note.",
+    "items": ["0", "2", "9", "11"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "notes-check-white",
     "skill": "NOTES",
     "title": "All white keys",
     "explanation": "You now know all seven white keys. This checkpoint mixes them evenly. If two of them keep trading places, replay them one after the other when the results appear.",
     "yesNoQuestions": 0,
-    "items": ["0", "2", "4", "5", "7", "9", "11"]
+    "items": ["0", "2", "4", "5", "7", "9", "11"],
+    "checkpoint": true
   },
   {
     "id": "notes-f-sharp",
@@ -76,6 +140,15 @@
     "items": ["0", "2", "4", "5", "6", "7", "9", "11"]
   },
   {
+    "id": "notes-around-f-sharp",
+    "skill": "NOTES",
+    "title": "F, F sharp and G",
+    "mood": "A tight squeeze",
+    "explanation": "Three keys in a row. F is settled, G is open, and F sharp glitters between them and wants to move up.",
+    "items": ["5", "6", "7"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "notes-b-flat",
     "skill": "NOTES",
     "mood": "Smooth",
@@ -87,6 +160,15 @@
     "items": ["0", "2", "4", "5", "6", "7", "9", "10", "11"]
   },
   {
+    "id": "notes-around-b-flat",
+    "skill": "NOTES",
+    "title": "A, B flat and B",
+    "mood": "Three shades",
+    "explanation": "A is wistful, B flat is smooth and B is restless. The sounds are close together, but their moods are far apart.",
+    "items": ["9", "10", "11"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "notes-e-flat",
     "skill": "NOTES",
     "mood": "Dark",
@@ -96,6 +178,15 @@
     ],
     "newItems": ["3"],
     "items": ["0", "2", "3", "4", "5", "6", "7", "9", "10", "11"]
+  },
+  {
+    "id": "notes-around-e-flat",
+    "skill": "NOTES",
+    "title": "D, E flat and E",
+    "mood": "Dark in the middle",
+    "explanation": "E flat is the serious one in the middle. If the note feels sunny, it is E. If it wants to walk on, it is D.",
+    "items": ["2", "3", "4"],
+    "yesNoQuestions": 0
   },
   {
     "id": "notes-a-flat-d-flat",
@@ -110,12 +201,68 @@
     "items": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]
   },
   {
+    "id": "notes-around-d-flat",
+    "skill": "NOTES",
+    "title": "C, D flat and D",
+    "mood": "Close to home",
+    "explanation": "D flat rubs against C and sounds uneasy. D is a relaxed step away. C is simply home.",
+    "items": ["0", "1", "2"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "notes-around-a-flat",
+    "skill": "NOTES",
+    "title": "G, A flat and A",
+    "mood": "Glowing",
+    "explanation": "A flat glows between two plain notes. It wants to sink down to G, while A is happy to stay or climb.",
+    "items": ["7", "8", "9"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "notes-black",
+    "skill": "NOTES",
+    "title": "Black keys only",
+    "mood": "A scale of their own",
+    "explanation": "The five black keys on their own. Together they make a pentatonic scale, so nothing clashes and each note has to be known by its own colour.",
+    "items": ["1", "3", "6", "8", "10"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "notes-lower-half",
+    "skill": "NOTES",
+    "title": "The lower half",
+    "mood": "From C to F",
+    "explanation": "The six lowest notes of the octave, black and white. Work out how far the note is above C.",
+    "items": ["0", "1", "2", "3", "4", "5"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "notes-upper-half",
+    "skill": "NOTES",
+    "title": "The upper half",
+    "mood": "From F sharp to B",
+    "explanation": "The six highest notes of the octave. This time, work out how far the note is below the next C.",
+    "items": ["6", "7", "8", "9", "10", "11"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "notes-check-all",
     "skill": "NOTES",
     "title": "All twelve notes",
     "explanation": "Every key in the middle octave can come up now. Take your time. A slow right answer teaches your ear more than a fast guess.",
     "yesNoQuestions": 0,
-    "items": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]
+    "items": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],
+    "checkpoint": true
+  },
+  {
+    "id": "notes-long",
+    "skill": "NOTES",
+    "title": "Thirty notes in a row",
+    "mood": "Endurance",
+    "explanation": "All twelve notes again, but more of them. Stay relaxed. When your attention drops, take a breath and replay the sound.",
+    "items": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],
+    "questions": 30,
+    "yesNoQuestions": 0
   },
   {
     "id": "notes-low-white",
@@ -128,6 +275,16 @@
     "items": ["0", "2", "4", "5", "7", "9", "11"]
   },
   {
+    "id": "notes-low-black",
+    "skill": "NOTES",
+    "title": "Low black keys",
+    "mood": "Deep and dark",
+    "explanation": "The five black keys in the low octave. The colours are the same as before, seen through a darker glass.",
+    "items": ["1", "3", "6", "8", "10"],
+    "octaves": ["LOW"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "notes-low-all",
     "skill": "NOTES",
     "title": "All low notes",
@@ -136,6 +293,16 @@
     "octaves": ["LOW"],
     "yesNoQuestions": 0,
     "items": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]
+  },
+  {
+    "id": "notes-low-middle",
+    "skill": "NOTES",
+    "title": "Low and middle white keys",
+    "mood": "Two floors",
+    "explanation": "White keys from two octaves. First forget how high the note is, and then ask what it is called.",
+    "items": ["0", "2", "4", "5", "7", "9", "11"],
+    "octaves": ["LOW", "MIDDLE"],
+    "yesNoQuestions": 0
   },
   {
     "id": "notes-high-white",
@@ -148,6 +315,16 @@
     "items": ["0", "2", "4", "5", "7", "9", "11"]
   },
   {
+    "id": "notes-high-black",
+    "skill": "NOTES",
+    "title": "High black keys",
+    "mood": "Small bells",
+    "explanation": "The five black keys in the high octave. They are thin and bright, a little like bells.",
+    "items": ["1", "3", "6", "8", "10"],
+    "octaves": ["HIGH"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "notes-high-all",
     "skill": "NOTES",
     "title": "All high notes",
@@ -158,22 +335,98 @@
     "items": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]
   },
   {
+    "id": "notes-middle-high",
+    "skill": "NOTES",
+    "title": "Middle and high white keys",
+    "mood": "Upstairs",
+    "explanation": "White keys from the middle and the high octave. If a high note is hard to place, hum it one octave lower.",
+    "items": ["0", "2", "4", "5", "7", "9", "11"],
+    "octaves": ["MIDDLE", "HIGH"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "notes-any-white",
+    "skill": "NOTES",
+    "title": "White keys anywhere",
+    "mood": "Three floors",
+    "explanation": "White keys from all three octaves. A C is a C on every floor.",
+    "items": ["0", "2", "4", "5", "7", "9", "11"],
+    "octaves": ["LOW", "MIDDLE", "HIGH"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "notes-any-black",
+    "skill": "NOTES",
+    "title": "Black keys anywhere",
+    "mood": "Five colours",
+    "explanation": "Black keys from all three octaves. With only five possible answers, you can listen for colour alone.",
+    "items": ["1", "3", "6", "8", "10"],
+    "octaves": ["LOW", "MIDDLE", "HIGH"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "notes-any-octave",
     "skill": "NOTES",
     "title": "Any octave",
     "explanation": "Low, middle and high notes now come in any order. Only the name of the note matters, whichever octave it is in.",
     "octaves": ["LOW", "MIDDLE", "HIGH"],
     "yesNoQuestions": 0,
-    "items": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]
+    "items": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],
+    "checkpoint": true
+  },
+  {
+    "id": "notes-any-long",
+    "skill": "NOTES",
+    "title": "Any octave, thirty notes",
+    "mood": "Endurance",
+    "explanation": "The same as the last level, only longer. Try to answer from your first impression.",
+    "items": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],
+    "octaves": ["LOW", "MIDDLE", "HIGH"],
+    "questions": 30,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "notes-memory-white",
+    "skill": "NOTES",
+    "title": "White keys from memory",
+    "mood": "No help",
+    "explanation": "From here on no C plays before the question, even if it is switched on in settings. Before you start, play a C and remember it.",
+    "items": ["0", "2", "4", "5", "7", "9", "11"],
+    "reference": false,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "notes-memory-all",
+    "skill": "NOTES",
+    "title": "Twelve notes from memory",
+    "mood": "Only your ear",
+    "explanation": "All twelve notes in the middle octave, without a C to compare with. Each right answer reminds you where you are.",
+    "items": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],
+    "reference": false,
+    "yesNoQuestions": 0
   },
   {
     "id": "notes-no-reference",
     "skill": "NOTES",
     "title": "Without the reference",
-    "explanation": "The final step. No C plays before the question, even if it is switched on in settings. Trust your memory of each note.",
+    "explanation": "No C plays before the question, even if it is switched on in settings. Trust your memory of each note.",
     "octaves": ["LOW", "MIDDLE", "HIGH"],
     "yesNoQuestions": 0,
     "reference": false,
-    "items": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"]
+    "items": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],
+    "mood": "No help, any octave"
+  },
+  {
+    "id": "notes-master",
+    "skill": "NOTES",
+    "title": "Note master",
+    "explanation": "The final step: forty notes from any octave, no reference, and 90 percent to pass. Come back to it as often as you like.",
+    "items": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"],
+    "octaves": ["LOW", "MIDDLE", "HIGH"],
+    "reference": false,
+    "questions": 40,
+    "passPercent": 90,
+    "checkpoint": true,
+    "yesNoQuestions": 0
   }
 ]

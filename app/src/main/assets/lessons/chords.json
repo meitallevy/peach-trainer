@@ -25,6 +25,27 @@
     "explanation": "Major or minor, always played together. This is the most common question your ear will meet in real music, so make it automatic.",
     "items": ["major", "minor"],
     "play": ["TOGETHER"],
+    "yesNoQuestions": 0,
+    "mood": "The big question"
+  },
+  {
+    "id": "chords-broken-up",
+    "skill": "CHORDS",
+    "title": "One note at a time",
+    "mood": "Climbing",
+    "explanation": "The chord comes one note at a time, from the bottom up. The second note decides: a wide first step is major, and a narrow one is minor.",
+    "items": ["major", "minor"],
+    "play": ["UP"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "chords-broken-down",
+    "skill": "CHORDS",
+    "title": "From the top down",
+    "mood": "Falling",
+    "explanation": "Now the chord falls from its top note. The clue is still the middle note, but this time a narrow first step means major.",
+    "items": ["major", "minor"],
+    "play": ["DOWN"],
     "yesNoQuestions": 0
   },
   {
@@ -37,6 +58,16 @@
     "play": ["UP", "TOGETHER"]
   },
   {
+    "id": "chords-minor-or-dim",
+    "skill": "CHORDS",
+    "title": "Minor or diminished",
+    "mood": "Sad or tense",
+    "explanation": "Both start with a minor 3rd. A minor chord can rest. A diminished chord is cramped and can’t.",
+    "items": ["minor", "dim"],
+    "play": ["TOGETHER"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "chords-augmented",
     "skill": "CHORDS",
     "mood": "Dreamy and strange",
@@ -46,11 +77,60 @@
     "play": ["UP", "TOGETHER"]
   },
   {
+    "id": "chords-major-or-aug",
+    "skill": "CHORDS",
+    "title": "Major or augmented",
+    "mood": "Solid or stretched",
+    "explanation": "Both start with a major 3rd. In the augmented chord the top note is pushed up by half a step, and the floor seems to disappear.",
+    "items": ["major", "aug"],
+    "play": ["TOGETHER"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "chords-triads-broken",
+    "skill": "CHORDS",
+    "title": "Four triads, note by note",
+    "mood": "Climbing",
+    "explanation": "All four triads from the bottom up. Listen to the first step, and then to the distance from the bottom note to the top.",
+    "items": ["major", "minor", "dim", "aug"],
+    "play": ["UP"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "chords-check-triads",
     "skill": "CHORDS",
     "title": "All triads",
     "explanation": "All four three-note chords, played together. Ask yourself two questions. Is it stable? If so, it is major or minor. If not, is it cramped or stretched?",
     "items": ["major", "minor", "dim", "aug"],
+    "play": ["TOGETHER"],
+    "yesNoQuestions": 0,
+    "checkpoint": true
+  },
+  {
+    "id": "chords-sus4",
+    "skill": "CHORDS",
+    "mood": "Waiting",
+    "explanation": "Suspended chords have no third, so they are neither major nor minor. In this one the 4th takes its place and wants to sink into a major chord.",
+    "newItems": ["sus4"],
+    "items": ["major", "minor", "sus4"],
+    "play": ["UP", "TOGETHER"]
+  },
+  {
+    "id": "chords-sus2",
+    "skill": "CHORDS",
+    "mood": "Clear and open",
+    "explanation": "Here the 2nd takes the place of the third. The sound is open and clear, and more relaxed than the suspended 4th.",
+    "newItems": ["sus2"],
+    "items": ["major", "sus2", "sus4"],
+    "play": ["UP", "TOGETHER"]
+  },
+  {
+    "id": "chords-with-sus",
+    "skill": "CHORDS",
+    "title": "Triads and suspended chords",
+    "mood": "Six colours",
+    "explanation": "All six three-note chords. If you can’t hear major or minor at all, it is probably a suspended chord.",
+    "items": ["major", "minor", "dim", "aug", "sus2", "sus4"],
     "play": ["TOGETHER"],
     "yesNoQuestions": 0
   },
@@ -64,6 +144,16 @@
     "play": ["UP", "TOGETHER"]
   },
   {
+    "id": "chords-major-or-7",
+    "skill": "CHORDS",
+    "title": "With or without the 7th",
+    "mood": "Resting or leaning",
+    "explanation": "A major chord is finished. Add the minor 7th and it leans forwards. Listen for the extra note that wants to fall.",
+    "items": ["major", "7"],
+    "play": ["TOGETHER"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "chords-major-minor-7",
     "skill": "CHORDS",
     "mood": "Warm and mellow",
@@ -73,13 +163,44 @@
     "play": ["UP", "TOGETHER"]
   },
   {
+    "id": "chords-maj7-or-7",
+    "skill": "CHORDS",
+    "title": "Major 7th or dominant 7th",
+    "mood": "Floating or pushing",
+    "explanation": "Both are major chords with a note on top. The major 7th floats and is content. The dominant 7th pushes on.",
+    "items": ["7", "maj7"],
+    "play": ["TOGETHER"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "chords-minor-or-m7",
+    "skill": "CHORDS",
+    "title": "Minor or minor 7th",
+    "mood": "Sad or mellow",
+    "explanation": "The added 7th takes the edge off a minor chord. The result is softer, warmer and less sad.",
+    "items": ["minor", "m7"],
+    "play": ["TOGETHER"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "chords-three-sevenths",
+    "skill": "CHORDS",
+    "title": "Three 7th chords",
+    "mood": "Side by side",
+    "explanation": "Dominant, major and minor 7th, always played together. Ask whether it pushes, floats or drifts.",
+    "items": ["7", "maj7", "m7"],
+    "play": ["TOGETHER"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "chords-check-sevenths",
     "skill": "CHORDS",
     "title": "Triads and 7ths",
     "explanation": "Triads and 7th chords together. First decide whether the chord has three notes or four. A fourth note makes the sound thicker and less final.",
     "items": ["major", "minor", "dim", "aug", "7", "maj7", "m7"],
     "play": ["TOGETHER"],
-    "yesNoQuestions": 0
+    "yesNoQuestions": 0,
+    "checkpoint": true
   },
   {
     "id": "chords-diminished-7",
@@ -89,6 +210,45 @@
     "newItems": ["m7b5", "dim7"],
     "items": ["dim", "m7", "m7b5", "dim7"],
     "play": ["UP", "TOGETHER"]
+  },
+  {
+    "id": "chords-which-dim7",
+    "skill": "CHORDS",
+    "title": "Half or fully diminished",
+    "mood": "Uneasy or alarmed",
+    "explanation": "The half-diminished chord is uneasy but soft. The diminished 7th is even all the way through, and sounds like danger in a silent film.",
+    "items": ["m7b5", "dim7"],
+    "play": ["TOGETHER"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "chords-five-sevenths",
+    "skill": "CHORDS",
+    "title": "Five 7th chords",
+    "mood": "The whole family",
+    "explanation": "All five 7th chords you know. Put them on a line from bright to dark, and place each sound somewhere on it.",
+    "items": ["7", "maj7", "m7", "m7b5", "dim7"],
+    "play": ["TOGETHER"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "chords-sixths",
+    "skill": "CHORDS",
+    "mood": "Sweet and old-fashioned",
+    "explanation": "Add the 6th to a major chord and you get the sweet last chord of many old songs. The minor 6th chord has the same extra note, but sounds like a detective film.",
+    "newItems": ["6", "m6"],
+    "items": ["major", "minor", "6", "m6"],
+    "play": ["UP", "TOGETHER"]
+  },
+  {
+    "id": "chords-sixth-or-seventh",
+    "skill": "CHORDS",
+    "title": "Sixth or seventh",
+    "mood": "What is on top?",
+    "explanation": "Four chords that differ in their top note. A 6th blends in. A 7th sticks out a little more.",
+    "items": ["6", "maj7", "m6", "m7"],
+    "play": ["TOGETHER"],
+    "yesNoQuestions": 0
   },
   {
     "id": "chords-first-inversion",
@@ -102,6 +262,28 @@
     "yesNoQuestions": 4
   },
   {
+    "id": "chords-second-inversion",
+    "skill": "CHORDS",
+    "title": "Second inversion",
+    "mood": "Not quite landed",
+    "explanation": "Now the 5th is at the bottom. The chord sounds broad and grand, but it wants to move on. Many big endings use it just before the last chords.",
+    "items": ["major", "minor", "dim", "aug"],
+    "play": ["TOGETHER"],
+    "inversions": [2],
+    "yesNoQuestions": 4
+  },
+  {
+    "id": "chords-major-minor-inversions",
+    "skill": "CHORDS",
+    "title": "Major or minor, any inversion",
+    "mood": "Turned around",
+    "explanation": "Only two answers, but the notes can be stacked in any order. The mood stays when the bass changes.",
+    "items": ["major", "minor"],
+    "play": ["TOGETHER"],
+    "inversions": [0, 1, 2],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "chords-all-inversions",
     "skill": "CHORDS",
     "title": "Every inversion",
@@ -109,6 +291,29 @@
     "items": ["major", "minor", "dim", "aug"],
     "play": ["TOGETHER"],
     "inversions": [0, 1, 2],
+    "yesNoQuestions": 0,
+    "mood": "Turned around"
+  },
+  {
+    "id": "chords-seventh-inversions",
+    "skill": "CHORDS",
+    "title": "7th chords, inverted",
+    "mood": "Turned around",
+    "explanation": "Dominant, major and minor 7th with a different note at the bottom. The rub between two close notes now sits in the middle of the chord.",
+    "items": ["7", "maj7", "m7"],
+    "play": ["TOGETHER"],
+    "inversions": [0, 1, 2],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "chords-open-triads",
+    "skill": "CHORDS",
+    "title": "Open triads",
+    "mood": "Spread out",
+    "explanation": "The four triads with their middle note moved up an octave. The third is now on top, so listen upwards to tell major from minor.",
+    "items": ["major", "minor", "dim", "aug"],
+    "play": ["TOGETHER"],
+    "open": true,
     "yesNoQuestions": 0
   },
   {
@@ -125,11 +330,89 @@
   {
     "id": "chords-check-all",
     "skill": "CHORDS",
-    "title": "All chords",
-    "explanation": "Every chord you know, in any inversion. Take a moment after the sound stops, and let it ring in your head before you answer.",
+    "title": "Triads and 7ths, inverted",
+    "explanation": "Triads and 7th chords in any inversion. Take a moment after the sound stops, and let it ring in your head before you answer.",
     "items": ["major", "minor", "dim", "aug", "7", "maj7", "m7", "m7b5", "dim7"],
     "play": ["TOGETHER"],
     "inversions": [0, 1, 2],
+    "yesNoQuestions": 0,
+    "checkpoint": true
+  },
+  {
+    "id": "chords-minor-major",
+    "skill": "CHORDS",
+    "mood": "Mystery",
+    "explanation": "A minor chord with a major 7th. The dark floor and the sharp top don’t agree, and that makes it perfect for spies and mysteries.",
+    "newItems": ["mM7"],
+    "items": ["m7", "maj7", "mM7"],
+    "play": ["UP", "TOGETHER"]
+  },
+  {
+    "id": "chords-altered-dominants",
+    "skill": "CHORDS",
+    "mood": "More tension",
+    "explanation": "Two relatives of the dominant 7th. With a suspended 4th it hovers and waits. With a raised 5th it is stretched and wants to go home at once.",
+    "newItems": ["7sus4", "aug7"],
+    "items": ["7", "7sus4", "aug7"],
+    "play": ["UP", "TOGETHER"]
+  },
+  {
+    "id": "chords-add9",
+    "skill": "CHORDS",
+    "mood": "Fresh air",
+    "explanation": "A major chord with a 9th on top and no 7th. It is a plain major chord with a window open, and very common in pop songs.",
+    "newItems": ["add9"],
+    "items": ["major", "maj7", "add9"],
+    "play": ["UP", "TOGETHER"]
+  },
+  {
+    "id": "chords-ninths",
+    "skill": "CHORDS",
+    "mood": "Rich and soft",
+    "explanation": "Put a 9th on top of a 7th chord and it becomes richer. The three kinds keep their mood: the 9th pushes, the major 9th floats and the minor 9th drifts.",
+    "newItems": ["9", "maj9", "m9"],
+    "items": ["9", "maj9", "m9"],
+    "play": ["UP", "TOGETHER"]
+  },
+  {
+    "id": "chords-seventh-or-ninth",
+    "skill": "CHORDS",
+    "title": "Seventh or ninth",
+    "mood": "One floor higher",
+    "explanation": "Each 7th chord next to its 9th. Decide on the family first, and then listen for one more note shining on top.",
+    "items": ["7", "maj7", "m7", "9", "maj9", "m9"],
+    "play": ["TOGETHER"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "chords-flat-9",
+    "skill": "CHORDS",
+    "mood": "Sharp spice",
+    "explanation": "Lower the 9th of a dominant chord by half a step. The new note bites against the bass, and the pull towards home gets very strong.",
+    "newItems": ["7b9"],
+    "items": ["7", "9", "7b9"],
+    "play": ["UP", "TOGETHER"]
+  },
+  {
+    "id": "chords-check-jazz",
+    "skill": "CHORDS",
+    "title": "Jazz chords",
+    "explanation": "The rich chords together. Find the family first: major, minor or dominant. Then listen for what has been added or changed.",
+    "items": ["7", "maj7", "m7", "mM7", "7sus4", "aug7", "9", "maj9", "m9", "7b9"],
+    "play": ["TOGETHER"],
+    "checkpoint": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "chords-master",
+    "skill": "CHORDS",
+    "title": "Chord master",
+    "explanation": "The final step: forty chords, from plain triads to 7ths and added notes, with 90 percent to pass.",
+    "items": ["major", "minor", "dim", "aug", "sus2", "sus4", "6", "m6", "7", "maj7", "m7", "m7b5", "dim7", "add9"],
+    "play": ["TOGETHER"],
+    "questions": 40,
+    "passPercent": 90,
+    "checkpoint": true,
     "yesNoQuestions": 0
   }
 ]

@@ -18,6 +18,15 @@
     "items": ["authentic", "half", "plagal"]
   },
   {
+    "id": "progressions-two-ways-home",
+    "skill": "PROGRESSIONS",
+    "title": "Two ways home",
+    "mood": "Firm or gentle",
+    "explanation": "Both end at home. The authentic cadence closes the door firmly. The plagal cadence closes it softly.",
+    "items": ["authentic", "plagal"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "progressions-deceptive",
     "skill": "PROGRESSIONS",
     "title": "Deceptive cadence",
@@ -27,12 +36,22 @@
     "items": ["authentic", "half", "plagal", "deceptive"]
   },
   {
+    "id": "progressions-home-or-surprise",
+    "skill": "PROGRESSIONS",
+    "title": "Home or surprise",
+    "mood": "Did it get there?",
+    "explanation": "Both go through V. One lands on I as promised, and the other turns aside to a minor chord.",
+    "items": ["authentic", "deceptive"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "progressions-check-cadences",
     "skill": "PROGRESSIONS",
     "title": "All cadences",
     "explanation": "All four cadences. Listen only to the last chord: is it home, waiting, or a surprise? If it is home, ask how it got there.",
     "items": ["authentic", "half", "plagal", "deceptive"],
-    "yesNoQuestions": 0
+    "yesNoQuestions": 0,
+    "checkpoint": true
   },
   {
     "id": "progressions-1-4-5-1",
@@ -43,12 +62,36 @@
     "items": ["authentic", "plagal", "1-4-5-1"]
   },
   {
+    "id": "progressions-1-4-1-5",
+    "skill": "PROGRESSIONS",
+    "mood": "Back and forth",
+    "explanation": "Here the middle chord is home again, and the ending stays open on V. It is a natural loop for folk songs.",
+    "newItems": ["1-4-1-5"],
+    "items": ["1-4-5-1", "1-4-1-5"]
+  },
+  {
+    "id": "progressions-1-5-4-1",
+    "skill": "PROGRESSIONS",
+    "mood": "Rock and roll backwards",
+    "explanation": "V and IV change places. Going from V down to IV is a little rough, and that is what makes it sound like rock and blues.",
+    "newItems": ["1-5-4-1"],
+    "items": ["1-4-5-1", "1-4-1-5", "1-5-4-1"]
+  },
+  {
     "id": "progressions-1-5-6-4",
     "skill": "PROGRESSIONS",
     "mood": "The pop loop",
     "explanation": "This is the pop progression of the last forty years. It starts at home, opens up on V, turns thoughtful on vi and lifts again on IV. It ends without closing, so it can loop for ever.",
     "newItems": ["1-5-6-4"],
     "items": ["1-4-5-1", "1-5-6-4"]
+  },
+  {
+    "id": "progressions-1-4-6-5",
+    "skill": "PROGRESSIONS",
+    "mood": "The loop, reshuffled",
+    "explanation": "The same chords as the pop loop, but IV comes second and V comes last. The minor chord is now in third place, just as before.",
+    "newItems": ["1-4-6-5"],
+    "items": ["1-5-6-4", "1-4-6-5"]
   },
   {
     "id": "progressions-pop-turns",
@@ -59,11 +102,130 @@
     "items": ["1-4-5-1", "1-5-6-4", "1-6-4-5", "6-4-1-5"]
   },
   {
+    "id": "progressions-major-or-minor-start",
+    "skill": "PROGRESSIONS",
+    "title": "Where does it start?",
+    "mood": "Bright or dark start",
+    "explanation": "The same circle of four chords, entered at two places. If the first chord is major, it is I–V–vi–IV. If it is minor, it is vi–IV–I–V.",
+    "items": ["1-5-6-4", "6-4-1-5"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "progressions-second-chord",
+    "skill": "PROGRESSIONS",
+    "title": "Listen to the second chord",
+    "mood": "Up or down",
+    "explanation": "Both start on I. In one the second chord is the major V, and in the other it is the minor vi.",
+    "items": ["1-5-6-4", "1-6-4-5"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "progressions-check-pop",
     "skill": "PROGRESSIONS",
     "title": "Pop progressions",
     "explanation": "Four progressions from popular music. Name the first chord, then the second. In most cases those two are enough to decide.",
     "items": ["1-4-5-1", "1-5-6-4", "1-6-4-5", "6-4-1-5"],
+    "yesNoQuestions": 0,
+    "checkpoint": true
+  },
+  {
+    "id": "progressions-with-3",
+    "skill": "PROGRESSIONS",
+    "mood": "A softer second step",
+    "explanation": "The iii chord is minor and shares two notes with I, so it slips in quietly. After it comes IV in one loop and vi in the other.",
+    "newItems": ["1-3-4-5", "1-3-6-4"],
+    "items": ["1-5-6-4", "1-3-4-5", "1-3-6-4"]
+  },
+  {
+    "id": "progressions-1-2-4-5",
+    "skill": "PROGRESSIONS",
+    "mood": "Step by step",
+    "explanation": "The bass walks from I to ii, and then from IV to V. It keeps climbing and never quite rests.",
+    "newItems": ["1-2-4-5"],
+    "items": ["1-4-5-1", "1-3-4-5", "1-2-4-5"]
+  },
+  {
+    "id": "progressions-royal-road",
+    "skill": "PROGRESSIONS",
+    "mood": "The royal road",
+    "explanation": "Countless Japanese pop songs use this one. It starts away from home, on IV, and ends on the minor vi without ever touching I.",
+    "newItems": ["4-5-3-6"],
+    "items": ["1-5-6-4", "6-4-1-5", "4-5-3-6"]
+  },
+  {
+    "id": "progressions-canon",
+    "skill": "PROGRESSIONS",
+    "mood": "Eight chords",
+    "explanation": "The chords of Pachelbel’s Canon. The bass moves in a steady pattern of leaps and steps, and the whole journey takes eight chords.",
+    "newItems": ["canon"],
+    "items": ["1-5-6-4", "1-3-6-4", "canon"],
+    "questions": 16
+  },
+  {
+    "id": "progressions-starts-1-4",
+    "skill": "PROGRESSIONS",
+    "title": "Starts with I–IV",
+    "mood": "Same start, new end",
+    "explanation": "All three begin with I and IV. The third chord decides: V, I or vi.",
+    "items": ["1-4-5-1", "1-4-1-5", "1-4-6-5"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "progressions-check-songs",
+    "skill": "PROGRESSIONS",
+    "title": "Song progressions",
+    "explanation": "Ten four-chord patterns from songs. Name the first two chords, and then check your answer with the last one.",
+    "items": ["1-4-5-1", "1-5-6-4", "1-6-4-5", "6-4-1-5", "1-4-1-5", "1-5-4-1", "1-4-6-5", "1-3-4-5", "1-2-4-5", "4-5-3-6"],
+    "checkpoint": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "progressions-flat-7",
+    "skill": "PROGRESSIONS",
+    "mood": "Open road",
+    "explanation": "The major chord one whole step below home is borrowed from the Mixolydian scale. It is the sound of classic rock.",
+    "newItems": ["1-b7-4-1"],
+    "items": ["1-4-5-1", "1-5-4-1", "1-b7-4-1"]
+  },
+  {
+    "id": "progressions-hero-ending",
+    "skill": "PROGRESSIONS",
+    "mood": "The hero returns",
+    "explanation": "Two major chords climb in whole steps up to I. Video games and films use this ending when somebody wins.",
+    "newItems": ["1-b6-b7-1"],
+    "items": ["1-4-5-1", "1-b7-4-1", "1-b6-b7-1"]
+  },
+  {
+    "id": "progressions-minor-four",
+    "skill": "PROGRESSIONS",
+    "mood": "A lump in the throat",
+    "explanation": "IV turns minor before it goes home. Only one note moves by half a step, but it is one of the most touching sounds in pop.",
+    "newItems": ["1-4-m4-1"],
+    "items": ["1-4-5-1", "plagal", "1-4-m4-1"]
+  },
+  {
+    "id": "progressions-minor-key",
+    "skill": "PROGRESSIONS",
+    "mood": "A minor home",
+    "explanation": "Now home itself is a minor chord. iv is minor too, and only V is major, which gives it a strong pull back.",
+    "newItems": ["min-1-4-5"],
+    "items": ["1-4-5-1", "min-1-4-5"]
+  },
+  {
+    "id": "progressions-andalusian",
+    "skill": "PROGRESSIONS",
+    "mood": "Down the stairs",
+    "explanation": "The Andalusian cadence walks down from a minor home in four steps and stops on a major V. Think of flamenco guitar.",
+    "newItems": ["andalusian"],
+    "items": ["min-1-4-5", "6-4-1-5", "andalusian"]
+  },
+  {
+    "id": "progressions-check-borrowed",
+    "skill": "PROGRESSIONS",
+    "title": "Minor and borrowed chords",
+    "explanation": "Progressions with a minor home or with chords from outside the key. First ask whether home is major or minor.",
+    "items": ["1-4-5-1", "1-b7-4-1", "1-b6-b7-1", "1-4-m4-1", "min-1-4-5", "andalusian"],
+    "checkpoint": true,
     "yesNoQuestions": 0
   },
   {
@@ -75,6 +237,22 @@
     "items": ["1-4-5-1", "1-5-6-4", "2-5-1"]
   },
   {
+    "id": "progressions-6-2-5-1",
+    "skill": "PROGRESSIONS",
+    "mood": "Falling fifths",
+    "explanation": "Put vi in front of ii–V–I and the bass falls in fifths three times. Each chord leads to the next like falling dominoes.",
+    "newItems": ["6-2-5-1"],
+    "items": ["2-5-1", "6-2-5-1"]
+  },
+  {
+    "id": "progressions-minor-2-5-1",
+    "skill": "PROGRESSIONS",
+    "mood": "Night-time jazz",
+    "explanation": "The ii–V–I in a minor key. The first chord is half-diminished and the last one is minor, so it is darker from start to end.",
+    "newItems": ["minor-2-5-1"],
+    "items": ["2-5-1", "minor-2-5-1"]
+  },
+  {
     "id": "progressions-turnarounds",
     "skill": "PROGRESSIONS",
     "title": "Turnarounds",
@@ -84,12 +262,31 @@
     "items": ["1-6-4-5", "2-5-1", "1-6-2-5", "3-6-2-5"]
   },
   {
+    "id": "progressions-which-turnaround",
+    "skill": "PROGRESSIONS",
+    "title": "Which turnaround?",
+    "mood": "I or iii first",
+    "explanation": "The last three chords are the same. Only the first differs: I is major and at home, and iii is minor and on its way.",
+    "items": ["1-6-2-5", "3-6-2-5"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "progressions-4-or-2",
+    "skill": "PROGRESSIONS",
+    "title": "IV or ii?",
+    "mood": "One chord apart",
+    "explanation": "Both go from I to vi and end on V. The third chord is major in one and minor in the other.",
+    "items": ["1-6-4-5", "1-6-2-5"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "progressions-check-jazz",
     "skill": "PROGRESSIONS",
     "title": "Pop and jazz",
     "explanation": "Pop loops, ii–V–I and the turnarounds together. Listen for the third chord. IV sounds major and open, while ii sounds minor.",
     "items": ["1-4-5-1", "1-5-6-4", "1-6-4-5", "6-4-1-5", "2-5-1", "1-6-2-5", "3-6-2-5"],
-    "yesNoQuestions": 0
+    "yesNoQuestions": 0,
+    "checkpoint": true
   },
   {
     "id": "progressions-blues",
@@ -103,11 +300,62 @@
     "questions": 12
   },
   {
+    "id": "progressions-blues-second-bar",
+    "skill": "PROGRESSIONS",
+    "title": "The second bar",
+    "mood": "Quick or slow change",
+    "explanation": "Only the second bar differs. If the chord changes there and comes straight back, it is the quick-change blues.",
+    "items": ["blues", "quick-blues"],
+    "questions": 10,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "progressions-blues-major-minor",
+    "skill": "PROGRESSIONS",
+    "title": "Major or minor blues",
+    "mood": "Gritty or gloomy",
+    "explanation": "The first chord gives you the mood. If you are unsure, wait for bar nine, where the minor blues takes a different turn.",
+    "items": ["blues", "minor-blues"],
+    "questions": 10,
+    "yesNoQuestions": 0
+  },
+  {
     "id": "progressions-check-all",
     "skill": "PROGRESSIONS",
-    "title": "All progressions",
-    "explanation": "Every progression in the app. The blues gives itself away by its length. For the rest, trust the first two chords and the ending.",
+    "title": "Pop, jazz and blues",
+    "explanation": "Pop, jazz and blues together. The blues gives itself away by its length. For the rest, trust the first two chords and the ending.",
     "items": ["1-4-5-1", "1-5-6-4", "1-6-4-5", "6-4-1-5", "2-5-1", "1-6-2-5", "3-6-2-5", "blues", "quick-blues", "minor-blues"],
+    "yesNoQuestions": 0,
+    "checkpoint": true
+  },
+  {
+    "id": "progressions-same-start",
+    "skill": "PROGRESSIONS",
+    "title": "Four chords from home",
+    "mood": "All start on I",
+    "explanation": "Everything here starts on the same major chord. Skip it, and give your full attention to the second.",
+    "items": ["1-4-5-1", "1-5-6-4", "1-6-4-5", "1-3-4-5", "1-2-4-5", "1-b7-4-1", "1-b6-b7-1"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "progressions-long",
+    "skill": "PROGRESSIONS",
+    "title": "Thirty progressions",
+    "mood": "Endurance",
+    "explanation": "A long mix of songs, jazz and borrowed chords. Sing the bass line quietly if you get lost.",
+    "items": ["1-4-5-1", "1-5-6-4", "6-4-1-5", "2-5-1", "minor-2-5-1", "1-6-2-5", "1-4-m4-1", "andalusian"],
+    "questions": 30,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "progressions-master",
+    "skill": "PROGRESSIONS",
+    "title": "Progression master",
+    "explanation": "The final step: thirty progressions from every style, with 90 percent to pass. After this, try naming the chords of songs you love.",
+    "items": ["1-4-5-1", "1-5-6-4", "1-6-4-5", "6-4-1-5", "4-5-3-6", "1-b7-4-1", "1-b6-b7-1", "1-4-m4-1", "min-1-4-5", "andalusian", "2-5-1", "6-2-5-1", "minor-2-5-1", "1-6-2-5"],
+    "questions": 30,
+    "passPercent": 90,
+    "checkpoint": true,
     "yesNoQuestions": 0
   }
 ]

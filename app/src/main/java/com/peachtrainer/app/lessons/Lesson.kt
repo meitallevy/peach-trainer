@@ -26,7 +26,7 @@ data class Lesson(
     val mood: String = "",
     val explanation: String = "",
     val tunes: List<Tune> = emptyList(),
-    /** What this lesson introduces. Empty for a checkpoint. */
+    /** What this lesson introduces. Empty when it only practises. */
     val newItems: List<String> = emptyList(),
     /** Everything that can be asked, new items included. */
     val items: List<String>,
@@ -44,9 +44,9 @@ data class Lesson(
     val passPercent: Int = 80,
     /** For notes: whether the reference C may play first, if it is on in settings. */
     val reference: Boolean = true,
+    /** Closes a part of the path. The placement test asks questions from the checkpoints. */
+    val checkpoint: Boolean = false,
 ) {
-    val isCheckpoint: Boolean get() = newItems.isEmpty()
-
     fun displayTitle(names: NoteNames): String =
         title.ifEmpty { newItems.joinToString(" and ") { skill.item(it).name(names) } }
 

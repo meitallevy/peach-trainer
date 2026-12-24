@@ -94,7 +94,7 @@ class DrillTest {
         assertEquals(0.5, recovered.score(400 * day), 1e-9)
     }
 
-    private val checkpoints = shippedLessons.mapValues { (_, path) -> path.filter { it.isCheckpoint } }
+    private val checkpoints = shippedLessons.mapValues { (_, path) -> path.filter { it.checkpoint } }
 
     @Test
     fun `a beginner's placement test is short and passes nothing`() {
@@ -150,9 +150,10 @@ class DrillTest {
     fun `today's session prefers weak items`() {
         val strong = (1..20).fold(Mastery()) { m, _ -> m.after(true, 1000) }
         val path = shippedLessons.getValue(Skill.NOTES)
-        val known = path[5].items.associateWith { if (it == "11") Mastery().after(false, 1000) else strong }
+        val white = path.indexOfFirst { it.id == "notes-check-white" }
+        val known = path[white].items.associateWith { if (it == "11") Mastery().after(false, 1000) else strong }
         val counts = (0 until 40).flatMap { seed ->
-            planSession(mapOf(Skill.NOTES to SkillProgress(path.take(6), null, known)), 1000, random = Random(seed))
+            planSession(mapOf(Skill.NOTES to SkillProgress(path.take(white + 1), null, known)), 1000, random = Random(seed))
         }.groupingBy { it.item }.eachCount()
         assertEquals("11", counts.maxBy { it.value }.key)
     }

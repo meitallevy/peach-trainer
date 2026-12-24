@@ -174,7 +174,7 @@ class TrainerViewModel(
                 Run.Session -> PlannedSource(planSession(repository.sessionProgress(), now()))
                 Run.Placement -> PlacementSource(
                     repository.paths.first().filterKeys { it in settings.value.skills }
-                        .mapValues { (_, path) -> path.map { it.lesson }.filter { it.isCheckpoint } },
+                        .mapValues { (_, path) -> path.map { it.lesson }.filter { it.checkpoint } },
                 ).also { placement = it }
             }
             val newDrill = Drill(source)

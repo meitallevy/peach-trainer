@@ -17,12 +17,30 @@
     "items": ["major", "minor"]
   },
   {
+    "id": "scales-major-or-minor",
+    "skill": "SCALES",
+    "title": "Major or minor",
+    "mood": "Happy or sad",
+    "explanation": "Two scales, and no yes or no questions. The third note already tells you the answer.",
+    "items": ["major", "minor"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "scales-harmonic",
     "skill": "SCALES",
     "mood": "Dramatic",
     "explanation": "Harmonic minor is natural minor with a raised 7th. That leaves a large gap just before the top, and the gap gives the scale its dramatic, eastern flavour.",
     "newItems": ["harmonic"],
     "items": ["major", "minor", "harmonic"]
+  },
+  {
+    "id": "scales-natural-or-harmonic",
+    "skill": "SCALES",
+    "title": "Natural or harmonic minor",
+    "mood": "The last step",
+    "explanation": "Both begin in the same way. Wait for the end: a wide gap and a tight last step mean harmonic minor.",
+    "items": ["minor", "harmonic"],
+    "yesNoQuestions": 0
   },
   {
     "id": "scales-melodic",
@@ -33,11 +51,50 @@
     "items": ["major", "minor", "harmonic", "melodic"]
   },
   {
+    "id": "scales-harmonic-or-melodic",
+    "skill": "SCALES",
+    "title": "Harmonic or melodic minor",
+    "mood": "Gap or no gap",
+    "explanation": "Both end with a half step into the top note. Harmonic minor jumps over a gap just before it. Melodic minor climbs smoothly.",
+    "items": ["harmonic", "melodic"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "scales-major-or-melodic",
+    "skill": "SCALES",
+    "title": "Major or melodic minor",
+    "mood": "One note apart",
+    "explanation": "These two differ in a single note, the third. From there to the top they are the same.",
+    "items": ["major", "melodic"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "scales-check-1",
     "skill": "SCALES",
     "title": "Major and minors",
     "explanation": "Major and the three minor scales. Check the third note first, and then listen to the last steps before the top.",
     "items": ["major", "minor", "harmonic", "melodic"],
+    "yesNoQuestions": 0,
+    "checkpoint": true
+  },
+  {
+    "id": "scales-down-major-minor",
+    "skill": "SCALES",
+    "title": "Major or minor, going down",
+    "mood": "Downhill",
+    "explanation": "From the top down, natural minor starts with a whole step. Major starts with a half step.",
+    "items": ["major", "minor"],
+    "play": ["DOWN"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "scales-down-minors",
+    "skill": "SCALES",
+    "title": "Major and minors, going down",
+    "mood": "Downhill",
+    "explanation": "All four scales from the top. Listen to the first three steps, where the 7th and the 6th give each scale away.",
+    "items": ["major", "minor", "harmonic", "melodic"],
+    "play": ["DOWN"],
     "yesNoQuestions": 0
   },
   {
@@ -50,12 +107,38 @@
     "items": ["major", "minor", "major-pentatonic", "minor-pentatonic"]
   },
   {
+    "id": "scales-which-pentatonic",
+    "skill": "SCALES",
+    "title": "Which pentatonic?",
+    "mood": "Sunny or cool",
+    "explanation": "Only the two five-note scales. The major one starts with two ordinary steps. The minor one starts with a skip.",
+    "items": ["major-pentatonic", "minor-pentatonic"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "scales-blues",
     "skill": "SCALES",
     "mood": "Gritty",
     "explanation": "The blues scale is minor pentatonic with one extra note squeezed into the middle. That short run of half steps is the blue note, and it gives the scale its growl.",
     "newItems": ["blues"],
     "items": ["major-pentatonic", "minor-pentatonic", "blues"]
+  },
+  {
+    "id": "scales-blues-or-pentatonic",
+    "skill": "SCALES",
+    "title": "Blues or minor pentatonic",
+    "mood": "One extra note",
+    "explanation": "The two scales share five notes. The blues scale slides through one more in the middle, and you can hear it creep.",
+    "items": ["minor-pentatonic", "blues"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "scales-major-blues",
+    "skill": "SCALES",
+    "mood": "Cheerful grit",
+    "explanation": "The major pentatonic scale with a blue note between its 2nd and 3rd. It is the sound of country, gospel and early rock.",
+    "newItems": ["major-blues"],
+    "items": ["major-pentatonic", "blues", "major-blues"]
   },
   {
     "id": "scales-dorian-mixolydian",
@@ -66,12 +149,31 @@
     "items": ["major", "minor", "dorian", "mixolydian"]
   },
   {
+    "id": "scales-minor-or-dorian",
+    "skill": "SCALES",
+    "title": "Natural minor or Dorian",
+    "mood": "The bright 6th",
+    "explanation": "Everything is the same except the 6th. In Dorian it is higher, and the scale seems to open up near the top.",
+    "items": ["minor", "dorian"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "scales-major-or-mixolydian",
+    "skill": "SCALES",
+    "title": "Major or Mixolydian",
+    "mood": "The low 7th",
+    "explanation": "Everything is the same except the 7th. Major is pulled into the top note. Mixolydian strolls into it.",
+    "items": ["major", "mixolydian"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "scales-check-2",
     "skill": "SCALES",
     "title": "Familiar scales",
     "explanation": "A checkpoint on everything so far. Count roughly how many notes you hear. Five or six points to a pentatonic or blues scale, and seven to all the others.",
     "items": ["major", "minor", "harmonic", "melodic", "major-pentatonic", "minor-pentatonic", "blues", "dorian", "mixolydian"],
-    "yesNoQuestions": 0
+    "yesNoQuestions": 0,
+    "checkpoint": true
   },
   {
     "id": "scales-phrygian-lydian",
@@ -80,6 +182,59 @@
     "explanation": "Phrygian is a minor scale that starts with a half step, like flamenco. Lydian is a major scale with a raised 4th, and it seems to float. Listen near the start for Phrygian and in the middle for Lydian.",
     "newItems": ["phrygian", "lydian"],
     "items": ["dorian", "mixolydian", "phrygian", "lydian"]
+  },
+  {
+    "id": "scales-major-or-lydian",
+    "skill": "SCALES",
+    "title": "Major or Lydian",
+    "mood": "The raised 4th",
+    "explanation": "The only difference is the fourth note. In Lydian it is half a step higher, and the scale floats for a moment.",
+    "items": ["major", "lydian"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "scales-minor-or-phrygian",
+    "skill": "SCALES",
+    "title": "Natural minor or Phrygian",
+    "mood": "The low 2nd",
+    "explanation": "The difference comes at once. Phrygian begins with a half step, and natural minor with a whole step.",
+    "items": ["minor", "phrygian"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "scales-locrian",
+    "skill": "SCALES",
+    "mood": "No solid ground",
+    "explanation": "Locrian is Phrygian with a low 5th as well. Without a proper fifth it never finds its feet, so it is rarely used in songs.",
+    "newItems": ["locrian"],
+    "items": ["minor", "phrygian", "locrian"]
+  },
+  {
+    "id": "scales-major-family",
+    "skill": "SCALES",
+    "title": "The major family",
+    "mood": "Three bright scales",
+    "explanation": "Major, Lydian and Mixolydian all have a major 3rd. Lydian changes in the middle, and Mixolydian near the top.",
+    "items": ["major", "lydian", "mixolydian"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "scales-minor-family",
+    "skill": "SCALES",
+    "title": "The minor family",
+    "mood": "Four dark scales",
+    "explanation": "Four scales with a minor 3rd. From brightest to darkest they are Dorian, natural minor, Phrygian and Locrian.",
+    "items": ["minor", "dorian", "phrygian", "locrian"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "scales-modes",
+    "skill": "SCALES",
+    "title": "All seven modes",
+    "mood": "The white-key scales",
+    "explanation": "You can play all seven of these using only white keys, by starting on a different one each time. Decide on the family first, and then find the odd note.",
+    "items": ["major", "minor", "dorian", "mixolydian", "phrygian", "lydian", "locrian"],
+    "yesNoQuestions": 0
   },
   {
     "id": "scales-whole-chromatic",
@@ -92,10 +247,11 @@
   {
     "id": "scales-check-all",
     "skill": "SCALES",
-    "title": "All scales",
-    "explanation": "All thirteen scales going up. Narrow it down step by step: how many notes, major or minor at the start, and what happens near the top.",
+    "title": "Thirteen scales",
+    "explanation": "Thirteen scales going up. Narrow it down step by step: how many notes, major or minor at the start, and what happens near the top.",
     "items": ["major", "minor", "harmonic", "melodic", "major-pentatonic", "minor-pentatonic", "blues", "dorian", "mixolydian", "phrygian", "lydian", "whole-tone", "chromatic"],
-    "yesNoQuestions": 0
+    "yesNoQuestions": 0,
+    "checkpoint": true
   },
   {
     "id": "scales-down",
@@ -104,6 +260,104 @@
     "explanation": "The same scales from top to bottom. The clues arrive in the opposite order, so the 7th and 6th come first and the 3rd comes late.",
     "items": ["major", "minor", "harmonic", "melodic", "major-pentatonic", "minor-pentatonic", "blues", "dorian", "mixolydian", "phrygian", "lydian"],
     "play": ["DOWN"],
+    "yesNoQuestions": 0,
+    "mood": "Downhill"
+  },
+  {
+    "id": "scales-both-ways",
+    "skill": "SCALES",
+    "title": "Major and minors, both ways",
+    "mood": "Up and down",
+    "explanation": "The four basic scales in either direction. Going up, trust the third note. Going down, trust the first few steps.",
+    "items": ["major", "minor", "harmonic", "melodic"],
+    "play": ["UP", "DOWN"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "scales-phrygian-dominant",
+    "skill": "SCALES",
+    "mood": "Desert heat",
+    "explanation": "Phrygian with a major 3rd. The big gap after the first half step gives it the colour of flamenco and of much Middle Eastern music.",
+    "newItems": ["phrygian-dominant"],
+    "items": ["phrygian", "harmonic", "phrygian-dominant"]
+  },
+  {
+    "id": "scales-double-harmonic",
+    "skill": "SCALES",
+    "mood": "Two big gaps",
+    "explanation": "This scale has the big gap twice, once near the bottom and once near the top. You may know it from the surf tune Misirlou.",
+    "newItems": ["double-harmonic"],
+    "items": ["phrygian-dominant", "double-harmonic", "major"]
+  },
+  {
+    "id": "scales-hungarian-minor",
+    "skill": "SCALES",
+    "mood": "Proud and fiery",
+    "explanation": "Harmonic minor with a raised 4th. It also has two big gaps, but the lower one comes later, after the third note.",
+    "newItems": ["hungarian-minor"],
+    "items": ["harmonic", "double-harmonic", "hungarian-minor"]
+  },
+  {
+    "id": "scales-harmonic-major",
+    "skill": "SCALES",
+    "mood": "A cloud at the end",
+    "explanation": "It starts as plain major. Then a low 6th brings the gap you know from harmonic minor, like a cloud in front of the sun.",
+    "newItems": ["harmonic-major"],
+    "items": ["major", "harmonic", "harmonic-major"]
+  },
+  {
+    "id": "scales-lydian-dominant",
+    "skill": "SCALES",
+    "mood": "Cartoon clever",
+    "explanation": "A raised 4th from Lydian and a low 7th from Mixolydian. It is bright and a bit cheeky, and film and cartoon composers love it.",
+    "newItems": ["lydian-dominant"],
+    "items": ["lydian", "mixolydian", "lydian-dominant"]
+  },
+  {
+    "id": "scales-diminished-altered",
+    "skill": "SCALES",
+    "mood": "Strict and strange",
+    "explanation": "The diminished scale takes turns between large and small steps, always in the same pattern. The altered scale starts like that with a small step, and ends in large ones.",
+    "newItems": ["diminished", "altered"],
+    "items": ["whole-tone", "diminished", "altered"]
+  },
+  {
+    "id": "scales-hirajoshi",
+    "skill": "SCALES",
+    "mood": "A quiet garden",
+    "explanation": "A five-note scale from Japan. Unlike the other pentatonics it has half steps, which make it still and a little sad.",
+    "newItems": ["hirajoshi"],
+    "items": ["major-pentatonic", "minor-pentatonic", "hirajoshi"]
+  },
+  {
+    "id": "scales-check-colours",
+    "skill": "SCALES",
+    "title": "Rare scales",
+    "explanation": "The ten less common scales together. Listen for big gaps, for the number of notes, and for whether the third is major or minor.",
+    "items": ["locrian", "major-blues", "phrygian-dominant", "double-harmonic", "hungarian-minor", "harmonic-major", "lydian-dominant", "diminished", "altered", "hirajoshi"],
+    "checkpoint": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "scales-colours-down",
+    "skill": "SCALES",
+    "title": "Rare scales, going down",
+    "mood": "Unknown roads",
+    "explanation": "Rare scales from top to bottom. The big gaps are still your best guide.",
+    "items": ["phrygian-dominant", "double-harmonic", "hungarian-minor", "harmonic-major", "lydian-dominant", "hirajoshi"],
+    "play": ["DOWN"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "scales-master",
+    "skill": "SCALES",
+    "title": "Scale master",
+    "explanation": "The final step: forty scales, going up or down, with 90 percent to pass. Stay patient, because each scale takes a moment.",
+    "items": ["major", "minor", "harmonic", "melodic", "major-pentatonic", "minor-pentatonic", "blues", "dorian", "mixolydian", "phrygian", "lydian", "locrian", "whole-tone", "chromatic"],
+    "play": ["UP", "DOWN"],
+    "questions": 40,
+    "passPercent": 90,
+    "checkpoint": true,
     "yesNoQuestions": 0
   }
 ]

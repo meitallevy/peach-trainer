@@ -102,6 +102,19 @@ class RepositoryTest {
     }
 
     @Test
+    fun `new levels between finished ones are open, and moved lessons keep their place`() = runBlocking {
+        repository.finishLesson(lessons[0], 100)
+        repository.finishLesson(lessons[1], 100)
+        repository.moveLesson(lessons[3], -1)
+        val (a, b, c, d) = lessons
+        val extra = listOf("new1", "new2").map { a.copy(id = it) }
+        repository.installLessons("2") { listOf(a, extra[0], b, extra[1], c, d) }
+        assertEquals(listOf("a", "new1", "b", "new2", "d", "c"), notes().map { it.lesson.id })
+        assertEquals(listOf("a", "new1", "b", "new2"), unlocked())
+        assertEquals(listOf("a", "b"), notes().filter { it.isDone }.map { it.lesson.id })
+    }
+
+    @Test
     fun `lessons move on their own path`() = runBlocking {
         repository.moveLesson(lessons[2], -1)
         assertEquals(listOf("a", "c", "b", "d"), notes().map { it.lesson.id })

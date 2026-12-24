@@ -88,6 +88,40 @@ class ContentTest {
         }
     }
 
+    /** With a random root only the shape can be heard, so two items may not share one within a lesson. */
+    @Test
+    fun `every question of a lesson has one right answer`() {
+        for (lesson in lessons.filter { it.skill != Skill.NOTES }) for (play in lesson.play) {
+            val owners = mutableMapOf<Any, String>()
+            for (inversion in lesson.inversions) for (id in lesson.items) {
+                val sound = lesson.skill.item(id).sound(Prompt(60, play, inversion, lesson.open))
+                val lowest = if (lesson.skill == Skill.PROGRESSIONS) 0 else sound.minOf { it.midi }
+                val first = pitchClass(sound.first().midi)
+                val shape: Any = if (lesson.skill == Skill.PROGRESSIONS) {
+                    sound.groupBy { it.startMs }.values.map { chord -> chord.map { pitchClass(it.midi - first) }.toSet() to pitchClass(chord.first().midi - first) }
+                } else {
+                    sound.map { it.midi - lowest to it.startMs }.toSet()
+                }
+                val owner = owners.getOrPut(shape) { id }
+                assertEquals("${lesson.id}, inversion $inversion", owner, id)
+            }
+        }
+    }
+
+    @Test
+    fun `there are many levels, each with its own name and text`() {
+        for ((skill, path) in shippedLessons) {
+            assertTrue("$skill has ${path.size}", path.size >= 40)
+            assertEquals(path.size, path.map { it.displayTitle(names) }.toSet().size)
+            assertEquals(path.size, path.map { it.explanation }.toSet().size)
+            assertTrue("$skill ends with a checkpoint", path.last().checkpoint)
+            for (lesson in path) {
+                assertTrue(lesson.id, lesson.checkpoint || lesson.mood.isNotBlank())
+                assertTrue("${lesson.id} has too many buttons", lesson.items.size <= 14)
+            }
+        }
+    }
+
     @Test
     fun `every sound stays in the range of the recordings`() {
         val random = Random(1)

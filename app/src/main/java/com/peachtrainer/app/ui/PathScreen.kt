@@ -170,7 +170,7 @@ private fun PathRow(step: PathStep, names: NoteNames, number: Int, isCurrent: Bo
                     style = MaterialTheme.typography.titleLarge,
                     color = if (step.unlocked) Peach.Ink else Peach.Quiet,
                 )
-                val detail = if (step.lesson.isCheckpoint && step.lesson.mood.isEmpty()) "Checkpoint" else step.lesson.mood
+                val detail = if (step.lesson.checkpoint && step.lesson.mood.isEmpty()) "Checkpoint" else step.lesson.mood
                 Text(detail, style = MaterialTheme.typography.bodyMedium, color = Peach.Quiet)
             }
             if (step.stars > 0) Stars(step.stars, 20)

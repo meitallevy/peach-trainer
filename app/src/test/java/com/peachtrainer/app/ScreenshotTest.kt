@@ -135,13 +135,13 @@ class ScreenshotTest {
 
     @Test
     fun allScales() {
-        drill(Question.Choice(lesson("scales-check-all"), "major", Prompt(60)))
+        drill(Question.Choice(lesson("chords-master"), "major", Prompt(60)))
         save("drill-scales")
     }
 
     @Test
     fun allProgressions() {
-        val question = Question.Choice(lesson("progressions-check-all"), "2-5-1", Prompt(60))
+        val question = Question.Choice(lesson("progressions-master"), "2-5-1", Prompt(60))
         drill(question, Answer(question, false, "2-5-1", "1-6-2-5"))
         save("drill-progressions")
     }

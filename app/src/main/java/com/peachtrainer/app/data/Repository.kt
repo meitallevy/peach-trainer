@@ -76,13 +76,27 @@ class Repository(
     /** Copies the shipped lessons into the database, once per app version. */
     suspend fun installLessons(appVersion: String, load: () -> List<Lesson>) {
         if (dao.setting(LESSONS_VERSION) != appVersion) {
-            dao.replaceLessons(load().mapIndexed { i, lesson -> LessonRow(lesson.id, i, lesson.toJson()) })
+            val rows = load().mapIndexed { i, lesson -> LessonRow(lesson.id, i, lesson.toJson()) }
+            keepMovedLessons(dao.lessons().first(), rows)
+            dao.replaceLessons(rows)
             save(LESSONS_VERSION to appVersion)
         }
         lessonsReady.complete(Unit)
     }
 
-    /** Each trainer's path, with a lesson open once the one before it is done. */
+    /** A moved lesson has the position of the lesson whose place it took, so it follows that lesson. */
+    private suspend fun keepMovedLessons(old: List<LessonRow>, new: List<LessonRow>) {
+        val idAt = old.associate { it.position to it.id }
+        val positionOf = new.associate { it.id to it.position }
+        dao.saveLessonEdits(
+            dao.lessonEdits().first().filter { it.position != null }.map { it.copy(position = positionOf[idAt[it.position]]) },
+        )
+    }
+
+    /**
+     * Each trainer's path, with a lesson open once the one before it is done.
+     * Lessons that an app update adds before the furthest finished one are open too.
+     */
     val paths: Flow<Map<Skill, List<PathStep>>> = flow {
         // Lessons from an older app version may not be readable, so wait for the new ones.
         lessonsReady.await()
@@ -97,11 +111,11 @@ class Repository(
             .map { lessonFromJson(editOf[it.id]?.json ?: it.json) }
             .groupBy { it.skill }
             .mapValues { (_, path) ->
-                var previousDone = true
-                path.map { lesson ->
+                val furthest = path.indexOfLast { progressOf[it.id]?.let { saved -> saved.stars > 0 || saved.skipped } == true }
+                path.mapIndexed { i, lesson ->
                     val saved = progressOf[lesson.id] ?: ProgressRow(lesson.id)
                     val step = PathStep(lesson, saved.stars, saved.bestPercent, saved.skipped, unlocked = false)
-                    step.copy(unlocked = previousDone || step.isDone).also { previousDone = step.isDone }
+                    step.copy(unlocked = i <= furthest + 1)
                 }
             }
     }

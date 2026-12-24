@@ -98,7 +98,10 @@ data class ScaleItem(override val id: String, val label: String, val steps: List
 
     private companion object {
         const val STEP_MS = 270
-        val PROPER_NAMES = setOf("Dorian", "Phrygian", "Lydian", "Mixolydian")
+        val PROPER_NAMES = setOf(
+            "Dorian", "Phrygian", "Lydian", "Mixolydian", "Locrian",
+            "Phrygian dominant", "Lydian dominant", "Hungarian minor", "Hirajoshi",
+        )
     }
 }
 
@@ -135,13 +138,22 @@ private fun withArticle(words: String) = (if (words.first() in "aeio") "an " els
 private val INTERVALS = listOf(
     "Minor 2nd", "Major 2nd", "Minor 3rd", "Major 3rd", "Perfect 4th", "Tritone",
     "Perfect 5th", "Minor 6th", "Major 6th", "Minor 7th", "Major 7th", "Octave",
-).mapIndexed { i, label -> IntervalItem(i + 1, label) }
+).mapIndexed { i, label -> IntervalItem(i + 1, label) } + listOf(
+    IntervalItem(13, "Minor 9th"),
+    IntervalItem(14, "Major 9th"),
+    IntervalItem(15, "Minor 10th"),
+    IntervalItem(16, "Major 10th"),
+    IntervalItem(17, "Perfect 11th"),
+    IntervalItem(19, "Perfect 12th"),
+)
 
 private val MAJOR = ChordItem("major", "Major", listOf(0, 4, 7))
 private val MINOR = ChordItem("minor", "Minor", listOf(0, 3, 7))
 private val SEVENTH = ChordItem("7", "Dominant 7th", listOf(0, 4, 7, 10))
 private val MINOR_SEVENTH = ChordItem("m7", "Minor 7th", listOf(0, 3, 7, 10))
 private val MAJOR_SEVENTH = ChordItem("maj7", "Major 7th", listOf(0, 4, 7, 11))
+
+private val HALF_DIMINISHED = ChordItem("m7b5", "Half-diminished 7th", listOf(0, 3, 6, 10))
 
 private val CHORDS = listOf(
     MAJOR,
@@ -151,8 +163,20 @@ private val CHORDS = listOf(
     SEVENTH,
     MAJOR_SEVENTH,
     MINOR_SEVENTH,
-    ChordItem("m7b5", "Half-diminished 7th", listOf(0, 3, 6, 10)),
+    HALF_DIMINISHED,
     ChordItem("dim7", "Diminished 7th", listOf(0, 3, 6, 9)),
+    ChordItem("sus4", "Suspended 4th", listOf(0, 5, 7)),
+    ChordItem("sus2", "Suspended 2nd", listOf(0, 2, 7)),
+    ChordItem("6", "Major 6th", listOf(0, 4, 7, 9)),
+    ChordItem("m6", "Minor 6th", listOf(0, 3, 7, 9)),
+    ChordItem("mM7", "Minor-major 7th", listOf(0, 3, 7, 11)),
+    ChordItem("7sus4", "7th suspended 4th", listOf(0, 5, 7, 10)),
+    ChordItem("aug7", "Augmented 7th", listOf(0, 4, 8, 10)),
+    ChordItem("add9", "Added 9th", listOf(0, 4, 7, 14)),
+    ChordItem("9", "Dominant 9th", listOf(0, 4, 7, 10, 14)),
+    ChordItem("maj9", "Major 9th", listOf(0, 4, 7, 11, 14)),
+    ChordItem("m9", "Minor 9th", listOf(0, 3, 7, 10, 14)),
+    ChordItem("7b9", "Dominant flat 9th", listOf(0, 4, 7, 10, 13)),
 )
 
 private val SCALES = listOf(
@@ -169,6 +193,16 @@ private val SCALES = listOf(
     ScaleItem("lydian", "Lydian", listOf(0, 2, 4, 6, 7, 9, 11)),
     ScaleItem("whole-tone", "Whole tone", listOf(0, 2, 4, 6, 8, 10)),
     ScaleItem("chromatic", "Chromatic", (0..11).toList()),
+    ScaleItem("locrian", "Locrian", listOf(0, 1, 3, 5, 6, 8, 10)),
+    ScaleItem("major-blues", "Major blues", listOf(0, 2, 3, 4, 7, 9)),
+    ScaleItem("phrygian-dominant", "Phrygian dominant", listOf(0, 1, 4, 5, 7, 8, 10)),
+    ScaleItem("double-harmonic", "Double harmonic", listOf(0, 1, 4, 5, 7, 8, 11)),
+    ScaleItem("hungarian-minor", "Hungarian minor", listOf(0, 2, 3, 6, 7, 8, 11)),
+    ScaleItem("harmonic-major", "Harmonic major", listOf(0, 2, 4, 5, 7, 8, 11)),
+    ScaleItem("lydian-dominant", "Lydian dominant", listOf(0, 2, 4, 6, 7, 9, 10)),
+    ScaleItem("diminished", "Diminished", listOf(0, 2, 3, 5, 6, 8, 9, 11)),
+    ScaleItem("altered", "Altered", listOf(0, 1, 3, 4, 6, 8, 10)),
+    ScaleItem("hirajoshi", "Hirajoshi", listOf(0, 2, 3, 7, 8)),
 )
 
 private val I = 0 to MAJOR
@@ -179,8 +213,13 @@ private val V = 7 to MAJOR
 private val vi = 9 to MINOR
 private val ii7 = 2 to MINOR_SEVENTH
 private val V7 = 7 to SEVENTH
+private val i = 0 to MINOR
+private val iv = 5 to MINOR
+private val flatVI = 8 to MAJOR
+private val flatVII = 10 to MAJOR
 
 private const val BLUES_MS = 560
+private const val CANON_MS = 700
 
 private val PROGRESSIONS = listOf(
     ProgressionItem("authentic", "Authentic (V–I)", listOf(I, V, I), sentence = "an authentic cadence"),
@@ -208,6 +247,21 @@ private val PROGRESSIONS = listOf(
             listOf(8 to SEVENTH, V7, 0 to MINOR_SEVENTH, V7),
         BLUES_MS, "a minor blues",
     ),
+    ProgressionItem("1-4-1-5", "I–IV–I–V", listOf(I, IV, I, V)),
+    ProgressionItem("1-5-4-1", "I–V–IV–I", listOf(I, V, IV, I)),
+    ProgressionItem("1-4-6-5", "I–IV–vi–V", listOf(I, IV, vi, V)),
+    ProgressionItem("1-3-4-5", "I–iii–IV–V", listOf(I, iii, IV, V)),
+    ProgressionItem("1-3-6-4", "I–iii–vi–IV", listOf(I, iii, vi, IV)),
+    ProgressionItem("1-2-4-5", "I–ii–IV–V", listOf(I, ii, IV, V)),
+    ProgressionItem("4-5-3-6", "IV–V–iii–vi", listOf(IV, V, iii, vi)),
+    ProgressionItem("canon", "Canon (8 chords)", listOf(I, V, vi, iii, IV, I, IV, V), CANON_MS, "the Canon progression"),
+    ProgressionItem("1-b7-4-1", "I–♭VII–IV–I", listOf(I, flatVII, IV, I)),
+    ProgressionItem("1-b6-b7-1", "I–♭VI–♭VII–I", listOf(I, flatVI, flatVII, I)),
+    ProgressionItem("1-4-m4-1", "I–IV–iv–I", listOf(I, IV, iv, I)),
+    ProgressionItem("min-1-4-5", "i–iv–V–i", listOf(i, iv, V, i)),
+    ProgressionItem("andalusian", "i–♭VII–♭VI–V", listOf(i, flatVII, flatVI, V)),
+    ProgressionItem("6-2-5-1", "vi–ii–V–I", listOf(vi, ii7, V7, 0 to MAJOR_SEVENTH)),
+    ProgressionItem("minor-2-5-1", "iiø–V–i", listOf(2 to HALF_DIMINISHED, V7, 0 to MINOR_SEVENTH)),
 )
 
 private fun blues(roots: List<Int>, chord: ChordItem) = roots.map { it to chord }

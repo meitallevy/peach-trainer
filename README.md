@@ -12,8 +12,9 @@ The quickest way is in the app: open a lesson and tap the pencil. Those changes 
 
 To change the lessons that come with the app, edit the files in [`app/src/main/assets/lessons`](app/src/main/assets/lessons), one per trainer: their order, texts, tunes, questions and pass marks.
 
-- `items` are the sounds a lesson asks for, and `newItems` the ones it introduces. Notes are numbered from 0 (C) to 11 (B) and intervals from 1 to 12 half steps. Chords, scales and progressions have names, listed in [`Items.kt`](app/src/main/java/com/peachtrainer/app/music/Items.kt).
+- `items` are the sounds a lesson asks for, and `newItems` the ones it introduces. Notes are numbered from 0 (C) to 11 (B) and intervals by their size in half steps. Chords, scales and progressions have names, listed in [`Items.kt`](app/src/main/java/com/peachtrainer/app/music/Items.kt).
 - Tunes are lists of `midi:beats`.
+- A lesson with `"checkpoint": true` closes a part of the path, and the placement test takes its questions from it.
 
 The tests check that every lesson makes sense.
 

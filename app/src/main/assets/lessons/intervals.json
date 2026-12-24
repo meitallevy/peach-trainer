@@ -23,6 +23,15 @@
     "items": ["7", "12"]
   },
   {
+    "id": "intervals-fifth-or-octave",
+    "skill": "INTERVALS",
+    "title": "Fifth or octave",
+    "mood": "Two pillars",
+    "explanation": "The two most stable leaps. The octave ends on the same note as it began. The fifth ends on a new one.",
+    "items": ["7", "12"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "intervals-major-third",
     "skill": "INTERVALS",
     "mood": "Bright and friendly",
@@ -32,6 +41,15 @@
     ],
     "newItems": ["4"],
     "items": ["4", "7", "12"]
+  },
+  {
+    "id": "intervals-three-sizes",
+    "skill": "INTERVALS",
+    "title": "Small, medium, large",
+    "mood": "Three sizes",
+    "explanation": "A third, a fifth and an octave. Don’t think of names yet. Feel the size of the leap first.",
+    "items": ["4", "7", "12"],
+    "yesNoQuestions": 0
   },
   {
     "id": "intervals-minor-third",
@@ -45,6 +63,15 @@
     "items": ["3", "4", "7", "12"]
   },
   {
+    "id": "intervals-thirds",
+    "skill": "INTERVALS",
+    "title": "Which third?",
+    "mood": "Bright or sad",
+    "explanation": "Only the two thirds. The difference is a single half step, but it changes the whole mood.",
+    "items": ["3", "4"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "intervals-fourth",
     "skill": "INTERVALS",
     "mood": "A call to start",
@@ -56,12 +83,22 @@
     "items": ["3", "4", "5", "7", "12"]
   },
   {
+    "id": "intervals-fourth-or-fifth",
+    "skill": "INTERVALS",
+    "title": "Fourth or fifth?",
+    "mood": "Arriving or opening",
+    "explanation": "These two are often mixed up. After a fourth, the second note sounds like home. After a fifth, the first note does.",
+    "items": ["5", "7"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "intervals-check-1",
     "skill": "INTERVALS",
     "title": "First intervals",
     "explanation": "This checkpoint mixes the thirds, the fourth, the fifth and the octave. If you are unsure, sing the first note, then slide up to the second and feel how far you travel.",
     "items": ["3", "4", "5", "7", "12"],
-    "yesNoQuestions": 0
+    "yesNoQuestions": 0,
+    "checkpoint": true
   },
   {
     "id": "intervals-seconds",
@@ -76,6 +113,24 @@
     "items": ["1", "2", "3", "4", "5", "7", "12"]
   },
   {
+    "id": "intervals-steps",
+    "skill": "INTERVALS",
+    "title": "Half step or whole step?",
+    "mood": "The smallest steps",
+    "explanation": "A minor 2nd creeps and a major 2nd walks. Sing on after the second note and notice how each one wants to continue.",
+    "items": ["1", "2"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "intervals-small",
+    "skill": "INTERVALS",
+    "title": "Small intervals",
+    "mood": "Within a hand’s reach",
+    "explanation": "Seconds and thirds together. Seconds are steps, and thirds skip over one note. Decide on step or skip first.",
+    "items": ["1", "2", "3", "4"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "intervals-sixths",
     "skill": "INTERVALS",
     "mood": "Wide and lyrical",
@@ -88,12 +143,48 @@
     "items": ["1", "2", "3", "4", "5", "7", "8", "9", "12"]
   },
   {
+    "id": "intervals-which-sixth",
+    "skill": "INTERVALS",
+    "title": "Which sixth?",
+    "mood": "Sunny or bittersweet",
+    "explanation": "Only the two sixths. The major 6th smiles. The minor 6th aches, and wants to fall back by half a step.",
+    "items": ["8", "9"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "intervals-fifth-and-sixths",
+    "skill": "INTERVALS",
+    "title": "Around the sixth",
+    "mood": "One step more",
+    "explanation": "The fifth and both sixths. Imagine the fifth first, and then check whether the note went half a step or a whole step further.",
+    "items": ["7", "8", "9"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "intervals-sevenths",
     "skill": "INTERVALS",
     "mood": "Almost an octave",
     "explanation": "Sevenths nearly reach the octave and stop short. The major 7th is only half a step away from it and sounds sharp and yearning. The minor 7th is a little smaller, softer and bluesy.",
     "newItems": ["10", "11"],
     "items": ["1", "2", "3", "4", "5", "7", "8", "9", "10", "11", "12"]
+  },
+  {
+    "id": "intervals-which-seventh",
+    "skill": "INTERVALS",
+    "title": "Which seventh?",
+    "mood": "Bluesy or sharp",
+    "explanation": "The minor 7th sounds bluesy and relaxed. The major 7th cuts, because it stops half a step before the octave.",
+    "items": ["10", "11"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "intervals-near-octave",
+    "skill": "INTERVALS",
+    "title": "Close to the octave",
+    "mood": "Did it arrive?",
+    "explanation": "Sevenths and the octave. If the leap arrives, it is the octave. If it almost arrives, it is the major 7th.",
+    "items": ["10", "11", "12"],
+    "yesNoQuestions": 0
   },
   {
     "id": "intervals-tritone",
@@ -104,11 +195,40 @@
     "items": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]
   },
   {
+    "id": "intervals-middle-three",
+    "skill": "INTERVALS",
+    "title": "The middle three",
+    "mood": "Call, tension, rest",
+    "explanation": "The fourth, the tritone and the fifth lie side by side. The outer two are calm, and the one between them is not.",
+    "items": ["5", "6", "7"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "intervals-wide",
+    "skill": "INTERVALS",
+    "title": "Wide intervals",
+    "mood": "Big leaps",
+    "explanation": "Everything from the fifth to the octave. Sort each leap into fifth, sixth, seventh or octave before you choose its kind.",
+    "items": ["7", "8", "9", "10", "11", "12"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "intervals-check-up",
     "skill": "INTERVALS",
     "title": "All intervals going up",
     "explanation": "All twelve intervals, always going up. Decide first whether the leap is small, medium or wide. Then choose between the two or three that are left.",
     "items": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+    "yesNoQuestions": 0,
+    "checkpoint": true
+  },
+  {
+    "id": "intervals-up-long",
+    "skill": "INTERVALS",
+    "title": "Thirty leaps upwards",
+    "mood": "Endurance",
+    "explanation": "All twelve intervals going up, thirty in a row. Speed will come by itself, so aim for calm.",
+    "items": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+    "questions": 30,
     "yesNoQuestions": 0
   },
   {
@@ -126,6 +246,16 @@
     "play": ["DOWN"]
   },
   {
+    "id": "intervals-down-fourth-fifth",
+    "skill": "INTERVALS",
+    "title": "Fourth or fifth, going down",
+    "mood": "Falling",
+    "explanation": "Falling fourths and fifths. After a falling fifth, the lower note sounds like home. After a falling fourth, the upper one does.",
+    "items": ["5", "7"],
+    "play": ["DOWN"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "intervals-down-2",
     "skill": "INTERVALS",
     "title": "Thirds going down",
@@ -138,6 +268,16 @@
     "newItems": ["4", "3"],
     "items": ["3", "4", "5", "7", "12"],
     "play": ["DOWN"]
+  },
+  {
+    "id": "intervals-down-thirds",
+    "skill": "INTERVALS",
+    "title": "Which third, going down?",
+    "mood": "The calling game",
+    "explanation": "A falling minor 3rd is the call children use across a playground. A falling major 3rd sounds more formal, like a doorbell.",
+    "items": ["3", "4"],
+    "play": ["DOWN"],
+    "yesNoQuestions": 0
   },
   {
     "id": "intervals-down-3",
@@ -154,6 +294,16 @@
     "play": ["DOWN"]
   },
   {
+    "id": "intervals-down-small",
+    "skill": "INTERVALS",
+    "title": "Small intervals going down",
+    "mood": "Stepping down",
+    "explanation": "Seconds and thirds going down. Again, decide on step or skip first.",
+    "items": ["1", "2", "3", "4"],
+    "play": ["DOWN"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "intervals-down-4",
     "skill": "INTERVALS",
     "title": "Wide leaps going down",
@@ -164,12 +314,53 @@
     "play": ["DOWN"]
   },
   {
+    "id": "intervals-down-sixths",
+    "skill": "INTERVALS",
+    "title": "Which sixth, going down?",
+    "mood": "Two deep sighs",
+    "explanation": "Only the two falling sixths. Sing the notes back from low to high, and you have the version you already know.",
+    "items": ["8", "9"],
+    "play": ["DOWN"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "intervals-down-near-octave",
+    "skill": "INTERVALS",
+    "title": "Sevenths and octave, going down",
+    "mood": "Did it land?",
+    "explanation": "A falling octave lands on the same note. The major 7th just misses it, and the minor 7th misses it by a little more.",
+    "items": ["10", "11", "12"],
+    "play": ["DOWN"],
+    "yesNoQuestions": 0
+  },
+  {
     "id": "intervals-check-down",
     "skill": "INTERVALS",
     "title": "All intervals going down",
     "explanation": "All twelve intervals, always going down. If one is hard, sing it backwards from the low note to the high one. You already know it that way.",
     "items": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
     "play": ["DOWN"],
+    "yesNoQuestions": 0,
+    "checkpoint": true
+  },
+  {
+    "id": "intervals-steps-both",
+    "skill": "INTERVALS",
+    "title": "Small intervals both ways",
+    "mood": "Up or down",
+    "explanation": "Everything up to the fourth, in both directions. The direction is easy to hear, so keep your attention on the size.",
+    "items": ["1", "2", "3", "4", "5"],
+    "play": ["UP", "DOWN"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "intervals-both-ways",
+    "skill": "INTERVALS",
+    "title": "All intervals both ways",
+    "mood": "Up and down",
+    "explanation": "All twelve intervals, going up or down. This is what real melodies do.",
+    "items": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+    "play": ["UP", "DOWN"],
     "yesNoQuestions": 0
   },
   {
@@ -180,6 +371,46 @@
     "explanation": "Both notes now sound at the same time. Listen to the blend. The octave melts into one, the fifth is hollow and open, the thirds are sweet, and the fourth hangs slightly in the air.",
     "items": ["3", "4", "5", "7", "12"],
     "play": ["TOGETHER"]
+  },
+  {
+    "id": "intervals-together-thirds",
+    "skill": "INTERVALS",
+    "title": "Together: which third?",
+    "mood": "Sweet or soft",
+    "explanation": "Both thirds as one sound. This is the heart of major and minor chords, so it helps in the chord trainer too.",
+    "items": ["3", "4"],
+    "play": ["TOGETHER"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "intervals-together-fourth-fifth",
+    "skill": "INTERVALS",
+    "title": "Together: fourth or fifth?",
+    "mood": "Hollow",
+    "explanation": "Both are hollow and open. The fifth rests on its lower note. The fourth sounds as if it is standing on its head.",
+    "items": ["5", "7"],
+    "play": ["TOGETHER"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "intervals-together-sixths",
+    "skill": "INTERVALS",
+    "title": "Together: which sixth?",
+    "mood": "Wide and sweet",
+    "explanation": "Sixths are thirds turned upside down. The major 6th is open and warm, and the minor 6th has a shadow in it.",
+    "items": ["8", "9"],
+    "play": ["TOGETHER"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "intervals-together-rough",
+    "skill": "INTERVALS",
+    "title": "Together: the rough ones",
+    "mood": "Grinding and buzzing",
+    "explanation": "Seconds grind because the notes are close. Sevenths have the same bite with more space inside. Minor 2nds and major 7ths are the sharpest.",
+    "items": ["1", "2", "10", "11"],
+    "play": ["TOGETHER"],
+    "yesNoQuestions": 0
   },
   {
     "id": "intervals-together-2",
@@ -195,9 +426,65 @@
     "id": "intervals-any",
     "skill": "INTERVALS",
     "title": "Any direction",
-    "explanation": "Up, down or together, in any order. This is the last interval lesson, and it covers everything you need to follow a melody by ear.",
+    "explanation": "Up, down or together, in any order. This is everything you need to follow a melody by ear.",
     "items": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
     "play": ["UP", "DOWN", "TOGETHER"],
+    "yesNoQuestions": 0,
+    "checkpoint": true
+  },
+  {
+    "id": "intervals-ninths",
+    "skill": "INTERVALS",
+    "mood": "An octave and a step",
+    "explanation": "Now the intervals grow beyond the octave. A 9th is an octave plus a 2nd. The major 9th is wide and dreamy, and the minor 9th is a cold shock.",
+    "newItems": ["13", "14"],
+    "items": ["12", "13", "14"]
+  },
+  {
+    "id": "intervals-tenths",
+    "skill": "INTERVALS",
+    "mood": "An octave and a third",
+    "explanation": "A 10th is an octave plus a 3rd. It keeps the mood of the third, bright or sad, with a lot of air inside.",
+    "newItems": ["15", "16"],
+    "items": ["12", "13", "14", "15", "16"]
+  },
+  {
+    "id": "intervals-eleventh-twelfth",
+    "skill": "INTERVALS",
+    "mood": "Very wide",
+    "explanation": "The 11th is an octave plus a fourth, and the 12th is an octave plus a fifth. Fold the upper note down an octave in your head and name what is left.",
+    "newItems": ["17", "19"],
+    "items": ["12", "14", "16", "17", "19"]
+  },
+  {
+    "id": "intervals-check-wide",
+    "skill": "INTERVALS",
+    "title": "Beyond the octave",
+    "explanation": "Every interval from the octave to the 12th. Take the octave away first, and then name the small interval that remains.",
+    "items": ["12", "13", "14", "15", "16", "17", "19"],
+    "checkpoint": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "intervals-wide-down",
+    "skill": "INTERVALS",
+    "title": "Beyond the octave, going down",
+    "mood": "Long falls",
+    "explanation": "The widest intervals, falling. The lower note can feel far away, so sing it an octave higher to compare.",
+    "items": ["12", "13", "14", "15", "16", "17", "19"],
+    "play": ["DOWN"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "intervals-master",
+    "skill": "INTERVALS",
+    "title": "Interval master",
+    "explanation": "The final step: forty intervals up, down and together, with 90 percent to pass. If you can do this, you can write down melodies by ear.",
+    "items": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
+    "play": ["UP", "DOWN", "TOGETHER"],
+    "questions": 40,
+    "passPercent": 90,
+    "checkpoint": true,
     "yesNoQuestions": 0
   }
 ]
