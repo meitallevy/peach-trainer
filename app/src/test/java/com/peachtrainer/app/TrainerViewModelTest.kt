@@ -17,6 +17,7 @@ import com.peachtrainer.app.ui.Run
 import com.peachtrainer.app.ui.Screen
 import com.peachtrainer.app.ui.TrainerViewModel
 import java.time.Duration
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -48,6 +49,7 @@ class TrainerViewModelTest {
         val player = object : SoundPlayer {
             override suspend fun play(events: List<NoteEvent>, timbre: Timbre) {
                 played += events to timbre
+                delay(50)
             }
         }
         model = TrainerViewModel(repository, player) {
@@ -172,6 +174,43 @@ class TrainerViewModelTest {
         assertEquals(chosen, runBlocking { repository.customDrill(Skill.CHORDS) })
         model.back()
         assertEquals(Screen.Custom, model.screen.value)
+    }
+
+    @Test
+    fun `after a mistake the right sound plays, and then any option can be heard`() {
+        val chords = shippedLessons.getValue(Skill.CHORDS).first { it.id == "chords-check-triads" }
+        model.start(Run.OfLesson(chords))
+        waitFor("a question") { drill?.canAnswer == true }
+        val question = drill!!.question
+        model.hear("dim")
+        assertNull("nothing to hear before the answer", drill!!.heard)
+        played.clear()
+        answer(correctly = false)
+        waitFor("the right sound") { played.size == 1 && drill?.heard == null }
+        assertEquals("only the right one", question.soundOf(question.sounding), played.single().first)
+        for (item in chords.items) {
+            model.hear(item)
+            assertEquals(item, drill!!.heard)
+            waitFor("the sound of $item") { drill?.heard == null }
+            assertEquals(question.soundOf(item), played.last().first)
+        }
+        assertEquals(1, drill!!.number)
+        assertEquals("listening isn't answering", 1, runBlocking { repository.stats.first() }.answers)
+        model.nextQuestion()
+        assertEquals(2, drill!!.number)
+    }
+
+    @Test
+    fun `listening after a right answer stops it from moving on`() {
+        val chords = shippedLessons.getValue(Skill.CHORDS).first { it.id == "chords-check-triads" }
+        model.start(Run.OfLesson(chords))
+        waitFor("a question") { drill?.canAnswer == true }
+        answer(correctly = true)
+        assertFalse(drill!!.waitsForNext)
+        model.hear("aug")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
+        assertEquals(1, drill!!.number)
+        assertTrue(drill!!.waitsForNext)
     }
 
     @Test

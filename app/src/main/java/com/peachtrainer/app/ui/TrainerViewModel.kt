@@ -68,6 +68,10 @@ data class DrillState(
     /** False until the sound itself starts, so the reference can't be answered by mistake. */
     val canAnswer: Boolean = false,
     val answer: Answer? = null,
+    /** After the answer: the option that is playing now. */
+    val heard: String? = null,
+    /** False while a right answer is about to move on by itself. */
+    val waitsForNext: Boolean = false,
 )
 
 data class DrillResult(
@@ -214,7 +218,7 @@ class TrainerViewModel(
         val session = sessionId
         val sessionMs = time - startedAt
         val responseMs = time - askedAt
-        _screen.value = Screen.DrillRun(state.copy(answer = answer))
+        _screen.value = Screen.DrillRun(state.copy(answer = answer, waitsForNext = !answer.correct))
         viewModelScope.launch { repository.saveAnswer(session, answer, responseMs, sessionMs) }
         if (answer.correct) {
             autoAdvance = viewModelScope.launch {
@@ -222,16 +226,27 @@ class TrainerViewModel(
                 nextQuestion()
             }
         } else {
-            playAnswer(answer, state.timbre)
+            hear(state.question.sounding)
         }
     }
 
-    /** After a mistake: the chosen sound and then the one that really played. */
-    fun replayAnswer() {
+    /** Once the question is answered, any option can be heard as it would have sounded in it. */
+    fun hear(item: String) {
         val state = (_screen.value as? Screen.DrillRun)?.state ?: return
-        playAnswer(state.answer ?: return, state.timbre)
+        if (state.answer == null) return
+        autoAdvance?.cancel()
+        val question = state.question
+        updateDrill { it.copy(heard = item, waitsForNext = true) }
+        play {
+            player.play(question.soundOf(item), state.timbre)
+            updateDrill { if (it.question === question) it.copy(heard = null) else it }
+        }
     }
 
+    private fun updateDrill(change: (DrillState) -> DrillState) =
+        _screen.update { if (it is Screen.DrillRun) Screen.DrillRun(change(it.state)) else it }
+
+    /** On the results screen: the chosen sound, and then the one that really played. */
     fun playAnswer(answer: Answer, timbre: Timbre = pickTimbre()) = play {
         val question = answer.question
         if (answer.given != null && answer.given != question.sounding) {
@@ -243,6 +258,7 @@ class TrainerViewModel(
 
     fun replayQuestion() {
         val state = (_screen.value as? Screen.DrillRun)?.state ?: return
+        if (state.answer != null) return hear(state.question.sounding)
         if (state.canAnswer) play { player.play(state.question.soundOf(state.question.sounding), state.timbre) }
     }
 
@@ -267,9 +283,7 @@ class TrainerViewModel(
             if (leadIn.isNotEmpty()) player.play(leadIn, state.timbre)
             delay(GAP_MS.toLong())
             askedAt = now()
-            _screen.update { current ->
-                if (current is Screen.DrillRun) Screen.DrillRun(current.state.copy(canAnswer = true)) else current
-            }
+            updateDrill { it.copy(canAnswer = true) }
             player.play(state.question.soundOf(state.question.sounding), state.timbre)
         }
     }
@@ -409,7 +423,7 @@ class TrainerViewModel(
         private const val RESET_MS = 500
         private const val GAP_MS = 250
         private const val COMPARE_GAP_MS = 350L
-        private const val CORRECT_PAUSE_MS = 800L
+        private const val CORRECT_PAUSE_MS = 1200L
         private const val RESET_LOWEST = 55
         private const val RESET_HIGHEST = 66
     }

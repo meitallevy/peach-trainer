@@ -116,8 +116,13 @@ data class Tune(
 
 /** What to play in a lesson so the user can meet [item]. */
 fun Lesson.introduce(item: Item): List<NoteEvent> {
+    if (skill == Skill.NOTES) {
+        // The same note in each of the lesson's octaves, from low to high.
+        return octaves.sorted().flatMapIndexed { i, octave ->
+            item.sound(Prompt(octave.lowestMidi)).map { it.copy(startMs = i * 900, lengthMs = if (i == octaves.lastIndex) 1500 else 900) }
+        }
+    }
     val root = when (skill) {
-        Skill.NOTES -> octaves.first().lowestMidi
         Skill.INTERVALS -> if (play.first() == Play.DOWN) 72 else 60
         else -> 60
     }

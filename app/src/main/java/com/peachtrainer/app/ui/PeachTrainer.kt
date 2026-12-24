@@ -134,7 +134,7 @@ private fun Content(screen: Screen, model: TrainerViewModel, actions: DeviceActi
             onReplay = model::replayQuestion,
             onChoose = model::choose,
             onYesNo = model::answerYesNo,
-            onReplayAnswer = model::replayAnswer,
+            onHear = model::hear,
             onNext = model::nextQuestion,
         )
         is Screen.Results -> ResultsScreen(

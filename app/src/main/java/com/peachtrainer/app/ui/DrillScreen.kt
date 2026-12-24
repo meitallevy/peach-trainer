@@ -43,6 +43,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.peachtrainer.app.R
+import com.peachtrainer.app.music.Item
 import com.peachtrainer.app.music.NoteNames
 import com.peachtrainer.app.music.Skill
 import com.peachtrainer.app.training.Answer
@@ -60,7 +61,7 @@ fun DrillScreen(
     onReplay: () -> Unit,
     onChoose: (String) -> Unit,
     onYesNo: (Boolean) -> Unit,
-    onReplayAnswer: () -> Unit,
+    onHear: (String) -> Unit,
     onNext: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().padding(bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -94,35 +95,54 @@ fun DrillScreen(
             Spacer(Modifier.height(20.dp))
             SoundWave(isPlaying, Modifier.fillMaxWidth().height(90.dp).clickable(onClickLabel = "Play again", onClick = onReplay))
             Text(
-                if (state.canAnswer) "Tap the wave to hear it again" else "Listen…",
+                when {
+                    state.canHearOptions -> "Tap any answer to hear it"
+                    state.canAnswer -> "Tap the wave to hear it again"
+                    else -> "Listen…"
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = Peach.Quiet,
             )
         }
 
         Box(Modifier.fillMaxWidth().heightIn(min = 112.dp).padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
-            state.answer?.let { Feedback(it, names, onReplayAnswer, onNext) }
+            state.answer?.let { Feedback(it, names, state.waitsForNext, onNext) }
         }
         Spacer(Modifier.height(12.dp))
 
-        when (val question = state.question) {
-            is Question.Choice -> if (question.skill == Skill.NOTES) {
-                PianoKeyboard(
-                    enabled = question.options.map { it.id.toInt() },
-                    names = names,
-                    onKey = { onChoose(it.toString()) },
-                    modifier = Modifier.padding(horizontal = 12.dp),
-                    marks = marks(state.answer).mapKeys { it.key.toInt() },
-                )
-            } else {
-                AnswerButtons(question, names, marks(state.answer), state.canAnswer && state.answer == null, onChoose)
-            }
-            is Question.YesNo -> Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        val question = state.question
+        if (question is Question.Choice || state.canHearOptions) {
+            Options(question, state, names, onChoose = if (state.answer == null) onChoose else onHear)
+        } else {
+            Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 val enabled = state.canAnswer && state.answer == null
                 ChunkyButton("No", { onYesNo(false) }, Modifier.weight(1f), quiet = true, enabled = enabled)
                 ChunkyButton("Yes", { onYesNo(true) }, Modifier.weight(1f), enabled = enabled)
             }
         }
+    }
+}
+
+/** A yes or no question shows the possible sounds only once it stops to wait for the user. */
+private val DrillState.canHearOptions get() = answer != null && waitsForNext
+
+/** The piano for notes, and buttons for every other trainer. Before the answer they choose, and after it they play. */
+@Composable
+private fun Options(question: Question, state: DrillState, names: NoteNames, onChoose: (String) -> Unit) {
+    val items = question.skill.items.filter {
+        it.id in question.lesson.items || state.answer != null && (it.id == question.sounding || it.id == state.answer.item)
+    }
+    if (question.skill == Skill.NOTES) {
+        PianoKeyboard(
+            enabled = items.map { it.id.toInt() },
+            names = names,
+            onKey = { onChoose(it.toString()) },
+            modifier = Modifier.padding(horizontal = 12.dp),
+            marks = marks(state.answer).mapKeys { it.key.toInt() },
+            ringing = state.heard?.toInt(),
+        )
+    } else {
+        AnswerButtons(items, names, marks(state.answer), state.heard, state.canAnswer, onChoose)
     }
 }
 
@@ -133,42 +153,41 @@ private fun marks(answer: Answer?): Map<String, KeyMark> = buildMap {
 }
 
 @Composable
-private fun Feedback(answer: Answer, names: NoteNames, onReplay: () -> Unit, onNext: () -> Unit) {
+private fun Feedback(answer: Answer, names: NoteNames, waitsForNext: Boolean, onNext: () -> Unit) {
     val skill = answer.question.skill
-    val sounding = skill.item(answer.question.sounding)
-    val played = sounding.phrase(names)
-    if (answer.correct) {
-        val text = when (val question = answer.question) {
-            is Question.YesNo -> if (question.answerIsYes) "Right, it’s $played" else "Right, that was $played"
-            is Question.Choice -> "Right, it’s $played"
-        }
-        Text(text, style = MaterialTheme.typography.headlineSmall, color = Peach.Good, textAlign = TextAlign.Center)
-        return
+    val played = skill.item(answer.question.sounding).phrase(names)
+    val question = answer.question
+    val text = when {
+        !answer.correct -> "That was $played"
+        question is Question.YesNo && !question.answerIsYes -> "Right, that was $played"
+        else -> "Right, it’s $played"
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("That was $played", style = MaterialTheme.typography.headlineSmall, color = Peach.Bad, textAlign = TextAlign.Center)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            val label = if (answer.given == null) "Hear it again" else "Compare"
-            ChunkyButton(label, onReplay, Modifier.weight(1f), icon = R.drawable.ic_sound, quiet = true)
-            ChunkyButton("Next", onNext, Modifier.weight(0.7f))
-        }
+        Text(
+            text,
+            style = MaterialTheme.typography.headlineSmall,
+            color = if (answer.correct) Peach.Good else Peach.Bad,
+            textAlign = TextAlign.Center,
+        )
+        if (waitsForNext) ChunkyButton("Next", onNext, Modifier.fillMaxWidth())
     }
 }
 
 /** The choices of every trainer but notes, two in a row. */
 @Composable
 private fun AnswerButtons(
-    question: Question.Choice,
+    items: List<Item>,
     names: NoteNames,
     marks: Map<String, KeyMark>,
+    ringing: String?,
     enabled: Boolean,
     onChoose: (String) -> Unit,
 ) {
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (pair in question.options.chunked(2)) {
+        for (pair in items.chunked(2)) {
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (item in pair) {
-                    AnswerButton(item.name(names), marks[item.id], enabled, { onChoose(item.id) }, Modifier.weight(1f).fillMaxHeight())
+                    AnswerButton(item.name(names), marks[item.id], item.id == ringing, enabled, { onChoose(item.id) }, Modifier.weight(1f).fillMaxHeight())
                 }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
@@ -177,7 +196,7 @@ private fun AnswerButtons(
 }
 
 @Composable
-private fun AnswerButton(text: String, mark: KeyMark?, enabled: Boolean, onClick: () -> Unit, modifier: Modifier) {
+private fun AnswerButton(text: String, mark: KeyMark?, ringing: Boolean, enabled: Boolean, onClick: () -> Unit, modifier: Modifier) {
     val shape = RoundedCornerShape(14.dp)
     val color = when (mark) {
         KeyMark.CORRECT -> Peach.Good
@@ -199,7 +218,10 @@ private fun AnswerButton(text: String, mark: KeyMark?, enabled: Boolean, onClick
             enabled -> Peach.Ink
             else -> Peach.Quiet
         }
-        Text(text, style = MaterialTheme.typography.titleMedium, color = ink, textAlign = TextAlign.Center)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (ringing) SoundIcon(ink)
+            Text(text, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium, color = ink, textAlign = TextAlign.Center)
+        }
     }
 }
 
@@ -282,7 +304,7 @@ fun ResultsScreen(
                         val played = skill.item(answer.question.sounding).name(names)
                         Spacer(Modifier.height(10.dp))
                         ChunkyButton(
-                            "$chosen and $played",
+                            "$chosen, then $played",
                             { onReplay(answer) },
                             Modifier.fillMaxWidth(),
                             icon = R.drawable.ic_sound,

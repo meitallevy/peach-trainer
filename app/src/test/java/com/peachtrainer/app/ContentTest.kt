@@ -191,6 +191,29 @@ class ContentTest {
         }
     }
 
+    @Test
+    fun `diminished and augmented chords sound as they are named`() {
+        for (timbre in Timbre.entries) {
+            val instrument = instrument(timbre)
+            for (root in 52..63) {
+                fun heard(id: String, step: Int) =
+                    strength(mix(instrument, Skill.CHORDS.item(id).sound(Prompt(root, Play.TOGETHER))), (root + step).toDouble())
+                for (step in listOf(3, 6)) assertTrue("$timbre $root dim $step", heard("dim", step) > 3 * heard("aug", step))
+                for (step in listOf(4, 8)) assertTrue("$timbre $root aug $step", heard("aug", step) > 3 * heard("dim", step))
+            }
+        }
+    }
+
+    @Test
+    fun `every early note level uses all octaves`() {
+        val path = shippedLessons.getValue(Skill.NOTES)
+        val random = Random(1)
+        for (lesson in path.takeWhile { it.id != "notes-low-white" }) {
+            assertEquals(lesson.id, setOf(48, 60, 72), (1..60).map { lesson.prompt(random).root }.toSet())
+        }
+        assertEquals(listOf(48, 60, 72), path.first().introduce(Skill.NOTES.item("0")).map { it.midi })
+    }
+
     /** How strongly the pitch is present, measured a little after the note starts. */
     private fun strength(sound: ShortArray, midi: Double): Double {
         val turn = 2 * PI * 440 * 2.0.pow((midi - 69) / 12) / SAMPLE_RATE

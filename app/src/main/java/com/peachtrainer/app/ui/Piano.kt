@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,11 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.peachtrainer.app.R
 import com.peachtrainer.app.music.NoteNames
 import com.peachtrainer.app.music.NoteNaming
 
@@ -36,15 +40,16 @@ fun PianoKeyboard(
     onKey: (note: Int) -> Unit,
     modifier: Modifier = Modifier,
     marks: Map<Int, KeyMark> = emptyMap(),
+    ringing: Int? = null,
 ) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val whiteWidth = maxWidth / WHITE.size
         WHITE.forEachIndexed { i, note ->
-            Key(note, whiteWidth, 210.dp, whiteWidth * i, false, note in enabled, marks[note], names, onKey)
+            Key(note, whiteWidth, 210.dp, whiteWidth * i, false, note in enabled, marks[note], note == ringing, names, onKey)
         }
         val blackWidth = whiteWidth * 0.78f
         for ((note, afterWhite) in BLACK) {
-            Key(note, blackWidth, 124.dp, whiteWidth * afterWhite - blackWidth / 2, true, note in enabled, marks[note], names, onKey)
+            Key(note, blackWidth, 124.dp, whiteWidth * afterWhite - blackWidth / 2, true, note in enabled, marks[note], note == ringing, names, onKey)
         }
     }
 }
@@ -58,6 +63,7 @@ private fun Key(
     black: Boolean,
     enabled: Boolean,
     mark: KeyMark?,
+    ringing: Boolean,
     names: NoteNames,
     onKey: (Int) -> Unit,
 ) {
@@ -90,10 +96,16 @@ private fun Key(
             .semantics { contentDescription = name },
         contentAlignment = Alignment.BottomCenter,
     ) {
+        if (ringing) SoundIcon(ink, Modifier.padding(bottom = 36.dp))
         val style = if (names.naming == NoteNaming.SOLFEGE) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelLarge
         Text(name, Modifier.padding(bottom = 12.dp), color = ink, style = style, maxLines = 1, softWrap = false)
     }
 }
+
+/** Marks the key or answer that is playing. */
+@Composable
+fun SoundIcon(color: Color, modifier: Modifier = Modifier) =
+    Icon(painterResource(R.drawable.ic_sound), "Playing", modifier.size(20.dp), tint = color)
 
 private val WHITE = listOf(0, 2, 4, 5, 7, 9, 11)
 

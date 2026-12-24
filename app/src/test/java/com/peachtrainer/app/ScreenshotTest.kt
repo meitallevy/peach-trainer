@@ -121,7 +121,7 @@ class ScreenshotTest {
 
     private fun drill(question: Question, answer: Answer? = null, names: NoteNames = this.names, playing: Boolean = false) = show(question.skill) {
         DrillScreen(
-            DrillState(Run.OfLesson(question.lesson), question, 8, 20, Timbre.PIANO, canAnswer = true, answer = answer),
+            DrillState(Run.OfLesson(question.lesson), question, 8, 20, Timbre.PIANO, canAnswer = true, answer = answer, heard = answer?.given, waitsForNext = answer?.correct == false),
             names, playing, {}, {}, {}, {}, {}, {},
         )
     }
@@ -148,8 +148,8 @@ class ScreenshotTest {
 
     @Test
     fun chordYesNo() {
-        val question = Question.YesNo(lesson("chords-minor"), "minor", Prompt(60), "minor")
-        drill(question, Answer(question, true, "minor", null))
+        val question = Question.YesNo(lesson("chords-augmented"), "dim", Prompt(60), "aug")
+        drill(question, Answer(question, false, "aug", "aug"))
         save("drill-chords")
     }
 
