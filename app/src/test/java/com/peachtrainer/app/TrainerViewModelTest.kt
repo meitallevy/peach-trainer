@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.peachtrainer.app.data.PeachDatabase
 import com.peachtrainer.app.data.Repository
 import com.peachtrainer.app.data.Settings
+import com.peachtrainer.app.music.Family
 import com.peachtrainer.app.music.Skill
 import com.peachtrainer.app.sound.NoteEvent
 import com.peachtrainer.app.sound.SoundPlayer
@@ -55,7 +56,7 @@ class TrainerViewModelTest {
         model = TrainerViewModel(repository, player) {
             repository.installLessons("1") { shippedLessons.values.flatten() }
         }
-        waitFor("the welcome") { model.screen.value == Screen.Welcome && model.paths.value.size == 5 }
+        waitFor("the welcome") { model.screen.value == Screen.Welcome && model.paths.value.size == Skill.entries.size }
     }
 
     @After
@@ -78,7 +79,7 @@ class TrainerViewModelTest {
     private fun answer(correctly: Boolean) {
         when (val question = drill!!.question) {
             is Question.YesNo -> model.answerYesNo(question.answerIsYes == correctly)
-            is Question.Choice ->
+            is Question.Choice, is Question.Find ->
                 model.choose(if (correctly) question.sounding else question.options.first { it.id != question.sounding }.id)
         }
     }
@@ -143,7 +144,7 @@ class TrainerViewModelTest {
     fun `the placement test opens lessons up to the first hard checkpoint`() {
         model.finishWelcome(takePlacement = true)
         val asked = runDrill { it.question.skill == Skill.CHORDS }
-        assertEquals(Skill.entries.toSet(), asked.map { it.skill }.toSet())
+        assertEquals(Family.EAR.skills.toSet(), asked.map { it.skill }.toSet())
         val starts = (model.screen.value as Screen.Placed).starts.toMap()
         assertNull("every chord lesson is done", starts[Skill.CHORDS])
         assertEquals("notes-c", starts[Skill.NOTES]?.id)
@@ -154,10 +155,10 @@ class TrainerViewModelTest {
     fun `today's session covers every trainer that is on`() {
         model.saveSettings(Settings(hidden = setOf(Skill.SCALES), timbre = null))
         waitFor("the setting") { Skill.SCALES in model.settings.value.hidden }
-        model.start(Run.Session)
+        model.start(Run.Session(Family.EAR))
         val asked = runDrill { it.number % 4 != 0 }
         assertEquals(20, asked.size)
-        assertEquals(Skill.entries.toSet() - Skill.SCALES, asked.map { it.skill }.toSet())
+        assertEquals(Family.EAR.skills.toSet() - Skill.SCALES, asked.map { it.skill }.toSet())
         assertTrue("random instruments", played.map { it.second }.toSet().size > 1)
         assertTrue(result.passed)
     }
@@ -211,6 +212,40 @@ class TrainerViewModelTest {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10))
         assertEquals(1, drill!!.number)
         assertTrue(drill!!.waitsForNext)
+    }
+
+    @Test
+    fun `written questions stay silent until something is tapped`() {
+        for (skill in listOf(Skill.FRETBOARD, Skill.SHAPES, Skill.WRITTEN_INTERVALS)) {
+            val lesson = shippedLessons.getValue(skill).last()
+            model.start(Run.OfLesson(lesson))
+            waitFor("a question") { drill?.canAnswer == true && drill?.question?.skill == skill }
+            played.clear()
+            val question = drill!!.question
+            answer(correctly = false)
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
+            assertTrue("$skill", played.isEmpty())
+            assertEquals(1, drill!!.number)
+            model.hear(question.sounding)
+            waitFor("the sound") { played.size == 1 }
+            assertEquals(question.soundOf(question.sounding), played.single().first)
+            if (skill.family == Family.GUITAR) assertEquals(Timbre.GUITAR, played.single().second)
+            model.back()
+        }
+    }
+
+    @Test
+    fun `guitar and theory have their own session and placement test`() {
+        for (family in listOf(Family.GUITAR, Family.THEORY)) {
+            model.start(Run.Session(family))
+            assertEquals(family.skills.toSet(), runDrill { true }.map { it.skill }.toSet())
+            model.start(Run.Placement(family))
+            runDrill { it.question.skill == family.skills.first() }
+            waitFor("the starting points") { model.screen.value is Screen.Placed }
+            assertEquals(family.skills, (model.screen.value as Screen.Placed).starts.map { it.first })
+            waitFor("open lessons") { path(family.skills.first()).all { it.unlocked } }
+        }
+        assertEquals(1, path(Skill.NOTES).count { it.unlocked })
     }
 
     @Test

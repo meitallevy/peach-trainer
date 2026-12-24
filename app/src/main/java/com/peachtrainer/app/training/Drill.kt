@@ -1,19 +1,21 @@
 package com.peachtrainer.app.training
 
+import com.peachtrainer.app.lessons.Ask
 import com.peachtrainer.app.lessons.Lesson
 import com.peachtrainer.app.music.Item
+import com.peachtrainer.app.music.Picture
 import com.peachtrainer.app.music.Prompt
 import com.peachtrainer.app.music.Skill
 import com.peachtrainer.app.sound.NoteEvent
 import kotlin.random.Random
 
-/** What the next question is about. The lesson decides how it sounds and what the choices are. */
+/** What the next question is about. The lesson decides how it sounds or looks and what the choices are. */
 data class Topic(val lesson: Lesson, val item: String, val yesNo: Boolean)
 
 sealed interface Question {
     val lesson: Lesson
 
-    /** The id of the item that plays. */
+    /** The id of the item that plays or is shown: the right answer. */
     val sounding: String
     val prompt: Prompt
     val skill: Skill get() = lesson.skill
@@ -21,9 +23,22 @@ sealed interface Question {
     /** The sound of any item in the way this question plays it. */
     fun soundOf(item: String): List<NoteEvent> = skill.item(item).sound(prompt)
 
+    fun pictureOf(item: String): Picture? = skill.item(item).picture(prompt)
+
+    /** The possible answers, for the questions that have a list of them. */
+    val options: List<Item> get() = lesson.choices(sounding)
+
     /** "Which note is this?" */
-    data class Choice(override val lesson: Lesson, override val sounding: String, override val prompt: Prompt) : Question {
-        val options: List<Item> get() = skill.items.filter { it.id in lesson.items }
+    data class Choice(override val lesson: Lesson, override val sounding: String, override val prompt: Prompt) : Question
+
+    /** "Which one is Am?" with a few [pictures] to choose from. On the fretboard there are none: any fret can be the answer. */
+    data class Find(
+        override val lesson: Lesson,
+        override val sounding: String,
+        override val prompt: Prompt,
+        val pictures: List<String>,
+    ) : Question {
+        override val options: List<Item> get() = if (pictures.isEmpty()) skill.items else pictures.map(skill::item)
     }
 
     /** "Is this a major chord?", where [asked] is the item named in the question. */
@@ -68,7 +83,7 @@ class LessonSource(
         val lastTwo = answers.takeLast(2).map { it.item }
         // Never the same item three times in a row.
         val worn = lastTwo.lastOrNull()?.takeIf { lastTwo.size == 2 && lastTwo[0] == lastTwo[1] }
-        val candidates = lesson.items.filter { it != worn }.ifEmpty { lesson.items }
+        val candidates = lesson.asked.filter { it != worn }.ifEmpty { lesson.asked }
         val item = candidates.pickWeighted(random) { item ->
             val weakness = 1.0 + 2.0 * (1.0 - scoreOf(item))
             if (item in lesson.newItems) weakness * 2 else weakness
@@ -117,7 +132,7 @@ class Drill(private val source: QuestionSource, private val random: Random = Ran
     }
 
     fun choose(item: String): Answer {
-        val question = current as Question.Choice
+        val question = checkNotNull(current).also { check(it !is Question.YesNo) }
         val correct = item == question.sounding
         return record(Answer(question, correct, question.sounding, item.takeUnless { correct }))
     }
@@ -166,7 +181,7 @@ class Drill(private val source: QuestionSource, private val random: Random = Ran
         return false
     }
 
-    private fun Question.heard() = soundOf(sounding)
+    private fun Question.heard(): Any = pictureOf(sounding) ?: soundOf(sounding)
 
     private fun record(answer: Answer): Answer {
         check(answers.lastOrNull()?.question !== answer.question) { "Already answered" }
@@ -177,16 +192,36 @@ class Drill(private val source: QuestionSource, private val random: Random = Ran
     }
 
     private fun ask(topic: Topic): Question {
-        val prompt = topic.lesson.prompt(random)
-        if (!topic.yesNo) return Question.Choice(topic.lesson, topic.item, prompt)
-        val sounding = if (random.nextBoolean()) topic.item else otherItem(topic)
-        return Question.YesNo(topic.lesson, sounding, prompt, asked = topic.item)
+        val lesson = topic.lesson
+        if (topic.yesNo) {
+            val sounding = if (random.nextBoolean()) topic.item else otherItem(topic)
+            return Question.YesNo(lesson, sounding, lesson.prompt(random, sounding), asked = topic.item)
+        }
+        val prompt = lesson.prompt(random, topic.item)
+        if (lesson.skill.isSeen && lesson.ask.random(random) == Ask.FIND) {
+            if (lesson.skill == Skill.FRETBOARD) return Question.Find(lesson, topic.item, prompt, emptyList())
+            return find(topic)
+        }
+        return Question.Choice(lesson, topic.item, prompt)
+    }
+
+    /** Not everything can be written from every note, so this looks for a start that leaves enough to choose from. */
+    private fun find(topic: Topic): Question {
+        val lesson = topic.lesson
+        val others = lesson.choices(topic.item).filter { it.id != topic.item }
+        val (prompt, drawable) = List(PROMPTS_TO_COMPARE) { lesson.prompt(random, topic.item) }
+            .map { prompt -> prompt to others.filter { it.picture(prompt) != null } }
+            .maxBy { it.second.size.coerceAtMost(PICTURES - 1) }
+        if (drawable.isEmpty()) return Question.Choice(lesson, topic.item, prompt)
+        val pictures = drawable.shuffled(random).take(PICTURES - 1).map { it.id } + topic.item
+        return Question.Find(lesson, topic.item, prompt, pictures.shuffled(random))
     }
 
     /** A different item for a "no" answer. A one-item lesson borrows from the start of the trainer. */
     private fun otherItem(topic: Topic): String {
-        val pool = topic.lesson.items.filter { it != topic.item }
-            .ifEmpty { BEGINNER_CONTRASTS.getValue(topic.lesson.skill).filter { it != topic.item } }
+        val pool = topic.lesson.choices(topic.item).map { it.id }.filter { it != topic.item }
+            .ifEmpty { BEGINNER_CONTRASTS[topic.lesson.skill].orEmpty().filter { it != topic.item } }
+            .ifEmpty { topic.lesson.copy(items = topic.lesson.skill.items.map { it.id }).choices(topic.item).map { it.id }.filter { it != topic.item } }
         return pool.random(random)
     }
 
@@ -194,6 +229,10 @@ class Drill(private val source: QuestionSource, private val random: Random = Ran
         /** How many other questions come between a mistake and its repeat. */
         const val RETRY_AFTER = 2
         private const val MAX_TRIES = 30
+
+        /** How many pictures there are to choose from. */
+        const val PICTURES = 4
+        private const val PROMPTS_TO_COMPARE = 12
         const val SKIP_CHECK_QUESTIONS = 10
 
         private val BEGINNER_CONTRASTS = mapOf(

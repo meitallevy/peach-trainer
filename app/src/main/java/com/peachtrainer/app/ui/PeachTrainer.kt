@@ -60,7 +60,7 @@ private fun accentOf(screen: Screen, model: TrainerViewModel): Accent {
             is Run.OfLesson -> run.lesson.skill
             is Run.Check -> run.target.skill
             is Run.Custom -> run.lesson.skill
-            Run.Session, Run.Placement -> null
+            is Run.Session, is Run.Placement -> null
         }
         is Screen.Placed, Screen.Welcome, Screen.Statistics, Screen.SettingsScreen -> null
     }
@@ -86,7 +86,7 @@ private fun Content(screen: Screen, model: TrainerViewModel, actions: DeviceActi
                 onSkill = model::selectSkill,
                 onOpen = model::open,
                 onSkipTo = model::startCheck,
-                onSession = { model.start(Run.Session) },
+                onSession = { model.start(Run.Session(skill.family)) },
             )
         }
         Screen.Custom -> {
@@ -103,7 +103,7 @@ private fun Content(screen: Screen, model: TrainerViewModel, actions: DeviceActi
             settings = settings,
             version = BuildConfig.VERSION_NAME,
             onChange = model::saveSettings,
-            onPlacement = { model.start(Run.Placement) },
+            onPlacement = { model.start(Run.Placement(it)) },
             onExport = actions.exportBackup,
             onImport = actions.importBackup,
         )

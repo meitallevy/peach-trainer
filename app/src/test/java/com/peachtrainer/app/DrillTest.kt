@@ -1,5 +1,6 @@
 package com.peachtrainer.app
 
+import com.peachtrainer.app.lessons.Ask
 import com.peachtrainer.app.lessons.Lesson
 import com.peachtrainer.app.music.Octave
 import com.peachtrainer.app.music.Skill
@@ -49,7 +50,7 @@ class DrillTest {
             run.answer(correctly = random.nextInt(4) > 0)
             run.advance()
         }
-        val heard = run.answers.map { it.question.soundOf(it.question.sounding) }
+        val heard = run.answers.map { it.question.pictureOf(it.question.sounding) ?: it.question.soundOf(it.question.sounding) }
         assertFalse("${run.answers.first().question.lesson.id}, seed $seed", heard.zipWithNext().any { (a, b) -> a == b })
     }
 
@@ -64,7 +65,7 @@ class DrillTest {
 
     @Test
     fun `the session and the placement test never play exactly the same thing twice in a row`() {
-        val lessons = shippedLessons
+        val lessons = earLessons
         repeat(200) { seed ->
             // One octave only, so that a note can't come back in another one.
             val progress = lessons.mapValues { (_, path) ->
@@ -130,6 +131,18 @@ class DrillTest {
     }
 
     @Test
+    fun `finding is a real choice between different pictures`() {
+        for (shipped in shippedLessons.values.flatten().filter { it.skill.isSeen && Ask.FIND in it.ask }) repeat(5) { seed ->
+            for (question in drill(shipped, seed).runAll().answers.map { it.question }.filterIsInstance<Question.Find>()) {
+                if (shipped.skill == Skill.FRETBOARD) continue
+                val pictures = question.pictures.map { checkNotNull(question.pictureOf(it)) }
+                assertTrue("${shipped.id} ${question.pictures}", pictures.size >= 3 && pictures.toSet().size == pictures.size)
+                assertTrue(question.sounding in question.pictures)
+            }
+        }
+    }
+
+    @Test
     fun `stars follow the pass mark`() {
         assertEquals(listOf(0, 1, 1, 2, 2, 3), listOf(79, 80, 89, 90, 99, 100).map { starsFor(it, 80) })
     }
@@ -170,7 +183,7 @@ class DrillTest {
         assertEquals(checkpoints.mapValues { it.value.first() }, source.passed)
     }
 
-    private fun progress(done: Int, mastery: Map<String, Mastery> = emptyMap()) = shippedLessons.mapValues { (_, path) ->
+    private fun progress(done: Int, mastery: Map<String, Mastery> = emptyMap()) = earLessons.mapValues { (_, path) ->
         SkillProgress(path.take(done), path.getOrNull(done), mastery)
     }
 
@@ -179,7 +192,7 @@ class DrillTest {
         repeat(30) { seed ->
             val topics = planSession(progress(done = 4), now = 0, random = Random(seed))
             assertEquals(20, topics.size)
-            assertEquals(Skill.entries.toSet(), topics.map { it.lesson.skill }.toSet())
+            assertEquals(earLessons.keys, topics.map { it.lesson.skill }.toSet())
             val fresh = topics.filter { it.item in it.lesson.newItems && it.lesson == shippedLessons.getValue(it.lesson.skill)[4] }
             assertTrue("one lesson at most is new", fresh.map { it.lesson }.toSet().size <= 1)
         }

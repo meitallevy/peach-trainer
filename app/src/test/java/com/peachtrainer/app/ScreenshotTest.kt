@@ -6,11 +6,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -60,6 +64,8 @@ import java.io.File
 import java.time.LocalDate
 import kotlin.math.cos
 import kotlin.math.sin
+import kotlin.random.Random
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -174,6 +180,130 @@ class ScreenshotTest {
         val question = Question.Choice(lesson("scales-check-all"), "melodic", Prompt(60))
         drill(question, Answer(question, false, "melodic", "harmonic"))
         save("drill-small")
+    }
+
+    private fun seen(name: String, id: String, item: String, given: String? = null, pictures: List<String>? = null, index: Int = 0) {
+        val lesson = lesson(id)
+        // The first place that shows something interesting.
+        val prompt = lesson.prompt(Random(index), item)
+        val question = if (pictures == null) Question.Choice(lesson, item, prompt) else Question.Find(lesson, item, prompt, pictures)
+        drill(question, given?.let { Answer(question, false, item, it) })
+        save(name)
+    }
+
+    @Test
+    fun fretName() = seen("seen-fret-name", "fretboard-all-name", "6")
+
+    @Test
+    fun fretFind() = seen("seen-fret-find", "fretboard-check-first", "7", pictures = emptyList())
+
+    @Test
+    fun fretFindWrong() = seen("seen-fret-wrong", "fretboard-all-find", "3", given = "4", pictures = emptyList())
+
+    @Test
+    fun shapeName() = seen("seen-shape-name", "shapes-master", "Cadd9", given = "Cmaj7")
+
+    @Test
+    fun shapeFind() = seen("seen-shape-find", "shapes-check-open", "G", pictures = listOf("C", "G", "Am", "F"))
+
+    @Test
+    fun barreFind() = seen("seen-barre-find", "barre-master", "C#m", given = "Bm", pictures = listOf("C#m", "Bm", "G7", "F#7"))
+
+    @Test
+    fun noteWritten() = seen("seen-reading", "reading-master", "Bb", index = 3)
+
+    @Test
+    fun intervalLetters() = seen("seen-interval-letters", "written-intervals-check-names", "A4")
+
+    @Test
+    fun intervalStaff() = seen("seen-interval-staff", "written-intervals-check-staff", "m6", given = "M6")
+
+    @Test
+    fun intervalFind() = seen("seen-interval-find", "written-intervals-together", "m2", pictures = listOf("m2", "M3", "P5", "M2"))
+
+    @Test
+    fun chordStaff() = seen("seen-chord", "written-chords-sevenths-inverted", "7", index = 2)
+
+    @Test
+    fun scaleStaff() = seen("seen-scale", "written-scales-staff", "harmonic")
+
+    @Test
+    fun scaleFind() = seen("seen-scale-find", "written-scales-master", "dorian", given = "blues", pictures = listOf("dorian", "blues", "major", "locrian"), index = 4)
+
+    @Test
+    fun keyName() = seen("seen-key", "keys-master", "Ab", index = 1)
+
+    @Test
+    fun keyFind() = seen("seen-key-find", "keys-minor-find", "F#m", pictures = listOf("Am", "F#m", "Cm", "Bm"))
+
+    @Test
+    @Config(qualifiers = "w320dp-h568dp-320dpi", fontScale = 1.3f)
+    fun smallPhoneWithPictures() = seen("seen-small", "shapes-check-open", "G", given = "C", pictures = listOf("C", "G", "Am", "F"))
+
+    @Test
+    fun seenLessons() {
+        val ids = listOf("fretboard-string-5", "shapes-first", "barre-a-seven", "barre-black-major", "reading-g-a-b", "written-intervals-seconds", "written-chords-dim", "written-scales-harmonic", "keys-minor-sharps")
+        var shown by mutableStateOf(lesson(ids.first()))
+        compose.setContent {
+            PeachTheme {
+                CompositionLocalProvider(LocalAccent provides shown.skill.accent) {
+                    Box(Modifier.fillMaxSize().background(Peach.Background)) { LessonScreen(shown, names, null, {}, {}, {}, {}, {}) }
+                }
+            }
+        }
+        for (id in ids) {
+            shown = lesson(id)
+            compose.waitForIdle()
+            save("lesson-$id")
+        }
+    }
+
+    @Test
+    fun aFretCanBeTappedAnywhereAlongIt() {
+        val lesson = lesson("fretboard-check-first")
+        val question = Question.Find(lesson, "7", lesson.prompt(null, "7"), emptyList())
+        val chosen = mutableListOf<String>()
+        show(Skill.FRETBOARD) {
+            DrillScreen(DrillState(Run.OfLesson(lesson), question, 1, 20, Timbre.GUITAR, canAnswer = true), names, false, {}, {}, { chosen += it }, {}, {}, {})
+        }
+        for (fret in 0..4) compose.onNodeWithContentDescription("Fret $fret").performClick()
+        assertEquals("the notes of the thickest string", listOf("4", "5", "6", "7", "8"), chosen)
+    }
+
+    @Test
+    fun findSpelledNotes() = seen("seen-letters-find", "written-intervals-find-small", "m3", pictures = listOf("m2", "m3", "M3", "P4"))
+
+    @Test
+    fun findSpelledChords() = seen("seen-letters-chords", "written-chords-find-triads", "dim", pictures = listOf("dim", "major", "aug", "minor"))
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-320dpi", fontScale = 1.3f)
+    fun smallPhoneWithSpelledScale() {
+        val lesson = lesson("written-scales-check-letters")
+        drill(Question.Choice(lesson, "harmonic", lesson.prompt(Random(5), "harmonic")), names = NoteNames(NoteNaming.SOLFEGE))
+        save("seen-small-scale")
+    }
+
+    @Test
+    fun pathOfFretboard() {
+        path(Skill.FRETBOARD, 3)
+        save("path-fretboard")
+    }
+
+    @Test
+    fun customOfWrittenIntervals() {
+        show(Skill.WRITTEN_INTERVALS) { CustomScreen(Skill.entries, defaultCustomDrill(Skill.WRITTEN_INTERVALS), names, {}, {}, {}) }
+        save("custom-written")
+    }
+
+    @Test
+    fun writtenResults() {
+        val lesson = lesson("shapes-check-open")
+        val question = Question.Choice(lesson, "Am", lesson.prompt(null, "Am"))
+        show(Skill.SHAPES) {
+            ResultsScreen(DrillResult(Run.OfLesson(lesson), 70, 14, 20, 0, false, listOf(Answer(question, false, "Am", "E")), null), names, {}, {}, {}, {})
+        }
+        save("results-written")
     }
 
     @Test

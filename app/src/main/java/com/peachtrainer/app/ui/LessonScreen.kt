@@ -35,6 +35,8 @@ import com.peachtrainer.app.lessons.Tune
 import com.peachtrainer.app.music.Item
 import com.peachtrainer.app.music.NoteNames
 import com.peachtrainer.app.music.Skill
+import com.peachtrainer.app.music.openString
+import com.peachtrainer.app.music.pitchClass
 
 @Composable
 fun LessonScreen(
@@ -63,7 +65,8 @@ fun LessonScreen(
                 }
             }
             val items = lesson.skill.items.filter { it.id in lesson.newItems }
-            for (pair in items.chunked(2)) {
+            if (lesson.skill.isSeen) SeenItems(lesson, items, names, onPlayItem)
+            for (pair in if (lesson.skill.isSeen) emptyList() else items.chunked(2)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     for (item in pair) {
                         ChunkyButton(item.name(names), { onPlayItem(item) }, Modifier.weight(1f), icon = R.drawable.ic_sound, quiet = true)
@@ -77,6 +80,30 @@ fun LessonScreen(
             Spacer(Modifier.height(8.dp))
         }
         ChunkyButton("Start ${lesson.questions} questions", onStart, Modifier.fillMaxWidth().padding(20.dp))
+    }
+}
+
+/** What the lesson introduces, drawn with its name. A tap plays it. */
+@Composable
+private fun SeenItems(lesson: Lesson, newItems: List<Item>, names: NoteNames, onPlay: (Item) -> Unit) {
+    val frets = lesson.lowestFret..lesson.highestFret
+    if (lesson.skill == Skill.FRETBOARD) {
+        // The map to learn: every place of the notes in this part of the neck.
+        val shown = newItems.ifEmpty { lesson.skill.items.filter { it.id in lesson.asked } }
+        val dots = lesson.strings.flatMap { string ->
+            frets.mapNotNull { fret ->
+                val item = shown.find { it.id.toInt() == pitchClass(openString(string) + fret) }
+                item?.let { Dot(string, fret, LocalAccent.current.main, it.name(names)) }
+            }
+        }
+        Fretboard(frets, dots, Modifier.fillMaxWidth())
+        return
+    }
+    // A lesson without new items shows a few examples, because the shape may still be new.
+    val shown = newItems.ifEmpty { if (lesson.checkpoint) emptyList() else lesson.skill.items.filter { it.id in lesson.items }.take(4) }
+    CardGrid(shown, columnsFor(shown.map { it.picture(lesson.prompt(null, it.id)) })) { item, modifier ->
+        val picture = item.picture(lesson.prompt(null, item.id)) ?: return@CardGrid
+        PictureCard(picture, names, { onPlay(item) }, modifier, caption = item.name(names), label = "Play")
     }
 }
 

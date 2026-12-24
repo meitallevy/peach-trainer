@@ -24,6 +24,11 @@ data class NoteNames(
 ) {
     /** Works for MIDI numbers and for pitch classes. */
     operator fun get(note: Int): String = naming.notes[pitchClass(note + transposition.semitonesUp)]
+
+    /** Frets and staffs show the note that is really meant, so nothing is transposed there. */
+    val concert: NoteNames get() = copy(transposition = Transposition.CONCERT)
+
+    fun spell(note: Written): String = naming.notes[Written(note.letter).midi - 12] + accidental(note.alter)
 }
 
 /** The note without its octave: 0 is C, 11 is B. */

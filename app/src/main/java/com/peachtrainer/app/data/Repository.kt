@@ -63,7 +63,11 @@ data class Stats(
     val answers: Int get() = skills.values.sumOf { it.answers }
     val accuracyPercent: Int get() = if (answers == 0) 0 else skills.values.sumOf { it.correct } * 100 / answers
     val masteryPercent: Int
-        get() = (skills.values.sumOf { it.scores.values.sum() } / skills.values.sumOf { it.itemCount } * 100).toInt()
+        get() {
+            // Trainers that were never opened don't pull it down.
+            val practised = skills.values.filter { it.answers > 0 }
+            return if (practised.isEmpty()) 0 else (practised.sumOf { it.scores.values.sum() } / practised.sumOf { it.itemCount } * 100).toInt()
+        }
 }
 
 class Repository(

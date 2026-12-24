@@ -9,6 +9,7 @@ import com.peachtrainer.app.data.Stats
 import com.peachtrainer.app.lessons.Lesson
 import com.peachtrainer.app.lessons.Tune
 import com.peachtrainer.app.lessons.introduce
+import com.peachtrainer.app.music.Family
 import com.peachtrainer.app.music.Item
 import com.peachtrainer.app.music.Octave
 import com.peachtrainer.app.music.Skill
@@ -53,9 +54,10 @@ sealed interface Run {
     data class OfLesson(val lesson: Lesson) : Run
     /** A quick check that opens [target]. */
     data class Check(val tested: Lesson, val target: Lesson) : Run
-    data object Session : Run
+    /** Today's questions, from the trainers of one family. */
+    data class Session(val family: Family) : Run
     data class Custom(val lesson: Lesson) : Run
-    data object Placement : Run
+    data class Placement(val family: Family) : Run
 }
 
 data class DrillState(
@@ -153,7 +155,7 @@ class TrainerViewModel(
 
     fun finishWelcome(takePlacement: Boolean) {
         viewModelScope.launch { repository.saveWelcomed() }
-        if (takePlacement) start(Run.Placement) else show(Screen.Path)
+        if (takePlacement) start(Run.Placement(Family.EAR)) else show(Screen.Path)
     }
 
     /** The quick check for a locked lesson tests what the lesson before it teaches. */
@@ -175,9 +177,9 @@ class TrainerViewModel(
                     repository.saveCustomDrill(run.lesson)
                     LessonSource(run.lesson, scoresOf(run.lesson.skill))
                 }
-                Run.Session -> PlannedSource(planSession(repository.sessionProgress(), now()))
-                Run.Placement -> PlacementSource(
-                    repository.paths.first().filterKeys { it in settings.value.skills }
+                is Run.Session -> PlannedSource(planSession(repository.sessionProgress().filterKeys { it.family == run.family }, now()))
+                is Run.Placement -> PlacementSource(
+                    repository.paths.first().filterKeys { it in settings.value.skills && it.family == run.family }
                         .mapValues { (_, path) -> path.map { it.lesson }.filter { it.checkpoint } },
                 ).also { placement = it }
             }
@@ -189,12 +191,12 @@ class TrainerViewModel(
                     is Run.OfLesson -> run.lesson.id
                     is Run.Check -> "check:${run.target.id}"
                     is Run.Custom -> "custom"
-                    Run.Session -> "session"
-                    Run.Placement -> "placement"
+                    is Run.Session -> "session"
+                    is Run.Placement -> "placement"
                 },
             )
             startedAt = now()
-            ask(DrillState(run, question, 1, newDrill.length, pickTimbre()), isFirst = true)
+            ask(DrillState(run, question, 1, newDrill.length, pickTimbre(question.skill)), isFirst = true)
         }
     }
 
@@ -203,9 +205,10 @@ class TrainerViewModel(
         return { scores[it] ?: 0.0 }
     }
 
-    private fun pickTimbre() = settings.value.timbre ?: Timbre.entries.random()
+    private fun pickTimbre(skill: Skill) =
+        if (skill.family == Family.GUITAR) Timbre.GUITAR else settings.value.timbre ?: Timbre.entries.random()
 
-    fun choose(item: String) = answer { if (it.current is Question.Choice) it.choose(item) else null }
+    fun choose(item: String) = answer { if (it.current is Question.YesNo) null else it.choose(item) }
 
     fun answerYesNo(yes: Boolean) = answer { if (it.current is Question.YesNo) it.answerYesNo(yes) else null }
 
@@ -225,7 +228,7 @@ class TrainerViewModel(
                 delay(CORRECT_PAUSE_MS)
                 nextQuestion()
             }
-        } else {
+        } else if (!state.question.skill.isSeen) {
             hear(state.question.sounding)
         }
     }
@@ -247,7 +250,7 @@ class TrainerViewModel(
         _screen.update { if (it is Screen.DrillRun) Screen.DrillRun(change(it.state)) else it }
 
     /** On the results screen: the chosen sound, and then the one that really played. */
-    fun playAnswer(answer: Answer, timbre: Timbre = pickTimbre()) = play {
+    fun playAnswer(answer: Answer, timbre: Timbre = pickTimbre(answer.question.skill)) = play {
         val question = answer.question
         if (answer.given != null && answer.given != question.sounding) {
             player.play(question.soundOf(answer.given), timbre)
@@ -272,11 +275,18 @@ class TrainerViewModel(
         if (question == null) {
             finish(run, state.run)
         } else {
-            ask(DrillState(state.run, question, state.number + 1, state.total, pickTimbre()), isFirst = false)
+            ask(DrillState(state.run, question, state.number + 1, state.total, pickTimbre(question.skill)), isFirst = false)
         }
     }
 
     private fun ask(state: DrillState, isFirst: Boolean) {
+        if (state.question.skill.isSeen) {
+            // Nothing plays until it is answered.
+            stopSound()
+            askedAt = now()
+            _screen.value = Screen.DrillRun(state.copy(canAnswer = true))
+            return
+        }
         _screen.value = Screen.DrillRun(state)
         play {
             val leadIn = if (state.question.skill == Skill.NOTES) noteLeadIn(state.question.lesson, isFirst) else emptyList()
@@ -303,7 +313,7 @@ class TrainerViewModel(
         stopSound()
         drill = null
         viewModelScope.launch {
-            if (run is Run.Placement) return@launch finishPlacement()
+            if (run is Run.Placement) return@launch finishPlacement(run.family)
             val lesson = when (run) {
                 is Run.OfLesson -> run.lesson
                 is Run.Check -> run.tested
@@ -335,16 +345,16 @@ class TrainerViewModel(
         }
     }
 
-    private suspend fun finishPlacement() {
+    private suspend fun finishPlacement(family: Family) {
         val passed = placement?.passed.orEmpty()
         for (lesson in passed.values) repository.skipThrough(lesson)
         val paths = repository.paths.first()
         _screen.value = Screen.Placed(
-            settings.value.skills.map { skill -> skill to paths[skill].orEmpty().firstOrNull { !it.isDone }?.lesson },
+            settings.value.skills.filter { it.family == family }.map { skill -> skill to paths[skill].orEmpty().firstOrNull { !it.isDone }?.lesson },
         )
     }
 
-    fun introduce(lesson: Lesson, item: Item) = play { player.play(lesson.introduce(item), pickTimbre()) }
+    fun introduce(lesson: Lesson, item: Item) = play { player.play(lesson.introduce(item), pickTimbre(lesson.skill)) }
 
     fun playTune(tune: Tune) {
         val events = tune.events()
@@ -355,7 +365,7 @@ class TrainerViewModel(
                     delay(event.lengthMs.toLong())
                 }
             }
-            player.play(events, pickTimbre())
+            player.play(events, pickTimbre(skill.value))
             highlight.cancel()
         }
     }
@@ -429,11 +439,13 @@ class TrainerViewModel(
     }
 }
 
+private val NATURAL_NOTES = listOf(0, 2, 4, 5, 7, 9, 11).map(Int::toString)
+
 fun defaultCustomDrill(skill: Skill) = Lesson(
     id = "custom",
     skill = skill,
     title = "Custom drill",
-    items = skill.items.take(4).map { it.id },
+    items = if (skill == Skill.FRETBOARD) NATURAL_NOTES else skill.items.take(4).map { it.id },
     yesNoQuestions = 0,
 )
 

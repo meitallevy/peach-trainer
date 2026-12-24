@@ -75,6 +75,14 @@ val Skill.accent: Accent
         Skill.CHORDS -> Accent(Color(0xFF8347A0), Color(0xFF5F3177), Color(0xFFEDDDF5), Color(0xFFBE8FD4))
         Skill.SCALES -> Accent(Color(0xFF2E7D6B), Color(0xFF1E5A4D), Color(0xFFD3EDE6), Color(0xFF79BFAF))
         Skill.PROGRESSIONS -> Accent(Color(0xFFB23A62), Color(0xFF842646), Color(0xFFF8DBE4), Color(0xFFE18BA7))
+        Skill.FRETBOARD -> Accent(Color(0xFF9A5B13), Color(0xFF6F3F08), Color(0xFFF6E3C8), Color(0xFFD9A35F))
+        Skill.SHAPES -> Accent(Color(0xFFB0413E), Color(0xFF812B29), Color(0xFFF8DCDA), Color(0xFFE09490))
+        Skill.BARRE -> Accent(Color(0xFF6B7021), Color(0xFF4C5013), Color(0xFFE9EBC9), Color(0xFFB2B866))
+        Skill.READING -> Accent(Color(0xFF4A5BB5), Color(0xFF334088), Color(0xFFDFE3F8), Color(0xFF98A4E0))
+        Skill.WRITTEN_INTERVALS -> Accent(Color(0xFF1F7690), Color(0xFF125468), Color(0xFFD2EAF1), Color(0xFF76B8CC))
+        Skill.WRITTEN_CHORDS -> Accent(Color(0xFF9A3F8C), Color(0xFF6F2A64), Color(0xFFF4DBF0), Color(0xFFD08FC5))
+        Skill.WRITTEN_SCALES -> Accent(Color(0xFF3A7D3C), Color(0xFF265A28), Color(0xFFD9EDD9), Color(0xFF8BC08C))
+        Skill.KEYS -> Accent(Color(0xFF6A54A8), Color(0xFF4B397D), Color(0xFFE5DFF5), Color(0xFFAC9BDB))
     }
 
 /** The accent of the trainer on screen. Screens about all trainers use the peach one. */

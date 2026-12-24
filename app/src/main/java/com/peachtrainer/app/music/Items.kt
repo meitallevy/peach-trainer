@@ -3,12 +3,32 @@ package com.peachtrainer.app.music
 import com.peachtrainer.app.sound.NoteEvent
 import kotlinx.serialization.Serializable
 
-enum class Skill(val label: String, val question: String) {
+/** The trainers come in three families. Only the first is about hearing. */
+enum class Family(val label: String) {
+    EAR("Ear"),
+    GUITAR("Guitar"),
+    THEORY("Theory");
+
+    val skills: List<Skill> get() = Skill.entries.filter { it.family == this }
+}
+
+enum class Skill(val label: String, val question: String, val family: Family = Family.EAR) {
     NOTES("Notes", "Which note is this?"),
     INTERVALS("Intervals", "Which interval is this?"),
     CHORDS("Chords", "What chord is this?"),
     SCALES("Scales", "Which scale is this?"),
-    PROGRESSIONS("Progressions", "Which progression is this?");
+    PROGRESSIONS("Progressions", "Which progression is this?"),
+    FRETBOARD("Fretboard", "Which note is this?", Family.GUITAR),
+    SHAPES("Chord shapes", "Which chord is this?", Family.GUITAR),
+    BARRE("Barre chords", "Which chord is this?", Family.GUITAR),
+    READING("Reading notes", "Which note is this?", Family.THEORY),
+    WRITTEN_INTERVALS("Written intervals", "Which interval is this?", Family.THEORY),
+    WRITTEN_CHORDS("Written chords", "What chord is this?", Family.THEORY),
+    WRITTEN_SCALES("Written scales", "Which scale is this?", Family.THEORY),
+    KEYS("Keys", "Which key is this?", Family.THEORY);
+
+    /** Whether questions are shown instead of played. */
+    val isSeen: Boolean get() = family != Family.EAR
 
     /** Everything this trainer can ask, in teaching order. */
     val items: List<Item> get() = ITEMS.getValue(this)
@@ -20,10 +40,22 @@ enum class Skill(val label: String, val question: String) {
 @Serializable
 enum class Play { UP, DOWN, TOGETHER }
 
-/** Everything about how a question sounds, apart from which item it is. */
-data class Prompt(val root: Int, val play: Play = Play.UP, val inversion: Int = 0, val open: Boolean = false)
+/** Everything about how a question sounds or looks, apart from which item it is. */
+data class Prompt(
+    val root: Int,
+    val play: Play = Play.UP,
+    val inversion: Int = 0,
+    val open: Boolean = false,
+    /** The guitar string, from 1 for the thinnest to 6. */
+    val string: Int = 6,
+    /** Where written music begins. */
+    val start: Written = Written.MIDDLE_C,
+    val clef: Clef = Clef.TREBLE,
+    /** Written as note names instead of on a staff. */
+    val letters: Boolean = false,
+)
 
-/** Something the ear can learn to name. */
+/** Something the ear or the eye can learn to name. */
 sealed interface Item {
     val id: String
 
@@ -33,6 +65,9 @@ sealed interface Item {
     fun phrase(names: NoteNames): String
 
     fun sound(prompt: Prompt): List<NoteEvent>
+
+    /** What there is to see. Null for the ear trainers, and where it can't be written simply. */
+    fun picture(prompt: Prompt): Picture? = null
 }
 
 data class NoteItem(val pitchClass: Int) : Item {
@@ -272,4 +307,12 @@ private val ITEMS: Map<Skill, List<Item>> = mapOf(
     Skill.CHORDS to CHORDS,
     Skill.SCALES to SCALES,
     Skill.PROGRESSIONS to PROGRESSIONS,
+    Skill.FRETBOARD to (0..11).map(::FretNoteItem),
+    Skill.SHAPES to SHAPES,
+    Skill.BARRE to BARRE_CHORDS,
+    Skill.READING to WRITTEN_NOTES,
+    Skill.WRITTEN_INTERVALS to WRITTEN_INTERVALS,
+    Skill.WRITTEN_CHORDS to writtenChords(CHORDS),
+    Skill.WRITTEN_SCALES to writtenScales(SCALES),
+    Skill.KEYS to KEYS,
 )

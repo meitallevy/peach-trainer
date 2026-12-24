@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
@@ -21,6 +23,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -30,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -39,6 +43,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -66,7 +71,7 @@ fun PathScreen(
 
     Box(Modifier.fillMaxSize()) {
         Column {
-            if (skills.size > 1) SkillTabs(skills, skill, onSkill)
+            if (skills.size > 1) SkillTabs(skills, skill, onSkill, Modifier.padding(top = 12.dp))
             Lessons(skill, steps, names, current, list) { if (it.unlocked) onOpen(it.lesson) else locked = it.lesson }
         }
         PlayButton(onSession, Modifier.align(Alignment.BottomCenter).padding(bottom = 18.dp))
@@ -84,15 +89,41 @@ fun PathScreen(
     }
 }
 
+/** The families of trainers, and below them the trainers of the chosen one. */
 @Composable
-private fun SkillTabs(skills: List<Skill>, selected: Skill, onSelect: (Skill) -> Unit) {
-    Row(
-        Modifier.horizontalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        for (skill in skills) {
-            CompositionLocalProvider(LocalAccent provides skill.accent) {
-                ChoiceChip(skill.label, skill == selected, { onSelect(skill) }, single = true)
+fun SkillTabs(skills: List<Skill>, selected: Skill, onSelect: (Skill) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val families = skills.map { it.family }.distinct()
+        if (families.size > 1) {
+            val shape = RoundedCornerShape(16.dp)
+            Row(Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(shape).background(Peach.Line).padding(4.dp)) {
+                for (family in families) {
+                    val isOn = family == selected.family
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (isOn) Peach.Card else Color.Transparent)
+                            .selectable(isOn, role = Role.Tab) { if (!isOn) onSelect(skills.first { it.family == family }) }
+                            .heightIn(min = 44.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(family.label, style = MaterialTheme.typography.titleMedium, color = if (isOn) Peach.Ink else Peach.Quiet)
+                    }
+                }
+            }
+        }
+        // Each family starts at its first trainer again.
+        key(selected.family) {
+            Row(
+                Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for (skill in skills.filter { it.family == selected.family }) {
+                    CompositionLocalProvider(LocalAccent provides skill.accent) {
+                        ChoiceChip(skill.label, skill == selected, { onSelect(skill) }, single = true)
+                    }
+                }
             }
         }
     }

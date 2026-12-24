@@ -35,7 +35,8 @@ fun WelcomeScreen(onPlacement: () -> Unit, onBeginning: () -> Unit) {
             Text("Peach Trainer", style = MaterialTheme.typography.headlineMedium)
             Text(
                 "Learn to name notes, intervals, chords, scales and progressions by ear. " +
-                    "A short test can find the right place to start in each of them. It stops as soon as it gets hard.",
+                    "There are also drills for the guitar neck and for written theory. " +
+                    "A short listening test can find the right place to start. It stops as soon as it gets hard.",
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
             )

@@ -6,8 +6,8 @@ plugins {
     alias(libs.plugins.roborazzi)
 }
 
-// 1.2.3 becomes version code 10203. The Release workflow counts on from here by itself.
-val appVersion = System.getenv("APP_VERSION") ?: "1.2.3"
+// 1.3.0 becomes version code 10300. The Release workflow counts on from here by itself.
+val appVersion = System.getenv("APP_VERSION") ?: "1.3.0"
 
 val signingKeyFile: String? = System.getenv("SIGNING_KEY_FILE")
 

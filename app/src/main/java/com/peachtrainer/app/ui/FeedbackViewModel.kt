@@ -107,6 +107,7 @@ fun placeOf(screen: Screen, model: TrainerViewModel): String = when (screen) {
         val asked = when (val question = question) {
             is Question.Choice -> "`${question.sounding}` sounding"
             is Question.YesNo -> "`${question.sounding}` sounding, asked if it is `${question.asked}`"
+            is Question.Find -> "asked to find `${question.sounding}`${question.pictures.takeIf { it.isNotEmpty() }?.let { " among $it" }.orEmpty()}"
         }
         val given = answer?.let { if (it.correct) ", answered right" else ", answered wrong" + it.given?.let { item -> " with `$item`" }.orEmpty() }
         "Drill in ${question.skill.label}, lesson `${question.lesson.id}`, question $number of $total, $asked${given.orEmpty()}, ${timbre.label}, `${question.prompt}`"

@@ -4,13 +4,22 @@ import com.peachtrainer.app.lessons.Tune
 import com.peachtrainer.app.lessons.introduce
 import com.peachtrainer.app.lessons.lessonFromJson
 import com.peachtrainer.app.lessons.toJson
+import com.peachtrainer.app.music.BarreItem
+import com.peachtrainer.app.music.Clef
+import com.peachtrainer.app.music.Family
 import com.peachtrainer.app.music.IntervalItem
+import com.peachtrainer.app.music.KeyItem
+import com.peachtrainer.app.music.MUTED
 import com.peachtrainer.app.music.NoteNames
 import com.peachtrainer.app.music.NoteNaming
+import com.peachtrainer.app.music.Picture
 import com.peachtrainer.app.music.Play
 import com.peachtrainer.app.music.Prompt
+import com.peachtrainer.app.music.ShapeItem
 import com.peachtrainer.app.music.Skill
 import com.peachtrainer.app.music.Transposition
+import com.peachtrainer.app.music.Written
+import com.peachtrainer.app.music.openString
 import com.peachtrainer.app.music.pitchClass
 import com.peachtrainer.app.sound.Instrument
 import com.peachtrainer.app.sound.NoteEvent
@@ -82,7 +91,7 @@ class ContentTest {
 
     @Test
     fun `no two items of a trainer sound alike`() {
-        for (skill in Skill.entries) for (play in Play.entries) {
+        for (skill in Family.EAR.skills) for (play in Play.entries) {
             val sounds = skill.items.map { item -> item.sound(Prompt(60, play)).map { it.midi to it.startMs } }
             assertEquals("$skill $play", sounds.size, sounds.toSet().size)
         }
@@ -91,7 +100,7 @@ class ContentTest {
     /** With a random root only the shape can be heard, so two items may not share one within a lesson. */
     @Test
     fun `every question of a lesson has one right answer`() {
-        for (lesson in lessons.filter { it.skill != Skill.NOTES }) for (play in lesson.play) {
+        for (lesson in lessons.filter { it.skill != Skill.NOTES && !it.skill.isSeen }) for (play in lesson.play) {
             val owners = mutableMapOf<Any, String>()
             for (inversion in lesson.inversions) for (id in lesson.items) {
                 val sound = lesson.skill.item(id).sound(Prompt(60, play, inversion, lesson.open))
@@ -111,13 +120,13 @@ class ContentTest {
     @Test
     fun `there are many levels, each with its own name and text`() {
         for ((skill, path) in shippedLessons) {
-            assertTrue("$skill has ${path.size}", path.size >= 40)
+            assertTrue("$skill has ${path.size}", path.size >= if (skill.isSeen) 16 else 40)
             assertEquals(path.size, path.map { it.displayTitle(names) }.toSet().size)
             assertEquals(path.size, path.map { it.explanation }.toSet().size)
             assertTrue("$skill ends with a checkpoint", path.last().checkpoint)
             for (lesson in path) {
                 assertTrue(lesson.id, lesson.checkpoint || lesson.mood.isNotBlank())
-                assertTrue("${lesson.id} has too many buttons", lesson.items.size <= 14)
+                assertTrue("${lesson.id} has too many buttons", lesson.items.all { lesson.choices(it).size <= 14 })
             }
         }
     }
@@ -126,14 +135,106 @@ class ContentTest {
     fun `every sound stays in the range of the recordings`() {
         val random = Random(1)
         for (lesson in lessons) repeat(40) {
-            val prompt = lesson.prompt(random)
             for (item in lesson.items) {
+                val prompt = lesson.prompt(random, item)
                 val events = lesson.skill.item(item).sound(prompt)
                 assertTrue("${lesson.id} $item $prompt", events.all { it.midi in 40..91 })
                 assertTrue("${lesson.id} $item is too long", events.all { it.lengthMs < 2800 })
             }
         }
         for (lesson in lessons) for (item in lesson.skill.items) assertTrue(lesson.introduce(item).isNotEmpty())
+    }
+
+    @Test
+    fun `every written lesson can show everything it asks, and what it shows is right`() {
+        val random = Random(2)
+        for (lesson in lessons.filter { it.skill.isSeen }) for (id in lesson.items) {
+            assertTrue("${lesson.id} can't reach $id", lesson.reaches(id))
+            val item = lesson.skill.item(id)
+            assertTrue(lesson.id, item.picture(lesson.prompt(null, id)) != null)
+            repeat(25) {
+                val prompt = lesson.prompt(random, id)
+                val heard = item.sound(prompt).map { it.midi }
+                when (val picture = checkNotNull(item.picture(prompt)) { "${lesson.id} $id" }) {
+                    is Picture.Fret -> {
+                        assertTrue(lesson.id, picture.fret in lesson.lowestFret..lesson.highestFret && picture.string in lesson.strings)
+                        assertEquals(id.toInt(), pitchClass(openString(picture.string) + picture.fret))
+                        assertEquals(listOf(openString(picture.string) + picture.fret), heard)
+                    }
+                    is Picture.Shape -> {
+                        val fingered = picture.frets.filter { it > 0 }
+                        assertTrue("$id has to fit a hand", fingered.max() - fingered.min() <= 3 && fingered.max() <= 15)
+                    }
+                    is Picture.Staff -> {
+                        val notes = picture.groups.flatten()
+                        assertTrue("$id $picture", notes.all { it.step in picture.clef.bottomLine - 6..picture.clef.topLine + 6 })
+                        if (notes.isNotEmpty()) assertEquals("${lesson.id} $id $prompt", shape(heard), shape(notes.map(Written::midi)))
+                    }
+                    is Picture.Letters -> assertEquals("${lesson.id} $id $prompt", shape(heard), shape(picture.notes.map(Written::midi)))
+                    is Picture.Words -> Unit
+                }
+            }
+        }
+    }
+
+    /** The notes without their octaves, from the first one on. */
+    private fun shape(notes: List<Int>) = notes.map(::pitchClass).toSet()
+
+    @Test
+    fun `every written question has one right answer`() {
+        for (lesson in lessons.filter { it.skill.isSeen }) for (seed in 1..10) for (id in lesson.items) {
+            val prompt = lesson.prompt(Random(seed), id)
+            val picture = lesson.skill.item(id).picture(prompt)
+            val alike = lesson.choices(id).filter { it.picture(prompt) == picture }.map { it.id }
+            assertEquals(lesson.id, listOf(id), alike)
+        }
+    }
+
+    @Test
+    fun `chord shapes contain the notes of their names`() {
+        val steps = mapOf(
+            "" to setOf(0, 4, 7), "m" to setOf(0, 3, 7), "7" to setOf(0, 4, 7, 10), "m7" to setOf(0, 3, 7, 10), "maj7" to setOf(0, 4, 7, 11),
+            "sus2" to setOf(0, 2, 7), "sus4" to setOf(0, 5, 7), "add9" to setOf(0, 2, 4, 7), "6" to setOf(0, 4, 7, 9), "5" to setOf(0, 7),
+            "aug" to setOf(0, 4, 8), "dim7" to setOf(0, 3, 6, 9),
+        )
+        fun check(name: String, root: Int, suffix: String, frets: List<Int>) {
+            val notes = frets.mapIndexedNotNull { i, fret -> if (fret == MUTED) null else openString(6 - i) + fret }
+            val sounding = notes.map { pitchClass(it - root) }.toSet()
+            // The open C7 has no 5th, as in every song book.
+            assertEquals(name, steps.getValue(suffix), if (name == "C7") sounding + 7 else sounding)
+            assertEquals("$name has its root in the bass", root, pitchClass(notes.min()))
+        }
+        for (item in Skill.SHAPES.items) with(item as ShapeItem) { check(id, root, suffix, frets) }
+        for (item in Skill.BARRE.items) for (string in listOf(6, 5)) {
+            val chord = item as BarreItem
+            check("barre ${chord.id} on $string", chord.root, chord.suffix, chord.picture(Prompt(0, string = string)).frets)
+        }
+        assertEquals("one name per shape", Skill.SHAPES.items.size, Skill.SHAPES.items.map { it.picture(Prompt(0)) }.toSet().size)
+    }
+
+    @Test
+    fun `written music is spelled right`() {
+        fun letters(skill: Skill, id: String, start: Written, play: Play = Play.UP, inversion: Int = 0) =
+            (skill.item(id).picture(Prompt(60, play, inversion, start = start, letters = true)) as Picture.Letters?)?.notes?.joinToString(" ") { names.spell(it) }
+        val c = Written.MIDDLE_C
+        assertEquals("C D♯", letters(Skill.WRITTEN_INTERVALS, "A2", c))
+        assertEquals("C E♭", letters(Skill.WRITTEN_INTERVALS, "m3", c))
+        assertEquals("G E", letters(Skill.WRITTEN_INTERVALS, "m3", Written(32), Play.DOWN))
+        assertEquals("F B", letters(Skill.WRITTEN_INTERVALS, "A4", Written(31)))
+        assertEquals("B F", letters(Skill.WRITTEN_INTERVALS, "d5", Written(34)))
+        assertEquals("B♭ D F", letters(Skill.WRITTEN_CHORDS, "major", Written(34, -1)))
+        assertEquals("E G C", letters(Skill.WRITTEN_CHORDS, "major", c, inversion = 1))
+        assertEquals("G C E", letters(Skill.WRITTEN_CHORDS, "major", c, inversion = 2))
+        assertEquals("B D F A♭", letters(Skill.WRITTEN_CHORDS, "dim7", Written(34)))
+        assertNull("no double flats", letters(Skill.WRITTEN_CHORDS, "dim7", c))
+        assertEquals("A B C D E F G♯ A", letters(Skill.WRITTEN_SCALES, "harmonic", Written(33)))
+        assertEquals("A C D E♭ E G A", letters(Skill.WRITTEN_SCALES, "blues", Written(33)))
+        assertEquals("Si♭", NoteNames(NoteNaming.SOLFEGE).spell(Written(6, -1)))
+        val key = { id: String -> (Skill.KEYS.item(id) as KeyItem).fifths }
+        assertEquals(listOf(0, 1, 2, 6, 7, -1, -3, -6, -7), listOf("C", "G", "D", "F#", "C#", "F", "Eb", "Gb", "Cb").map(key))
+        assertEquals(listOf(0, 1, 4, 7, -1, -3, -7), listOf("Am", "Em", "C#m", "A#m", "Dm", "Cm", "Abm").map(key))
+        assertEquals(listOf(64, 77), listOf(Clef.TREBLE.bottomLine, Clef.TREBLE.topLine).map { Written(it).midi })
+        assertEquals(listOf(43, 57), listOf(Clef.BASS.bottomLine, Clef.BASS.topLine).map { Written(it).midi })
     }
 
     @Test
@@ -209,7 +310,7 @@ class ContentTest {
         val path = shippedLessons.getValue(Skill.NOTES)
         val random = Random(1)
         for (lesson in path.takeWhile { it.id != "notes-low-white" }) {
-            assertEquals(lesson.id, setOf(48, 60, 72), (1..60).map { lesson.prompt(random).root }.toSet())
+            assertEquals(lesson.id, setOf(48, 60, 72), (1..60).map { lesson.prompt(random, "0").root }.toSet())
         }
         assertEquals(listOf(48, 60, 72), path.first().introduce(Skill.NOTES.item("0")).map { it.midi })
     }

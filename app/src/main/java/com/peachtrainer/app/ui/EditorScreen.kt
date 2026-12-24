@@ -126,7 +126,7 @@ fun EditorScreen(
             Spacer(Modifier.height(8.dp))
         }
         val problem = when {
-            lesson.items.isEmpty() -> "Choose what to ask"
+            lesson.items.none(lesson::reaches) -> "Choose what to ask"
             tunes.any { it == null } -> "Check the melody"
             lesson.displayTitle(names).isBlank() -> "Give it a title"
             else -> null
@@ -135,7 +135,7 @@ fun EditorScreen(
             problem ?: "Save",
             {
                 // One item alone can only be asked with yes or no.
-                val yesNo = if (lesson.items.size == 1) lesson.questions else lesson.yesNoQuestions
+                val yesNo = if (lesson.asked.size == 1) lesson.questions else lesson.yesNoQuestions
                 onSave(lesson.copy(tunes = tunes.filterNotNull(), yesNoQuestions = yesNo))
             },
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),

@@ -10,8 +10,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -44,8 +43,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.peachtrainer.app.R
 import com.peachtrainer.app.music.Item
+import com.peachtrainer.app.music.KeyItem
 import com.peachtrainer.app.music.NoteNames
+import com.peachtrainer.app.music.Picture
 import com.peachtrainer.app.music.Skill
+import com.peachtrainer.app.music.openString
+import com.peachtrainer.app.music.pitchClass
 import com.peachtrainer.app.training.Answer
 import com.peachtrainer.app.training.Question
 import kotlin.math.PI
@@ -88,15 +91,29 @@ fun DrillScreen(
             verticalArrangement = Arrangement.Center,
         ) {
             val title = when (val question = state.question) {
-                is Question.Choice -> question.skill.question
+                is Question.Choice -> when ((question.skill.item(question.sounding) as? KeyItem)?.minor) {
+                    true -> "Which minor key is this?"
+                    false -> "Which major key is this?"
+                    null -> question.skill.question
+                }
+                is Question.Find -> {
+                    val wanted = question.skill.item(question.sounding).phrase(names)
+                    if (question.pictures.isEmpty()) "Find $wanted on ${stringName(question.prompt.string, names)}" else "Which one is $wanted?"
+                }
                 is Question.YesNo -> "Is this ${question.skill.item(question.asked).phrase(names)}?"
             }
             Text(title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
             Spacer(Modifier.height(20.dp))
-            SoundWave(isPlaying, Modifier.fillMaxWidth().height(90.dp).clickable(onClickLabel = "Play again", onClick = onReplay))
+            if (state.question.skill.isSeen) {
+                ShownPicture(state, names)
+            } else {
+                SoundWave(isPlaying, Modifier.fillMaxWidth().height(90.dp).clickable(onClickLabel = "Play again", onClick = onReplay))
+            }
             Text(
                 when {
+                    state.canHearOptions && state.question.let { it is Question.Find && it.pictures.isEmpty() } -> "Tap any fret to hear it"
                     state.canHearOptions -> "Tap any answer to hear it"
+                    state.question.skill.isSeen -> ""
                     state.canAnswer -> "Tap the wave to hear it again"
                     else -> "Listen…"
                 },
@@ -111,7 +128,7 @@ fun DrillScreen(
         Spacer(Modifier.height(12.dp))
 
         val question = state.question
-        if (question is Question.Choice || state.canHearOptions) {
+        if (question !is Question.YesNo || state.canHearOptions) {
             Options(question, state, names, onChoose = if (state.answer == null) onChoose else onHear)
         } else {
             Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -126,11 +143,63 @@ fun DrillScreen(
 /** A yes or no question shows the possible sounds only once it stops to wait for the user. */
 private val DrillState.canHearOptions get() = answer != null && waitsForNext
 
-/** The piano for notes, and buttons for every other trainer. Before the answer they choose, and after it they play. */
+/** What the question is about, unless finding it is the question. Its name appears with the answer. */
+@Composable
+private fun ShownPicture(state: DrillState, names: NoteNames) {
+    val question = state.question
+    val picture = question.pictureOf(question.sounding).takeIf { question !is Question.Find } ?: return
+    val frets = question.lesson.lowestFret..question.lesson.highestFret
+    when (picture) {
+        is Picture.Fret -> {
+            val name = if (state.answer == null) "" else question.skill.item(question.sounding).name(names)
+            Fretboard(frets, listOf(Dot(picture.string, picture.fret, LocalAccent.current.main, name)), Modifier.fillMaxWidth())
+        }
+        is Picture.Shape -> PeachCard(Modifier.widthIn(max = 230.dp)) { PictureView(picture, names, frets) }
+        is Picture.Staff -> PeachCard { StaffView(picture, Modifier.align(Alignment.CenterHorizontally), minGaps = 17f) }
+        else -> PeachCard { PictureView(picture, names, frets, Modifier.align(Alignment.CenterHorizontally)) }
+    }
+}
+
+/** Such as "string 5 (A)". */
+private fun stringName(string: Int, names: NoteNames) = "string $string (${names.concert[openString(string)]})"
+
+/** Any fret of the question's string can be the answer. Afterwards every fret can be heard. */
+@Composable
+private fun FretAnswers(question: Question.Find, state: DrillState, names: NoteNames, onChoose: (String) -> Unit) {
+    val string = question.prompt.string
+    val frets = question.lesson.lowestFret..question.lesson.highestFret
+    val dots = marks(state.answer).flatMap { (item, mark) ->
+        frets.filter { pitchClass(openString(string) + it) == item.toInt() }
+            .map { Dot(string, it, if (mark == KeyMark.CORRECT) Peach.Good else Peach.Bad, question.skill.item(item).name(names)) }
+    }
+    Fretboard(frets, dots, Modifier.fillMaxWidth().padding(horizontal = 12.dp), string) { fret ->
+        onChoose(pitchClass(openString(string) + fret).toString())
+    }
+}
+
+/** The piano for notes, pictures to choose from, or buttons with names. Before the answer they choose, and after it they play. */
 @Composable
 private fun Options(question: Question, state: DrillState, names: NoteNames, onChoose: (String) -> Unit) {
+    if (question is Question.Find) {
+        if (question.pictures.isEmpty()) return FretAnswers(question, state, names, onChoose)
+        val marks = marks(state.answer)
+        val columns = columnsFor(question.pictures.map(question::pictureOf))
+        CardGrid(question.options, columns, Modifier.padding(horizontal = 16.dp)) { item, modifier ->
+            PictureCard(
+                picture = checkNotNull(question.pictureOf(item.id)),
+                names = names,
+                onClick = { onChoose(item.id) },
+                modifier = modifier,
+                caption = if (state.answer == null) null else item.name(names),
+                mark = marks[item.id],
+                ringing = item.id == state.heard,
+            )
+        }
+        return
+    }
+    val choices = question.options.map { it.id }
     val items = question.skill.items.filter {
-        it.id in question.lesson.items || state.answer != null && (it.id == question.sounding || it.id == state.answer.item)
+        it.id in choices || state.answer != null && (it.id == question.sounding || it.id == state.answer.item)
     }
     if (question.skill == Skill.NOTES) {
         PianoKeyboard(
@@ -142,7 +211,12 @@ private fun Options(question: Question, state: DrillState, names: NoteNames, onC
             ringing = state.heard?.toInt(),
         )
     } else {
-        AnswerButtons(items, names, marks(state.answer), state.heard, state.canAnswer, onChoose)
+        val columns = when (question.skill) {
+            Skill.FRETBOARD, Skill.READING -> 4
+            Skill.SHAPES, Skill.BARRE -> 3
+            else -> 2
+        }
+        AnswerButtons(items, columns, names, marks(state.answer), state.heard, state.canAnswer, onChoose)
     }
 }
 
@@ -157,7 +231,11 @@ private fun Feedback(answer: Answer, names: NoteNames, waitsForNext: Boolean, on
     val skill = answer.question.skill
     val played = skill.item(answer.question.sounding).phrase(names)
     val question = answer.question
+    val given = answer.given?.takeIf { question is Question.Find }?.let { skill.item(it).phrase(names) }
     val text = when {
+        // What it should have been is marked in green.
+        given != null -> "That’s $given"
+        question is Question.Find -> "Right!"
         !answer.correct -> "That was $played"
         question is Question.YesNo && !question.answerIsYes -> "Right, that was $played"
         else -> "Right, it’s $played"
@@ -173,25 +251,19 @@ private fun Feedback(answer: Answer, names: NoteNames, waitsForNext: Boolean, on
     }
 }
 
-/** The choices of every trainer but notes, two in a row. */
+/** The names to choose from, [columns] in a row. */
 @Composable
 private fun AnswerButtons(
     items: List<Item>,
+    columns: Int,
     names: NoteNames,
     marks: Map<String, KeyMark>,
     ringing: String?,
     enabled: Boolean,
     onChoose: (String) -> Unit,
 ) {
-    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (pair in items.chunked(2)) {
-            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (item in pair) {
-                    AnswerButton(item.name(names), marks[item.id], item.id == ringing, enabled, { onChoose(item.id) }, Modifier.weight(1f).fillMaxHeight())
-                }
-                if (pair.size == 1) Spacer(Modifier.weight(1f))
-            }
-        }
+    CardGrid(items, columns, Modifier.padding(horizontal = 16.dp)) { item, modifier ->
+        AnswerButton(item.name(names), marks[item.id], item.id == ringing, enabled, { onChoose(item.id) }, modifier)
     }
 }
 
@@ -289,20 +361,26 @@ fun ResultsScreen(
             Text("${result.correct} of ${result.total} right", style = MaterialTheme.typography.titleLarge, color = Peach.Quiet)
             if (!result.passed) {
                 Text(
-                    "The sounds you missed will come up more often next time.",
+                    "What you missed will come up more often next time.",
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                 )
             }
             if (result.mixUps.isNotEmpty()) {
                 PeachCard(Modifier.padding(top = 8.dp, bottom = 4.dp)) {
-                    Text("Sounds you mixed up", style = MaterialTheme.typography.titleLarge)
+                    val isSeen = result.mixUps.any { it.question.skill.isSeen }
+                    Text(if (isSeen) "What you mixed up" else "Sounds you mixed up", style = MaterialTheme.typography.titleLarge)
                     Text("Tap a pair to hear the difference", style = MaterialTheme.typography.bodyMedium, color = Peach.Quiet)
                     for (answer in result.mixUps) {
                         val skill = answer.question.skill
                         val chosen = skill.item(checkNotNull(answer.given)).name(names)
                         val played = skill.item(answer.question.sounding).name(names)
                         Spacer(Modifier.height(10.dp))
+                        val picture = answer.question.pictureOf(answer.question.sounding)
+                        if (picture != null) {
+                            MixUp(picture, chosen, played, answer, names, onReplay)
+                            continue
+                        }
                         ChunkyButton(
                             "$chosen, then $played",
                             { onReplay(answer) },
@@ -321,5 +399,19 @@ fun ResultsScreen(
             ChunkyButton(if (result.run is Run.Custom) "Drill again" else "Try again", onRetry, Modifier.fillMaxWidth(), quiet = result.stars > 0)
         }
         ChunkyButton(if (result.run is Run.Custom) "Back to custom drills" else "Back to the path", onPath, Modifier.fillMaxWidth(), quiet = true)
+    }
+}
+
+/** What was shown, with both names. A tap plays the two one after the other. */
+@Composable
+private fun MixUp(picture: Picture, chosen: String, right: String, answer: Answer, names: NoteNames, onReplay: (Answer) -> Unit) {
+    val lesson = answer.question.lesson
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        Modifier.fillMaxWidth().clip(shape).border(1.5.dp, Peach.Line, shape).clickable(role = Role.Button) { onReplay(answer) }.padding(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        PictureView(picture, names, lesson.lowestFret..lesson.highestFret, if (picture is Picture.Shape) Modifier.widthIn(max = 150.dp) else Modifier.widthIn(max = 280.dp))
+        Text("This is $right, not $chosen", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
     }
 }

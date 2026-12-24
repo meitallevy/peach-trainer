@@ -42,7 +42,7 @@ class PlacementSource(
             }
         }
         val lesson = stages.getOrNull(skill)?.get(stage) ?: return null
-        if (items.isEmpty()) items = lesson.items.shuffled(random)
+        if (items.isEmpty()) items = lesson.asked.shuffled(random)
         return Topic(lesson, items[asked % items.size], yesNo = false)
     }
 

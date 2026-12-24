@@ -1,0 +1,274 @@
+[
+  {
+    "id": "shapes-first",
+    "skill": "SHAPES",
+    "title": "E, Em and Am",
+    "mood": "Three easy shapes",
+    "explanation": "A chord diagram is the neck standing up: the thick string on the left, the nut on top, a dot for every finger. A circle above a string means it rings open, and an x means you don’t play it. Compare E with Em: only one finger is missing.",
+    "newItems": ["E", "Em", "Am"],
+    "items": ["E", "Em", "Am"],
+    "yesNoQuestions": 4
+  },
+  {
+    "id": "shapes-a-d",
+    "skill": "SHAPES",
+    "title": "A and D",
+    "mood": "Three in a row, and a triangle",
+    "explanation": "A has three fingers side by side on fret 2. D is a small triangle on the three thinnest strings. Look at the x marks too: A leaves out one string and D leaves out two.",
+    "newItems": ["A", "D"],
+    "items": ["E", "Em", "Am", "A", "D"],
+    "yesNoQuestions": 4
+  },
+  {
+    "id": "shapes-c-g",
+    "skill": "SHAPES",
+    "title": "C and G",
+    "mood": "The big stretches",
+    "explanation": "C climbs like a staircase from string 5 to string 2. G reaches from string 6 all the way over to string 1.",
+    "newItems": ["C", "G"],
+    "items": ["A", "D", "C", "G"],
+    "yesNoQuestions": 4
+  },
+  {
+    "id": "shapes-dm-f",
+    "skill": "SHAPES",
+    "title": "Dm and F",
+    "mood": "Two small ones",
+    "explanation": "Dm looks like D with the first finger moved to fret 1. This F uses only four strings, with one finger flat over the two thinnest.",
+    "newItems": ["Dm", "F"],
+    "items": ["D", "Dm", "C", "F", "Am"],
+    "yesNoQuestions": 4
+  },
+  {
+    "id": "shapes-find-major",
+    "skill": "SHAPES",
+    "title": "Find the major shapes",
+    "mood": "E A D G C F",
+    "explanation": "Now you get the name and choose the diagram.",
+    "items": ["E", "A", "D", "G", "C", "F"],
+    "ask": ["FIND"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "shapes-major-minor",
+    "skill": "SHAPES",
+    "title": "Major or minor",
+    "mood": "Pairs that differ by one finger",
+    "explanation": "E and Em, A and Am, D and Dm. In every pair one note goes down a fret: that is the 3rd of the chord, the note that makes it happy or sad.",
+    "items": ["E", "Em", "A", "Am", "D", "Dm"],
+    "ask": ["NAME", "FIND"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "shapes-check-open",
+    "skill": "SHAPES",
+    "title": "The nine open chords",
+    "explanation": "Nine shapes that are enough for thousands of songs.",
+    "items": ["E", "Em", "A", "Am", "D", "Dm", "C", "G", "F"],
+    "ask": ["NAME", "FIND"],
+    "checkpoint": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "shapes-seven-1",
+    "skill": "SHAPES",
+    "title": "E7, A7 and D7",
+    "mood": "Take a finger away",
+    "explanation": "A dominant 7th chord adds a note that wants to move on. E7 is E with a finger lifted, A7 is A with the middle finger lifted, and D7 turns the triangle of D around.",
+    "newItems": ["E7", "A7", "D7"],
+    "items": ["E7", "A7", "D7"],
+    "yesNoQuestions": 4
+  },
+  {
+    "id": "shapes-seven-pairs",
+    "skill": "SHAPES",
+    "title": "Plain or 7th",
+    "mood": "E, A and D with their 7ths",
+    "explanation": "The same roots with and without the 7th. Check which string is suddenly open.",
+    "items": ["E", "E7", "A", "A7", "D", "D7"],
+    "ask": ["NAME", "FIND"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "shapes-seven-2",
+    "skill": "SHAPES",
+    "title": "G7, C7 and B7",
+    "mood": "The other three",
+    "explanation": "G7 has its high note on fret 1 instead of 3. C7 is C with the little finger added. B7 is the one chord here that isn’t like any plain open shape.",
+    "newItems": ["G7", "C7", "B7"],
+    "items": ["G7", "C7", "B7", "E7", "A7"],
+    "yesNoQuestions": 4
+  },
+  {
+    "id": "shapes-blues",
+    "skill": "SHAPES",
+    "title": "Blues in E, A and G",
+    "mood": "I, IV and V",
+    "explanation": "A blues needs three 7th chords: E7, A7 and B7 in E, or A7, D7 and E7 in A, or G7, C7 and D7 in G.",
+    "items": ["E7", "A7", "D7", "G7", "C7", "B7"],
+    "ask": ["NAME", "FIND"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "shapes-check-7",
+    "skill": "SHAPES",
+    "title": "Open and 7th chords",
+    "explanation": "Majors, minors and dominant 7ths near the nut.",
+    "items": ["E", "Em", "A", "Am", "D", "Dm", "C", "G", "F", "E7", "A7", "D7", "G7", "C7"],
+    "ask": ["NAME", "FIND"],
+    "checkpoint": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "shapes-minor-7",
+    "skill": "SHAPES",
+    "title": "Minor 7ths",
+    "mood": "Soft and open",
+    "explanation": "Em7 needs one finger. Am7 is Am with a finger lifted, Dm7 lies flat over two strings, and Bm7 skips every other string.",
+    "newItems": ["Em7", "Am7", "Dm7", "Bm7"],
+    "items": ["Em7", "Am7", "Dm7", "Bm7"],
+    "yesNoQuestions": 4
+  },
+  {
+    "id": "shapes-minor-pairs",
+    "skill": "SHAPES",
+    "title": "Minor or minor 7th",
+    "mood": "Count the open strings",
+    "explanation": "In Em7 and Am7 one more string rings open. In Dm7 the first finger covers two strings.",
+    "items": ["Em", "Em7", "Am", "Am7", "Dm", "Dm7"],
+    "ask": ["NAME", "FIND"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "shapes-major-7",
+    "skill": "SHAPES",
+    "title": "Cmaj7, Fmaj7 and Gmaj7",
+    "mood": "Dreamy",
+    "explanation": "In a major 7th chord the root on top moves down one fret. Cmaj7 is C without the first finger, and Fmaj7 is F with the thinnest string open.",
+    "newItems": ["Cmaj7", "Fmaj7", "Gmaj7"],
+    "items": ["Cmaj7", "Fmaj7", "Gmaj7", "C", "F", "G"],
+    "yesNoQuestions": 4
+  },
+  {
+    "id": "shapes-major-7b",
+    "skill": "SHAPES",
+    "title": "Amaj7, Dmaj7 and Emaj7",
+    "mood": "Three more",
+    "explanation": "Dmaj7 is one flat finger over three strings. Amaj7 and Emaj7 are A and E with one finger a fret lower.",
+    "newItems": ["Amaj7", "Dmaj7", "Emaj7"],
+    "items": ["Amaj7", "Dmaj7", "Emaj7", "A", "D", "E"],
+    "yesNoQuestions": 4
+  },
+  {
+    "id": "shapes-three-7ths",
+    "skill": "SHAPES",
+    "title": "Which kind of 7th?",
+    "mood": "7, m7 and maj7",
+    "explanation": "The same root with three kinds of 7th. The name says it all: 7 alone is dominant, m7 is minor, maj7 is major.",
+    "items": ["A7", "Am7", "Amaj7", "D7", "Dm7", "Dmaj7", "E7", "Em7", "Emaj7"],
+    "ask": ["NAME", "FIND"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "shapes-check-sevenths",
+    "skill": "SHAPES",
+    "title": "All the 7th chords",
+    "explanation": "Every kind of 7th you have met.",
+    "items": ["E7", "A7", "D7", "G7", "C7", "B7", "Em7", "Am7", "Dm7", "Bm7", "Cmaj7", "Fmaj7", "Gmaj7", "Dmaj7"],
+    "ask": ["NAME", "FIND"],
+    "checkpoint": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "shapes-sus-a-d",
+    "skill": "SHAPES",
+    "title": "Suspended A and D",
+    "mood": "Neither major nor minor",
+    "explanation": "A suspended chord swaps its 3rd for a neighbour. In Asus2 and Dsus2 the string with the 3rd rings open. In Asus4 and Dsus4 that finger moves up one fret.",
+    "newItems": ["Asus2", "Asus4", "Dsus2", "Dsus4"],
+    "items": ["Asus2", "Asus4", "Dsus2", "Dsus4"],
+    "yesNoQuestions": 4
+  },
+  {
+    "id": "shapes-sus-more",
+    "skill": "SHAPES",
+    "title": "Esus4 and Cadd9",
+    "mood": "Two favourites",
+    "explanation": "In Esus4 all three fingers are on fret 2. Cadd9 keeps all of C and adds a D, so it isn’t suspended.",
+    "newItems": ["Esus4", "Cadd9"],
+    "items": ["Esus4", "Cadd9", "E", "C", "Asus4", "Dsus4"],
+    "yesNoQuestions": 4
+  },
+  {
+    "id": "shapes-sus-pairs",
+    "skill": "SHAPES",
+    "title": "Sus or not",
+    "mood": "Look for the 3rd",
+    "explanation": "Major, sus2 and sus4 side by side on A and D.",
+    "items": ["A", "Asus2", "Asus4", "D", "Dsus2", "Dsus4"],
+    "ask": ["NAME", "FIND"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "shapes-sixths",
+    "skill": "SHAPES",
+    "title": "Sixth chords",
+    "mood": "G6, A6 and D6",
+    "explanation": "A 6th chord adds a sweet extra note. G6 has its thinnest string open, A6 is one flat finger over four strings, and D6 leaves string 2 open.",
+    "newItems": ["G6", "A6", "D6"],
+    "items": ["G6", "A6", "D6", "G", "A", "D"],
+    "yesNoQuestions": 4
+  },
+  {
+    "id": "shapes-power",
+    "skill": "SHAPES",
+    "title": "Power chords",
+    "mood": "Two notes, lots of noise",
+    "explanation": "A 5 after the name means only the root and the 5th, with no 3rd. Everything else is an x. They are played in rock because they stay clear with distortion.",
+    "newItems": ["E5", "A5", "D5"],
+    "items": ["E5", "A5", "D5", "E", "A", "D"],
+    "yesNoQuestions": 4
+  },
+  {
+    "id": "shapes-rare",
+    "skill": "SHAPES",
+    "title": "Caug and Ddim7",
+    "mood": "Tension",
+    "explanation": "Caug raises the 5th of C and sounds as if it is floating. Ddim7 is built from equal steps, so it could lead almost anywhere.",
+    "newItems": ["Caug", "Ddim7"],
+    "items": ["Caug", "Ddim7", "C", "D7", "Dm7"],
+    "yesNoQuestions": 4
+  },
+  {
+    "id": "shapes-d-family",
+    "skill": "SHAPES",
+    "title": "The D family",
+    "mood": "One corner of the neck",
+    "explanation": "Nine chords on the same three or four strings. Tiny differences, so look closely.",
+    "items": ["D", "Dm", "D7", "Dm7", "Dmaj7", "Dsus2", "Dsus4", "D6", "D5"],
+    "ask": ["NAME", "FIND"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "shapes-a-family",
+    "skill": "SHAPES",
+    "title": "The A family",
+    "mood": "All around fret 2",
+    "explanation": "Nine more, all on A.",
+    "items": ["A", "Am", "A7", "Am7", "Amaj7", "Asus2", "Asus4", "A6", "A5"],
+    "ask": ["NAME", "FIND"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "shapes-master",
+    "skill": "SHAPES",
+    "title": "Chord shape master",
+    "explanation": "Thirty questions with the shapes that are easiest to mix up.",
+    "items": ["G", "G7", "Gmaj7", "G6", "C", "C7", "Cmaj7", "Cadd9", "E7", "Em7", "Emaj7", "Esus4", "Fmaj7", "Bm7"],
+    "ask": ["NAME", "FIND"],
+    "questions": 30,
+    "passPercent": 90,
+    "checkpoint": true,
+    "yesNoQuestions": 0
+  }
+]

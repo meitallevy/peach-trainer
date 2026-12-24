@@ -28,10 +28,10 @@ fun planSession(
         .randomOrNull(random)
     val known = progress.values.map { state ->
         // The latest lesson that teaches an item decides how it is played.
-        state.done.flatMap { lesson -> lesson.items.map { it to lesson } }.toMap()
+        state.done.flatMap { lesson -> lesson.asked.map { it to lesson } }.toMap()
             .map { (item, lesson) -> Candidate(Topic(lesson, item, yesNo = false), state.mastery[item] ?: Mastery()) }
             // Only one possible answer isn't a question.
-            .map { if (it.topic.lesson.items.size == 1) it.copy(topic = it.topic.copy(yesNo = true)) else it }
+            .map { if (it.topic.lesson.asked.size == 1) it.copy(topic = it.topic.copy(yesNo = true)) else it }
     }.filter { it.isNotEmpty() }
 
     if (known.isEmpty()) {
@@ -40,7 +40,7 @@ fun planSession(
         if (firsts.isEmpty()) return emptyList()
         return List(length) { i ->
             val lesson = firsts[i % firsts.size]
-            Topic(lesson, lesson.items.random(random), yesNo = true)
+            Topic(lesson, lesson.asked.random(random), yesNo = true)
         }
     }
 
@@ -59,7 +59,7 @@ fun planSession(
 
     // The new sound starts with yes/no questions and is spaced out over the session.
     val items = newSound.newItems
-    val fresh = List(newCount) { i -> Topic(newSound, items[i % items.size], yesNo = i < newCount / 2 || newSound.items.size == 1) }
+    val fresh = List(newCount) { i -> Topic(newSound, items[i % items.size], yesNo = i < newCount / 2 || newSound.asked.size == 1) }
     val gap = review.size / newCount
     return review.chunked(gap).flatMapIndexed { i, chunk -> chunk + listOfNotNull(fresh.getOrNull(i)) }
 }

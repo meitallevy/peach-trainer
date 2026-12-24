@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.peachtrainer.app.data.Settings
 import com.peachtrainer.app.data.SkillStats
 import com.peachtrainer.app.data.Stats
+import com.peachtrainer.app.music.Family
 import com.peachtrainer.app.music.NoteNames
 import com.peachtrainer.app.music.NoteNaming
 import com.peachtrainer.app.music.Skill
@@ -65,8 +66,11 @@ fun StatsScreen(stats: Stats?, skills: List<Skill>, names: NoteNames) {
             Figure(practiceTime(stats.totalMs), "Practice time", Modifier.weight(1f))
         }
         WeekCard(stats)
-        for (skill in skills) {
-            CompositionLocalProvider(LocalAccent provides skill.accent) { SkillCard(skill, stats.skills.getValue(skill), names) }
+        for ((family, members) in skills.groupBy { it.family }) {
+            Text(family.label, style = MaterialTheme.typography.headlineSmall)
+            for (skill in members) {
+                CompositionLocalProvider(LocalAccent provides skill.accent) { SkillCard(skill, stats.skills.getValue(skill), names) }
+            }
         }
     }
 }
@@ -136,12 +140,14 @@ private fun SkillCard(skill: Skill, stats: SkillStats, names: NoteNames) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = Peach.Quiet,
             )
-            for (item in skill.items) ScoreRow(item.name(names), stats.scores[item.id], if (skill == Skill.NOTES) 52 else 132)
+            for (item in skill.items) ScoreRow(item.name(names), stats.scores[item.id], if (skill in SHORT_NAMES) 72 else 132)
         } else {
             Text("Tap for details", Modifier.padding(top = 6.dp), style = MaterialTheme.typography.labelMedium, color = LocalAccent.current.deep)
         }
     }
 }
+
+private val SHORT_NAMES = setOf(Skill.NOTES, Skill.FRETBOARD, Skill.SHAPES, Skill.BARRE, Skill.READING)
 
 @Composable
 private fun ScoreRow(label: String, score: Double?, labelWidth: Int) {
@@ -185,7 +191,7 @@ fun SettingsScreen(
     settings: Settings,
     version: String,
     onChange: (Settings) -> Unit,
-    onPlacement: () -> Unit,
+    onPlacement: (Family) -> Unit,
     onExport: () -> Unit,
     onImport: () -> Unit,
 ) {
@@ -241,17 +247,28 @@ fun SettingsScreen(
         PeachCard {
             Text("Trainers", style = MaterialTheme.typography.titleLarge)
             Text("Switched-off trainers leave the path and today’s session. Your progress is kept.", style = MaterialTheme.typography.bodyMedium, color = Peach.Quiet)
-            for (skill in Skill.entries) {
-                val isOn = skill !in settings.hidden
-                Toggle(skill.label, null, isOn) { on ->
-                    // At least one has to stay.
-                    if (on || settings.skills.size > 1) {
-                        onChange(settings.copy(hidden = if (on) settings.hidden - skill else settings.hidden + skill))
+            for (family in Family.entries) {
+                Text(family.label, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.labelLarge, color = Peach.OrangeDeep)
+                for (skill in family.skills) {
+                    val isOn = skill !in settings.hidden
+                    Toggle(skill.label, null, isOn) { on ->
+                        // At least one has to stay.
+                        if (on || settings.skills.size > 1) {
+                            onChange(settings.copy(hidden = if (on) settings.hidden - skill else settings.hidden + skill))
+                        }
                     }
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            ChunkyButton("Take the placement test", onPlacement, Modifier.fillMaxWidth(), quiet = true)
+        }
+        PeachCard {
+            Text("Placement test", style = MaterialTheme.typography.titleLarge)
+            Text("Finds the right lesson to start from in each trainer.", style = MaterialTheme.typography.bodyMedium, color = Peach.Quiet)
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (family in settings.skills.map { it.family }.distinct()) {
+                    ChunkyButton(family.label, { onPlacement(family) }, Modifier.weight(1f), quiet = true)
+                }
+            }
         }
         BackupCard(onExport, onImport)
         Text(
