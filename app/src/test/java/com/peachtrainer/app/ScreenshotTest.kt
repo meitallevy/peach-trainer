@@ -6,18 +6,24 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.core.graphics.createBitmap
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.peachtrainer.app.data.PathStep
 import com.peachtrainer.app.data.Settings
 import com.peachtrainer.app.data.SkillStats
 import com.peachtrainer.app.data.Stats
+import com.peachtrainer.app.feedback.Mark
+import com.peachtrainer.app.feedback.Obstacle
+import com.peachtrainer.app.feedback.Outbox
 import com.peachtrainer.app.lessons.Lesson
 import com.peachtrainer.app.music.NoteNames
 import com.peachtrainer.app.music.NoteNaming
@@ -26,11 +32,18 @@ import com.peachtrainer.app.music.Skill
 import com.peachtrainer.app.sound.Timbre
 import com.peachtrainer.app.training.Answer
 import com.peachtrainer.app.training.Question
+import com.peachtrainer.app.ui.ConnectPage
 import com.peachtrainer.app.ui.CustomScreen
+import com.peachtrainer.app.ui.DonePage
+import com.peachtrainer.app.ui.DrawPage
 import com.peachtrainer.app.ui.DrillResult
 import com.peachtrainer.app.ui.DrillScreen
 import com.peachtrainer.app.ui.DrillState
 import com.peachtrainer.app.ui.EditorScreen
+import com.peachtrainer.app.ui.FeedbackEverywhere
+import com.peachtrainer.app.ui.FeedbackState
+import com.peachtrainer.app.ui.FeedbackStep
+import com.peachtrainer.app.ui.FeedbackViewModel
 import com.peachtrainer.app.ui.LessonScreen
 import com.peachtrainer.app.ui.LocalAccent
 import com.peachtrainer.app.ui.PathScreen
@@ -42,9 +55,13 @@ import com.peachtrainer.app.ui.Run
 import com.peachtrainer.app.ui.SettingsScreen
 import com.peachtrainer.app.ui.StatsScreen
 import com.peachtrainer.app.ui.WelcomeScreen
+import com.peachtrainer.app.ui.WritePage
 import com.peachtrainer.app.ui.accent
 import com.peachtrainer.app.ui.defaultCustomDrill
+import java.io.File
 import java.time.LocalDate
+import kotlin.math.cos
+import kotlin.math.sin
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -208,9 +225,56 @@ class ScreenshotTest {
 
     @Test
     fun settings() {
-        show { SettingsScreen(Settings(hidden = setOf(Skill.SCALES)), "1.0.0", {}, {}, {}, {}) }
+        show { SettingsScreen(Settings(hidden = setOf(Skill.SCALES)), "1.0.0", {}, {}, {}, {}, false, 0, {}) }
         save("settings-1")
         compose.onAllNodesWithText("Version 1.0.0").onFirst().performScrollTo()
         save("settings-2")
+    }
+
+    private fun feedback(step: FeedbackStep) = FeedbackState(
+        step,
+        picture = createBitmap(1080, 2254).apply { eraseColor(0xFFFFE0CC.toInt()) },
+        lines = listOf(List(40) { Mark(0.5f + 0.3f * cos(it / 6f), 0.4f + 0.1f * sin(it / 6f)) }),
+        title = "The chord sounds wrong",
+        details = "It said diminished but played augmented.",
+    )
+
+    @Test
+    fun feedbackDrawing() {
+        show { DrawPage(feedback(FeedbackStep.DRAW), {}, {}, {}) }
+        save("feedback-draw")
+    }
+
+    @Test
+    fun feedbackWriting() {
+        show { WritePage(feedback(FeedbackStep.WRITE), {}, {}, {}, {}) }
+        save("feedback-write")
+    }
+
+    @Test
+    fun feedbackSaved() {
+        show { DonePage(feedback(FeedbackStep.DONE).copy(obstacle = Obstacle.NOT_CONNECTED), {}, {}) }
+        save("feedback-saved")
+    }
+
+    @Test
+    fun feedbackConnecting() {
+        show { ConnectPage(feedback(FeedbackStep.CONNECT).copy(obstacle = Obstacle.KEY_REFUSED), false, {}, {}, {}) }
+        save("feedback-connect")
+    }
+
+    @Test
+    fun feedbackTab() {
+        val question = Question.Choice(lesson("notes-check-all"), "3", Prompt(60))
+        show {
+            val outbox = Outbox(File("none"), LocalContext.current.getSharedPreferences("none", 0))
+            FeedbackEverywhere(remember { FeedbackViewModel(outbox) }, { null }, { "" }) {
+                DrillScreen(
+                    DrillState(Run.OfLesson(question.lesson), question, 8, 20, Timbre.PIANO, true, Answer(question, false, "3", "4")),
+                    names, false, {}, {}, {}, {}, {}, {},
+                )
+            }
+        }
+        save("feedback-tab")
     }
 }

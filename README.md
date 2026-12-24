@@ -1,6 +1,6 @@
 # Peach Trainer
 
-A personal ear training app for Android, with trainers for notes, intervals, chords, scales and chord progressions. It works fully offline, without internet permission, and keeps all progress in a database on the phone.
+A personal ear training app for Android, with trainers for notes, intervals, chords, scales and chord progressions. It works offline and keeps all progress in a database on the phone. The internet is only used to send feedback.
 
 ## Download
 
@@ -17,6 +17,17 @@ To change the lessons that come with the app, edit the files in [`app/src/main/a
 - A lesson with `"checkpoint": true` closes a part of the path, and the placement test takes its questions from it.
 
 The tests check that every lesson makes sense.
+
+## Feedback
+
+The tab at the edge of every screen takes a screenshot to draw on and turns it into an issue here, with the picture in the `feedback-screenshots` branch. Without internet it waits on the phone. The app needs a key once: **Settings**, **Connect to GitHub** leads through it.
+
+The [Suggest a fix](.github/workflows/suggest-fix.yml) workflow then lets Claude look into every new issue and open a pull request. Nothing is merged by itself. It needs:
+
+- the [Claude GitHub App](https://github.com/apps/claude) on this repository
+- the [Actions secret](https://github.com/meitallevy/peach-trainer/settings/secrets/actions/new) `CLAUDE_CODE_OAUTH_TOKEN`, made with `claude setup-token`, or `ANTHROPIC_API_KEY`
+
+To try an issue again, run the workflow by hand with its number.
 
 ## Build
 

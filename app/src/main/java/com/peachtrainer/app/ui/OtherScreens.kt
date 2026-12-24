@@ -17,12 +17,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -190,6 +188,9 @@ fun SettingsScreen(
     onPlacement: () -> Unit,
     onExport: () -> Unit,
     onImport: () -> Unit,
+    feedbackConnected: Boolean,
+    feedbackWaiting: Int,
+    onConnectFeedback: () -> Unit,
 ) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
@@ -256,6 +257,7 @@ fun SettingsScreen(
             ChunkyButton("Take the placement test", onPlacement, Modifier.fillMaxWidth(), quiet = true)
         }
         BackupCard(onExport, onImport)
+        FeedbackCard(feedbackConnected, feedbackWaiting, onConnectFeedback)
         Text(
             "Version $version",
             Modifier.align(Alignment.CenterHorizontally),
@@ -280,6 +282,24 @@ private fun Toggle(title: String, detail: String?, checked: Boolean, onChange: (
 }
 
 @Composable
+private fun FeedbackCard(connected: Boolean, waiting: Int, onConnect: () -> Unit) {
+    PeachCard {
+        Text("Feedback", style = MaterialTheme.typography.titleLarge)
+        Text(
+            when {
+                !connected -> "The tab at the edge of every screen sends feedback to GitHub. Connect it once to start sending."
+                waiting > 0 -> "Connected to GitHub. $waiting waiting for a connection."
+                else -> "Connected to GitHub. The tab at the edge of every screen sends feedback there."
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = Peach.Quiet,
+        )
+        Spacer(Modifier.height(12.dp))
+        ChunkyButton(if (connected) "Connection" else "Connect to GitHub", onConnect, Modifier.fillMaxWidth(), quiet = true)
+    }
+}
+
+@Composable
 private fun BackupCard(onExport: () -> Unit, onImport: () -> Unit) {
     var confirming by rememberSaveable { mutableStateOf(false) }
     PeachCard {
@@ -296,22 +316,13 @@ private fun BackupCard(onExport: () -> Unit, onImport: () -> Unit) {
         }
     }
     if (confirming) {
-        AlertDialog(
-            onDismissRequest = { confirming = false },
-            containerColor = Peach.Card,
-            title = { Text("Replace everything?", style = MaterialTheme.typography.titleLarge) },
-            text = {
-                Text(
-                    "Restoring a backup replaces the progress, lesson changes and settings that are in the app now.",
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            },
-            confirmButton = {
-                TextButton({ confirming = false; onImport() }) { Text("Choose a backup", style = MaterialTheme.typography.labelLarge) }
-            },
-            dismissButton = {
-                TextButton({ confirming = false }) { Text("Cancel", style = MaterialTheme.typography.labelLarge, color = Peach.Quiet) }
-            },
+        ConfirmDialog(
+            title = "Replace everything?",
+            text = "Restoring a backup replaces the progress, lesson changes and settings that are in the app now.",
+            yes = "Choose a backup",
+            no = "Cancel",
+            onYes = { confirming = false; onImport() },
+            onNo = { confirming = false },
         )
     }
 }

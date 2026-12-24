@@ -1,5 +1,7 @@
 package com.peachtrainer.app.ui
 
+import android.graphics.Bitmap
+import android.view.Window
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -23,19 +25,23 @@ import com.peachtrainer.app.music.Skill
 class DeviceActions(
     val exportBackup: () -> Unit,
     val importBackup: () -> Unit,
+    /** Of the app, with the dialog window that is open over it, if any. */
+    val takeScreenshot: suspend (Window?) -> Bitmap?,
 )
 
 @Composable
-fun PeachTrainer(model: TrainerViewModel, actions: DeviceActions) {
+fun PeachTrainer(model: TrainerViewModel, feedback: FeedbackViewModel, actions: DeviceActions) {
     val screen by model.screen.collectAsStateWithLifecycle()
     BackHandler(enabled = screen != Screen.Path && screen != Screen.Welcome) { model.back() }
 
-    Scaffold(
-        containerColor = Peach.Background,
-        bottomBar = { if (screen in TABS.map { it.first }) Tabs(screen, model::show) },
-    ) { padding ->
-        Box(Modifier.padding(padding)) {
-            CompositionLocalProvider(LocalAccent provides accentOf(screen, model)) { Content(screen, model, actions) }
+    FeedbackEverywhere(feedback, actions.takeScreenshot, place = { placeOf(screen, model) }) {
+        Scaffold(
+            containerColor = Peach.Background,
+            bottomBar = { if (screen in TABS.map { it.first }) Tabs(screen, model::show) },
+        ) { padding ->
+            Box(Modifier.padding(padding)) {
+                CompositionLocalProvider(LocalAccent provides accentOf(screen, model)) { Content(screen, model, feedback, actions) }
+            }
         }
     }
 }
@@ -62,7 +68,7 @@ private fun accentOf(screen: Screen, model: TrainerViewModel): Accent {
 }
 
 @Composable
-private fun Content(screen: Screen, model: TrainerViewModel, actions: DeviceActions) {
+private fun Content(screen: Screen, model: TrainerViewModel, feedback: FeedbackViewModel, actions: DeviceActions) {
     val paths by model.paths.collectAsStateWithLifecycle()
     val settings by model.settings.collectAsStateWithLifecycle()
     val playing by model.playing.collectAsStateWithLifecycle()
@@ -93,14 +99,21 @@ private fun Content(screen: Screen, model: TrainerViewModel, actions: DeviceActi
             val stats by model.stats.collectAsStateWithLifecycle()
             StatsScreen(stats, settings.skills, names)
         }
-        Screen.SettingsScreen -> SettingsScreen(
-            settings = settings,
-            version = BuildConfig.VERSION_NAME,
-            onChange = model::saveSettings,
-            onPlacement = { model.start(Run.Placement) },
-            onExport = actions.exportBackup,
-            onImport = actions.importBackup,
-        )
+        Screen.SettingsScreen -> {
+            val connected by feedback.connected.collectAsStateWithLifecycle()
+            val waiting by feedback.waiting.collectAsStateWithLifecycle()
+            SettingsScreen(
+                settings = settings,
+                version = BuildConfig.VERSION_NAME,
+                onChange = model::saveSettings,
+                onPlacement = { model.start(Run.Placement) },
+                onExport = actions.exportBackup,
+                onImport = actions.importBackup,
+                feedbackConnected = connected,
+                feedbackWaiting = waiting,
+                onConnectFeedback = feedback::openConnection,
+            )
+        }
         is Screen.LessonIntro -> LessonScreen(
             lesson = screen.lesson,
             names = names,

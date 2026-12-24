@@ -12,7 +12,9 @@ import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.peachtrainer.app.feedback.takeScreenshot
 import com.peachtrainer.app.ui.DeviceActions
+import com.peachtrainer.app.ui.FeedbackViewModel
 import com.peachtrainer.app.ui.PeachTheme
 import com.peachtrainer.app.ui.PeachTrainer
 import com.peachtrainer.app.ui.TrainerViewModel
@@ -25,6 +27,12 @@ class MainActivity : ComponentActivity() {
     private val model: TrainerViewModel by viewModels {
         viewModelFactory {
             initializer { TrainerViewModel(app.repository, app.player, app::installLessons) }
+        }
+    }
+
+    private val feedback: FeedbackViewModel by viewModels {
+        viewModelFactory {
+            initializer { FeedbackViewModel(app.outbox) }
         }
     }
 
@@ -42,10 +50,16 @@ class MainActivity : ComponentActivity() {
         val actions = DeviceActions(
             exportBackup = { exportFile.launch("peach-trainer-${LocalDate.now()}.db") },
             importBackup = { importFile.launch(arrayOf("*/*")) },
+            takeScreenshot = { over -> takeScreenshot(window, over) },
         )
         setContent {
-            PeachTheme { PeachTrainer(model, actions) }
+            PeachTheme { PeachTrainer(model, feedback, actions) }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        feedback.sendWaiting()
     }
 
     override fun onStop() {

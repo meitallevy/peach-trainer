@@ -7,11 +7,13 @@ import androidx.room.Room
 import com.peachtrainer.app.data.Backup
 import com.peachtrainer.app.data.PeachDatabase
 import com.peachtrainer.app.data.Repository
+import com.peachtrainer.app.feedback.Outbox
 import com.peachtrainer.app.lessons.Lesson
 import com.peachtrainer.app.lessons.parseLessons
 import com.peachtrainer.app.music.Skill
 import com.peachtrainer.app.sound.SamplePlayer
 import com.peachtrainer.app.sound.SoundPlayer
+import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -24,6 +26,7 @@ class PeachApp : Application() {
         Room.databaseBuilder(this, PeachDatabase::class.java, PeachDatabase.FILE_NAME).build()
     }
     val repository by lazy { Repository(database.dao()) }
+    val outbox by lazy { Outbox(File(noBackupFilesDir, "feedback"), getSharedPreferences("feedback", MODE_PRIVATE)) }
     val player: SoundPlayer by lazy { SamplePlayer(assets) }
 
     suspend fun installLessons() = repository.installLessons(BuildConfig.VERSION_NAME, ::shippedLessons)

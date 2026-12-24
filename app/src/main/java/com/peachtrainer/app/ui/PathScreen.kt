@@ -23,11 +23,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -75,24 +73,13 @@ fun PathScreen(
     }
 
     locked?.let { lesson ->
-        AlertDialog(
-            onDismissRequest = { locked = null },
-            containerColor = Peach.Card,
-            title = { Text("Skip ahead?", style = MaterialTheme.typography.titleLarge) },
-            text = {
-                Text(
-                    "“${lesson.displayTitle(names)}” is still locked. Get at least 8 of 10 questions right in a quick check to open it now.",
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            },
-            confirmButton = {
-                TextButton({ locked = null; onSkipTo(lesson) }) {
-                    Text("Take the check", style = MaterialTheme.typography.labelLarge)
-                }
-            },
-            dismissButton = {
-                TextButton({ locked = null }) { Text("Not now", style = MaterialTheme.typography.labelLarge, color = Peach.Quiet) }
-            },
+        ConfirmDialog(
+            title = "Skip ahead?",
+            text = "“${lesson.displayTitle(names)}” is still locked. Get at least 8 of 10 questions right in a quick check to open it now.",
+            yes = "Take the check",
+            no = "Not now",
+            onYes = { locked = null; onSkipTo(lesson) },
+            onNo = { locked = null },
         )
     }
 }

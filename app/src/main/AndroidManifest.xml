@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Only for sending feedback to GitHub. Everything else works offline. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Backup is off so that progress stays on the phone. -->
     <application
         android:name=".PeachApp"
