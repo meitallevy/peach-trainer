@@ -2,6 +2,10 @@
 
 A personal ear training app for Android, with trainers for notes, intervals, chords, scales and chord progressions. It works fully offline, without internet permission, and keeps all progress in a database on the phone.
 
+## Download
+
+Every version is under [Releases](https://github.com/meitallevy/peach-trainer/releases). The app never looks for new versions by itself.
+
 ## Change a lesson
 
 The quickest way is in the app: open a lesson and tap the pencil. Those changes stay on the phone and survive updates.
@@ -21,14 +25,14 @@ Needs JDK 21 and the Android SDK.
     ./gradlew recordRoborazziDebug   # draw every screen into app/build/outputs/roborazzi
     ./gradlew assembleDebug          # build an APK for trying out
 
-## Publish a new version
+## Add a new version
 
 1. Raise `appVersion` in [`app/build.gradle.kts`](app/build.gradle.kts).
-2. Describe the changes in [`RELEASE_NOTES.md`](RELEASE_NOTES.md).
-3. Run the **Release** workflow under Actions.
-4. Download the APK from the release and open it on the phone. It installs over the old version and keeps the progress.
+2. Run `./gradlew assembleRelease` with `SIGNING_KEY_FILE` and `SIGNING_KEY_PASSWORD` set.
+3. Replace the APK in [`release`](release) with `app/build/outputs/apk/release/app-release.apk`, named `peach-trainer-<version>.apk`, and describe the changes in [`RELEASE_NOTES.md`](RELEASE_NOTES.md).
+4. Run the **Release** workflow under Actions. It publishes that APK.
 
-The workflow needs the `SIGNING_KEY` secret. Every version must be signed with the same key, or Android refuses the update.
+Every version must be signed with the same key, or Android refuses to install it over the old one. The key is never kept in this repository.
 
 ## Credits
 

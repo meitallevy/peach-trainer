@@ -1,8 +1,5 @@
-# Tests, builds and signs the app, then publishes it as a GitHub release.
-# The app doesn't look for new versions; download the APK from the release and install it.
-#
-# Before running: raise appVersion in app/build.gradle.kts and describe the changes in RELEASE_NOTES.md.
-# Needs one repository secret, SIGNING_KEY, holding "<password>:<base64 of the PKCS12 key file>".
+# Publishes the signed APK from the release folder as a GitHub release.
+# It holds no secrets: the APK is signed before it is added to the repository.
 name: Release
 
 on:
@@ -14,46 +11,21 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: 21
-      - uses: gradle/actions/setup-gradle@v6
-      - name: Read the version
-        run: echo "VERSION=$(./gradlew -q :app:printVersion | tail -1)" >> "$GITHUB_ENV"
-      - name: Stop if this version is already published
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release view "v$VERSION" >/dev/null 2>&1; then
-            echo "::error::v$VERSION is already published. Raise appVersion in app/build.gradle.kts first."
-            exit 1
-          fi
-      - name: Unpack the signing key
-        env:
-          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-        run: |
-          if [ -z "$SIGNING_KEY" ]; then
-            echo "::error::The SIGNING_KEY secret is missing."
-            exit 1
-          fi
-          password="${SIGNING_KEY%%:*}"
-          echo "::add-mask::$password"
-          printf '%s' "${SIGNING_KEY#*:}" | base64 -d > "$RUNNER_TEMP/peach.p12"
-          echo "SIGNING_KEY_FILE=$RUNNER_TEMP/peach.p12" >> "$GITHUB_ENV"
-          echo "SIGNING_KEY_PASSWORD=$password" >> "$GITHUB_ENV"
-      - name: Test and build
-        run: ./gradlew testDebugUnitTest assembleRelease
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          apk="peach-trainer-$VERSION.apk"
-          cp app/build/outputs/apk/release/app-release.apk "$apk"
-          gh release create "v$VERSION" "$apk" --target "$GITHUB_SHA" --title "Peach Trainer $VERSION" --notes-file RELEASE_NOTES.md
-      - name: Remove the signing key
-        if: always()
-        run: rm -f "$RUNNER_TEMP/peach.p12"
+          version=$(sed -n 's/^val appVersion = "\(.*\)"$/\1/p' app/build.gradle.kts)
+          apk="release/peach-trainer-$version.apk"
+          if [ ! -f "$apk" ]; then
+            echo "::error::$apk is missing. Build, sign and add it first."
+            exit 1
+          fi
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "::error::v$version is already published."
+            exit 1
+          fi
+          gh release create "v$version" "$apk" --target "$GITHUB_SHA" --title "Peach Trainer $version" --notes-file RELEASE_NOTES.md
