@@ -46,6 +46,9 @@ class PlacementSource(
         return Topic(lesson, items[asked % items.size], yesNo = false)
     }
 
+    override fun otherTopic(answers: List<Answer>): Topic? =
+        stages.getOrNull(skill)?.get(stage)?.let { Topic(it, items.random(random), yesNo = false) }
+
     private fun nextSkill() {
         skill++
         stage = 0

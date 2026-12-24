@@ -1,6 +1,7 @@
 package com.peachtrainer.app
 
 import com.peachtrainer.app.lessons.Lesson
+import com.peachtrainer.app.music.Octave
 import com.peachtrainer.app.music.Skill
 import com.peachtrainer.app.training.Drill
 import com.peachtrainer.app.training.LessonSource
@@ -42,6 +43,55 @@ class DrillTest {
         }
     }
 
+    private fun assertNoRepeats(run: Drill, seed: Int) {
+        val random = Random(seed)
+        while (run.current != null) {
+            run.answer(correctly = random.nextInt(4) > 0)
+            run.advance()
+        }
+        val heard = run.answers.map { it.question.soundOf(it.question.sounding) }
+        assertFalse("${run.answers.first().question.lesson.id}, seed $seed", heard.zipWithNext().any { (a, b) -> a == b })
+    }
+
+    @Test
+    fun `no lesson plays exactly the same thing twice in a row`() {
+        for (shipped in shippedLessons.values.flatten()) {
+            repeat(20) { seed -> assertNoRepeats(drill(shipped, seed), seed) }
+        }
+        val twoNotes = lesson.copy(items = listOf("0", "7"), newItems = emptyList(), yesNoQuestions = 0)
+        repeat(200) { seed -> assertNoRepeats(drill(twoNotes, seed), seed) }
+    }
+
+    @Test
+    fun `the session and the placement test never play exactly the same thing twice in a row`() {
+        val lessons = shippedLessons
+        repeat(200) { seed ->
+            // One octave only, so that a note can't come back in another one.
+            val progress = lessons.mapValues { (_, path) ->
+                val low = path.map { it.copy(octaves = listOf(Octave.MIDDLE)) }
+                val done = 1 + seed % (low.size - 1)
+                SkillProgress(low.take(done), low[done], emptyMap())
+            }
+            for (skills in listOf(progress, progress.filterKeys { it == Skill.NOTES })) {
+                assertNoRepeats(Drill(PlannedSource(planSession(skills, 0, random = Random(seed)), Random(seed)), Random(seed)), seed)
+            }
+            val checkpoints = progress.mapValues { (_, state) -> state.done.filter { it.checkpoint } }.filterValues { it.isNotEmpty() }
+            if (checkpoints.isNotEmpty()) assertNoRepeats(Drill(PlacementSource(checkpoints, Random(seed)), Random(seed)), seed)
+        }
+    }
+
+    @Test
+    fun `one possible sound still makes a full drill`() {
+        val single = lesson.copy(items = listOf("0"), newItems = emptyList(), yesNoQuestions = 0)
+        assertEquals(20, drill(single).runAll().answers.size)
+    }
+
+    @Test
+    fun `the same note may follow in another octave`() {
+        val run = drill(lesson.copy(octaves = Octave.entries, yesNoQuestions = 0)).runAll()
+        assertTrue(run.answers.zipWithNext().any { (a, b) -> a.item == b.item })
+    }
+
     @Test
     fun `new and weak items come up more often`() {
         val counts = mutableMapOf<String, Int>()
@@ -55,7 +105,7 @@ class DrillTest {
     @Test
     fun `a missed item comes back after two other questions`() {
         repeat(30) { seed ->
-            val run = drill(lesson.copy(yesNoQuestions = 0), seed)
+            val run = drill(lesson.copy(yesNoQuestions = 0, octaves = Octave.entries), seed)
             val missed = run.answer(correctly = false).item
             repeat(2) {
                 run.advance()

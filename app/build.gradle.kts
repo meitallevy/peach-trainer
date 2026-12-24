@@ -7,7 +7,7 @@ plugins {
 }
 
 // The one place to change for a release. 1.2.3 becomes version code 10203.
-val appVersion = "1.2.0"
+val appVersion = "1.2.1"
 
 val signingKeyFile: String? = System.getenv("SIGNING_KEY_FILE")
 

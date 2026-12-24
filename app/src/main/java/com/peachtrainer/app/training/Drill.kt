@@ -50,6 +50,9 @@ interface QuestionSource {
 
     /** The next topic, or null when the run is over. */
     fun topic(answers: List<Answer>): Topic?
+
+    /** A topic to ask instead, when [topic] would sound exactly like the question before it. */
+    fun otherTopic(answers: List<Answer>): Topic? = topic(answers)
 }
 
 /** Questions from one lesson. New and weak items come up more often. */
@@ -85,10 +88,12 @@ private fun <T> List<T>.pickWeighted(random: Random, weight: (T) -> Double): T {
 }
 
 /** A list of topics fixed in advance. */
-class PlannedSource(private val topics: List<Topic>) : QuestionSource {
+class PlannedSource(private val topics: List<Topic>, private val random: Random = Random.Default) : QuestionSource {
     override val length get() = topics.size
 
     override fun topic(answers: List<Answer>): Topic? = topics.getOrNull(answers.size)
+
+    override fun otherTopic(answers: List<Answer>): Topic? = topics.randomOrNull(random)
 }
 
 /** Runs through a [QuestionSource], keeping score. */
@@ -127,11 +132,41 @@ class Drill(private val source: QuestionSource, private val random: Random = Ran
     /** Moves on to the next question, or to null at the end. */
     fun advance() {
         val planned = source.topic(answers)
+        if (planned == null) {
+            currentTopic = null
+            current = null
+            return
+        }
         val due = retries.entries.firstOrNull { it.value <= answers.size }?.key
-        val topic = if (planned != null && due != null) due.also { retries.remove(it) } else planned
-        currentTopic = topic
-        current = topic?.let(::ask)
+        // A repeat that would sound like the last question waits for the one after.
+        if (due != null && askFresh(due)) {
+            retries.remove(due)
+            return
+        }
+        if (askFresh(planned)) return
+        repeat(MAX_TRIES) {
+            if (askFresh(source.otherTopic(answers) ?: planned)) return
+        }
+        // Only one sound is possible, such as a custom drill with one note in one octave.
+        currentTopic = planned
+        current = ask(planned)
     }
+
+    /** Asks about [topic] with a sound that differs from the last question's. False if none was found. */
+    private fun askFresh(topic: Topic): Boolean {
+        val last = answers.lastOrNull()?.question?.heard()
+        repeat(MAX_TRIES) {
+            val question = ask(topic)
+            if (question.heard() != last) {
+                currentTopic = topic
+                current = question
+                return true
+            }
+        }
+        return false
+    }
+
+    private fun Question.heard() = soundOf(sounding)
 
     private fun record(answer: Answer): Answer {
         check(answers.lastOrNull()?.question !== answer.question) { "Already answered" }
@@ -158,6 +193,7 @@ class Drill(private val source: QuestionSource, private val random: Random = Ran
     companion object {
         /** How many other questions come between a mistake and its repeat. */
         const val RETRY_AFTER = 2
+        private const val MAX_TRIES = 30
         const val SKIP_CHECK_QUESTIONS = 10
 
         private val BEGINNER_CONTRASTS = mapOf(
