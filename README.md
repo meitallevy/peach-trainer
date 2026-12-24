@@ -4,7 +4,7 @@ A personal ear training app for Android, with trainers for notes, intervals, cho
 
 ## Download
 
-Versions up to 1.2.1 are under [Releases](https://github.com/meitallevy/peach-trainer/releases). Later ones are drafts there that only the owner sees, because they hold a key. Anyone else can [build](#build) the app without one. The app never looks for new versions by itself.
+Every version is under [Releases](https://github.com/meitallevy/peach-trainer/releases). The app never looks for new versions by itself.
 
 ## Change a lesson
 
@@ -22,7 +22,7 @@ The tests check that every lesson makes sense.
 
 The tab at the edge of every screen takes a screenshot to draw on and turns it into an issue here, with the picture in the `feedback-screenshots` branch. Without internet it waits on the phone.
 
-The [Suggest a fix](.github/workflows/suggest-fix.yml) workflow then lets Claude look into every new issue and open a pull request. Nothing is merged by itself. Merging one makes a new version.
+The [Suggest a fix](.github/workflows/suggest-fix.yml) workflow then lets Claude look into every new issue and open a pull request. Nothing is merged by itself. Merging one publishes a new version.
 
 To try an issue again, run the workflow by hand with its number.
 
@@ -36,7 +36,7 @@ Needs JDK 21 and the Android SDK.
 
 ## New versions
 
-The [Release](.github/workflows/release.yml) workflow builds and signs the app after every change to it on `main`, and keeps it as a draft release. It counts the last number up by itself. For a bigger step, raise `appVersion` in [`app/build.gradle.kts`](app/build.gradle.kts) and describe the changes in [`RELEASE_NOTES.md`](RELEASE_NOTES.md).
+The [Release](.github/workflows/release.yml) workflow builds, signs and publishes the app after every change to it on `main`. It counts the last number up by itself. For a bigger step, raise `appVersion` in [`app/build.gradle.kts`](app/build.gradle.kts) and describe the changes in [`RELEASE_NOTES.md`](RELEASE_NOTES.md).
 
 Every version must be signed with the same key, or Android refuses to install it over the old one.
 
@@ -44,7 +44,7 @@ Every version must be signed with the same key, or Android refuses to install it
 
 The workflows use three [Actions secrets](https://github.com/meitallevy/peach-trainer/settings/secrets/actions):
 
-- `PEACH_GITHUB_TOKEN`: a fine-grained token for this repository only, with contents, issues and pull requests. It is built into the app, so **never publish the draft releases or share the APKs**. When it expires, replace it and run **Release** again.
+- `PEACH_GITHUB_TOKEN`: a fine-grained token for this repository only, with contents, issues and pull requests. It is built into the app, which is public, so anyone can take it out. When it expires, is misused or gets cancelled, replace it and run **Release** again.
 - `SIGNING_KEY`: the app's signing key, as `<password>:<base64 of the key file>`
 - `CLAUDE_CODE_OAUTH_TOKEN`: made with `claude setup-token`
 

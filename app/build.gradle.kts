@@ -7,7 +7,7 @@ plugins {
 }
 
 // 1.2.3 becomes version code 10203. The Release workflow counts on from here by itself.
-val appVersion = System.getenv("APP_VERSION") ?: "1.2.2"
+val appVersion = System.getenv("APP_VERSION") ?: "1.2.3"
 
 val signingKeyFile: String? = System.getenv("SIGNING_KEY_FILE")
 
@@ -24,7 +24,7 @@ android {
         versionName = appVersion
         versionCode = appVersion.split(".").map(String::toInt)
             .let { (major, minor, patch) -> major * 10_000 + minor * 100 + patch }
-        // Lets the app open issues. It comes from a repository secret, so APKs that hold it must never be public.
+        // Lets the app open issues. It comes from a repository secret, and anyone with the APK can read it.
         buildConfigField("String", "GITHUB_KEY", "\"${System.getenv("PEACH_GITHUB_TOKEN").orEmpty().trim()}\"")
     }
 

@@ -1,7 +1,7 @@
-# Builds and signs the app after every change to it on main, such as a merged fix.
+# Builds, signs and publishes the app after every change to it on main, such as a merged fix.
 #
-# The app holds a key to this repository, and the repository is public. So the APK goes into a draft
-# release, which only people with write access can see. NEVER publish these drafts or upload the APK elsewhere.
+# The APK holds a key to this repository, and the releases are public. Meital knows and decided this.
+# If the key is misused or GitHub cancels it, make a new PEACH_GITHUB_TOKEN and run this workflow again.
 #
 # The version is appVersion from app/build.gradle.kts, or the next one after the latest release.
 #
@@ -69,11 +69,10 @@ jobs:
           trap 'rm -f "$SIGNING_KEY_FILE"' EXIT
           printf '%s' "${SIGNING_KEY#*:}" | base64 -d > "$SIGNING_KEY_FILE"
           ./gradlew testDebugUnitTest assembleRelease --no-build-cache
-      - name: Save as a draft that only the owner sees
+      - name: Publish
         run: |
           apk="peach-trainer-$APP_VERSION.apk"
           cp app/build/outputs/apk/release/app-release.apk "$apk"
-          printf '\n%s\n' "Keep this a draft: the APK holds a GitHub key." >> "$RUNNER_TEMP/notes.md"
           git tag "v$APP_VERSION"
           git push origin "v$APP_VERSION"
-          gh release create "v$APP_VERSION" "$apk" --draft --title "Peach Trainer $APP_VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          gh release create "v$APP_VERSION" "$apk" --title "Peach Trainer $APP_VERSION" --notes-file "$RUNNER_TEMP/notes.md"
