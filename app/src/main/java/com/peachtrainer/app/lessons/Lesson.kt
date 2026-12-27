@@ -75,11 +75,19 @@ data class Lesson(
     /** What can be asked. An edited lesson may name more than its frets hold. */
     val asked: List<String> get() = items.filter(::reaches).ifEmpty { items }
 
-    /** The possible answers when [item] is right. A major and a minor key may look the same, so they aren't mixed. */
-    fun choices(item: String): List<Item> {
+    /**
+     * The possible answers when [item] is right. A major and a minor key may look the same, so they aren't mixed.
+     * If the lesson mixes written notes with and without signs, at least [alike] of them have the same sign as
+     * the right one, even if the trainer has to lend some. Otherwise the sign alone would give the answer away.
+     */
+    fun choices(item: String, alike: Int = 3): List<Item> {
         val all = skill.items.filter { it.id in asked }
-        val right = skill.item(item) as? KeyItem ?: return all
-        return all.filter { (it as KeyItem).minor == right.minor }
+        val right = skill.item(item)
+        if (right is KeyItem) return all.filter { (it as KeyItem).minor == right.minor }
+        if (skill != Skill.READING || all.all { it.look == right.look }) return all
+        val missing = alike - all.count { it.look == right.look }
+        val lent = skill.items.filter { it.look == right.look && it !in all }.take(missing.coerceAtLeast(0))
+        return skill.items.filter { it in all || it in lent }
     }
 
     private fun stringsWith(pitchClass: Int) = strings.filter { fretOf(pitchClass, it, lowestFret) <= highestFret }

@@ -149,6 +149,8 @@ private fun written(prompt: Prompt, notes: List<Written>, stacked: Boolean, dire
 data class WrittenNoteItem(val letter: Int, val alter: Int) : Item {
     override val id = "CDEFGAB"[letter] + accidental(alter).replace('♯', '#').replace('♭', 'b')
 
+    override val look get() = alter
+
     override fun name(names: NoteNames) = names.spell(Written(letter, alter))
 
     override fun phrase(names: NoteNames) = name(names)
@@ -187,6 +189,9 @@ data class WrittenIntervalItem(override val id: String, val label: String, val d
 data class WrittenChordItem(val chord: ChordItem, val degrees: List<Int>) : Item {
     override val id get() = chord.id
 
+    /** Triads and 7th chords differ in their number of notes. */
+    override val look get() = degrees.size
+
     override fun name(names: NoteNames) = chord.name(names)
 
     override fun phrase(names: NoteNames) = chord.phrase(names)
@@ -207,6 +212,9 @@ data class WrittenChordItem(val chord: ChordItem, val degrees: List<Int>) : Item
 
 data class WrittenScaleItem(val scale: ScaleItem, val degrees: List<Int>) : Item {
     override val id get() = scale.id
+
+    /** Pentatonic and blues scales are shorter. */
+    override val look get() = degrees.size == 7
 
     override fun name(names: NoteNames) = scale.name(names)
 
@@ -229,6 +237,9 @@ data class KeyItem(val fifths: Int, val minor: Boolean) : Item {
     }
 
     override val id = "CDEFGAB"[tonic.letter] + accidental(tonic.alter).replace('♯', '#').replace('♭', 'b') + if (minor) "m" else ""
+
+    /** Sharps, flats or neither. */
+    override val look get() = fifths.compareTo(0)
 
     override fun name(names: NoteNames) = names.spell(tonic) + if (minor) " minor" else " major"
 

@@ -208,18 +208,22 @@ class Drill(private val source: QuestionSource, private val random: Random = Ran
     /** Not everything can be written from every note, so this looks for a start that leaves enough to choose from. */
     private fun find(topic: Topic): Question {
         val lesson = topic.lesson
-        val others = lesson.choices(topic.item).filter { it.id != topic.item }
+        val look = lesson.skill.item(topic.item).look
+        val others = lesson.choices(topic.item, alike = PICTURES).filter { it.id != topic.item }
         val (prompt, drawable) = List(PROMPTS_TO_COMPARE) { lesson.prompt(random, topic.item) }
             .map { prompt -> prompt to others.filter { it.picture(prompt) != null } }
-            .maxBy { it.second.size.coerceAtMost(PICTURES - 1) }
+            .maxWith(compareBy({ (_, items) -> items.count { it.look == look }.coerceAtMost(2) }, { it.second.size.coerceAtMost(PICTURES - 1) }))
         if (drawable.isEmpty()) return Question.Choice(lesson, topic.item, prompt)
-        val pictures = drawable.shuffled(random).take(PICTURES - 1).map { it.id } + topic.item
+        // Those that look alike come first, so that the right one doesn't stand out.
+        val pictures = drawable.shuffled(random).sortedByDescending { it.look == look }.take(PICTURES - 1).map { it.id } + topic.item
         return Question.Find(lesson, topic.item, prompt, pictures.shuffled(random))
     }
 
     /** A different item for a "no" answer. A one-item lesson borrows from the start of the trainer. */
     private fun otherItem(topic: Topic): String {
-        val pool = topic.lesson.choices(topic.item).map { it.id }.filter { it != topic.item }
+        val others = topic.lesson.choices(topic.item).filter { it.id != topic.item }
+        val look = topic.lesson.skill.item(topic.item).look
+        val pool = others.filter { it.look == look }.ifEmpty { others }.map { it.id }
             .ifEmpty { BEGINNER_CONTRASTS[topic.lesson.skill].orEmpty().filter { it != topic.item } }
             .ifEmpty { topic.lesson.copy(items = topic.lesson.skill.items.map { it.id }).choices(topic.item).map { it.id }.filter { it != topic.item } }
         return pool.random(random)

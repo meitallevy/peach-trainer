@@ -68,6 +68,12 @@ sealed interface Item {
 
     /** What there is to see. Null for the ear trainers, and where it can't be written simply. */
     fun picture(prompt: Prompt): Picture? = null
+
+    /**
+     * What tells the picture apart at a glance, such as the sharp of C♯. If only the right answer had it,
+     * nobody would need to read the rest. Null if nothing does.
+     */
+    val look: Any? get() = null
 }
 
 data class NoteItem(val pitchClass: Int) : Item {

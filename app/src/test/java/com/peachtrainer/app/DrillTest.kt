@@ -142,6 +142,35 @@ class DrillTest {
         }
     }
 
+    private fun lookOf(question: Question, id: String) = question.skill.item(id).look
+
+    @Test
+    fun `a sharp or flat never gives a written note away`() {
+        val oneSharp = Lesson("custom", Skill.READING, items = listOf("C", "E", "G", "C#"), ask = Ask.entries, yesNoQuestions = 4)
+        for (lesson in shippedLessons.getValue(Skill.READING) + oneSharp) repeat(20) { seed ->
+            for (answer in drill(lesson, seed).runAll().answers) {
+                val question = answer.question
+                val alike = question.options.count { it.look == lookOf(question, question.sounding) }
+                when (question) {
+                    is Question.Find -> assertEquals("${lesson.id} ${question.pictures}", question.pictures.size, alike)
+                    is Question.Choice -> assertTrue("${lesson.id} ${question.sounding}", alike >= 3)
+                    is Question.YesNo -> assertEquals(lesson.id, lookOf(question, question.asked), lookOf(question, question.sounding))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `the picture to find doesn't stand out if the lesson has others like it`() {
+        for (lesson in shippedLessons.values.flatten().filter { it.skill.isSeen && Ask.FIND in it.ask }) repeat(10) { seed ->
+            for (question in drill(lesson, seed).runAll().answers.map { it.question }.filterIsInstance<Question.Find>()) {
+                val look = lookOf(question, question.sounding)
+                if (question.pictures.isEmpty() || lesson.choices(question.sounding).count { it.look == look } < 2) continue
+                assertTrue("${lesson.id} ${question.sounding} in ${question.pictures}", question.pictures.count { lookOf(question, it) == look } >= 2)
+            }
+        }
+    }
+
     @Test
     fun `stars follow the pass mark`() {
         assertEquals(listOf(0, 1, 1, 2, 2, 3), listOf(79, 80, 89, 90, 99, 100).map { starsFor(it, 80) })
