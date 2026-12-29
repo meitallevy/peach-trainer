@@ -2,6 +2,7 @@ package com.peachtrainer.app.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -28,13 +29,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.peachtrainer.app.R
 import com.peachtrainer.app.lessons.Lesson
 import com.peachtrainer.app.lessons.Tune
+import com.peachtrainer.app.music.BuiltChordItem
+import com.peachtrainer.app.music.BuiltItem
 import com.peachtrainer.app.music.Item
 import com.peachtrainer.app.music.NoteNames
 import com.peachtrainer.app.music.Skill
+import com.peachtrainer.app.music.keysAround
 import com.peachtrainer.app.music.openString
 import com.peachtrainer.app.music.pitchClass
 
@@ -101,9 +106,31 @@ private fun SeenItems(lesson: Lesson, newItems: List<Item>, names: NoteNames, on
     }
     // A lesson without new items shows a few examples, because the shape may still be new.
     val shown = newItems.ifEmpty { if (lesson.checkpoint) emptyList() else lesson.skill.items.filter { it.id in lesson.items }.take(4) }
+    if (lesson.skill.isBuilt) {
+        for (item in shown.take(MOST_KEYBOARDS)) BuiltExample(lesson, item as BuiltItem, names) { onPlay(item) }
+        return
+    }
     CardGrid(shown, columnsFor(shown.map { it.picture(lesson.prompt(null, it.id)) })) { item, modifier ->
         val picture = item.picture(lesson.prompt(null, item.id)) ?: return@CardGrid
         PictureCard(picture, names, { onPlay(item) }, modifier, caption = item.name(names), label = "Play")
+    }
+}
+
+private const val MOST_KEYBOARDS = 4
+
+/** An interval or a chord on the piano. A tap plays it. */
+@Composable
+private fun BuiltExample(lesson: Lesson, item: BuiltItem, names: NoteNames, onPlay: () -> Unit) {
+    val prompt = lesson.prompt(null, item.id)
+    PeachCard(Modifier.clickable(onClickLabel = "Play", role = Role.Button, onClick = onPlay)) {
+        val symbol = (item as? BuiltChordItem)?.let { "${it.symbol(prompt.start, names)}: " }.orEmpty()
+        Text(symbol + item.name(names), style = MaterialTheme.typography.titleLarge)
+        val notes = item.notes(prompt)
+        Text(notes.joinToString(" ") { names.spell(it) }, style = MaterialTheme.typography.titleMedium, color = Peach.Quiet)
+        Spacer(Modifier.height(10.dp))
+        val keys = keysAround(prompt.start, prompt.play)
+        val labels = notes.associate { (if (it.midi > keys.last) it.midi - 12 else it.midi) to KeyLabel(LocalAccent.current.main, names.spell(it)) }
+        KeyRange(keys, names, labels = labels, height = 110.dp)
     }
 }
 

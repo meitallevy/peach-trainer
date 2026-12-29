@@ -80,7 +80,9 @@ val Skill.accent: Accent
         Skill.BARRE -> Accent(Color(0xFF6B7021), Color(0xFF4C5013), Color(0xFFE9EBC9), Color(0xFFB2B866))
         Skill.READING -> Accent(Color(0xFF4A5BB5), Color(0xFF334088), Color(0xFFDFE3F8), Color(0xFF98A4E0))
         Skill.WRITTEN_INTERVALS -> Accent(Color(0xFF1F7690), Color(0xFF125468), Color(0xFFD2EAF1), Color(0xFF76B8CC))
+        Skill.BUILD_INTERVALS -> Accent(Color(0xFFA85414), Color(0xFF7A3A09), Color(0xFFF9E2CF), Color(0xFFE0A06B))
         Skill.WRITTEN_CHORDS -> Accent(Color(0xFF9A3F8C), Color(0xFF6F2A64), Color(0xFFF4DBF0), Color(0xFFD08FC5))
+        Skill.BUILD_CHORDS -> Accent(Color(0xFFAD3A4F), Color(0xFF7E2537), Color(0xFFF8DBE0), Color(0xFFE08C9B))
         Skill.WRITTEN_SCALES -> Accent(Color(0xFF3A7D3C), Color(0xFF265A28), Color(0xFFD9EDD9), Color(0xFF8BC08C))
         Skill.KEYS -> Accent(Color(0xFF6A54A8), Color(0xFF4B397D), Color(0xFFE5DFF5), Color(0xFFAC9BDB))
     }

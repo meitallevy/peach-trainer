@@ -1,6 +1,6 @@
 # Peach Trainer
 
-A personal music training app for Android. It trains the ear (notes, intervals, chords, scales and chord progressions), the guitar (fretboard, chord shapes and barre chords) and written theory (reading notes, intervals, chords, scales and keys). It works offline and keeps all progress in a database on the phone. The internet is only used to send feedback.
+A personal music training app for Android. It trains the ear (notes, intervals, chords, scales and chord progressions), the guitar (fretboard, chord shapes and barre chords) and written theory (reading notes, intervals, chords, scales and keys, and building intervals and chords on a piano). It works offline and keeps all progress in a database on the phone. The internet is only used to send feedback.
 
 ## Download
 
@@ -13,7 +13,7 @@ The quickest way is in the app: open a lesson and tap the pencil. Those changes 
 To change the lessons that come with the app, edit the files in [`app/src/main/assets/lessons`](app/src/main/assets/lessons), one per trainer: their order, texts, tunes, questions and pass marks.
 
 - `items` are what a lesson asks for, and `newItems` the ones it introduces. Notes are numbered from 0 (C) to 11 (B) and intervals by their size in half steps. Everything else has names, listed in [`Items.kt`](app/src/main/java/com/peachtrainer/app/music/Items.kt) and [`Written.kt`](app/src/main/java/com/peachtrainer/app/music/Written.kt).
-- Guitar and theory lessons `ask` to `NAME` what is shown, to `FIND` what is named, or both. [`Lesson.kt`](app/src/main/java/com/peachtrainer/app/lessons/Lesson.kt) lists their other settings, such as `strings`, frets, `clefs` and `writing`.
+- Guitar and theory lessons `ask` to `NAME` what is shown, to `FIND` what is named, or both. [`Lesson.kt`](app/src/main/java/com/peachtrainer/app/lessons/Lesson.kt) lists their other settings, such as `strings`, frets, `clefs`, `writing` and `keyNames`.
 - Tunes are lists of `midi:beats`.
 - A lesson with `"checkpoint": true` closes a part of the path, and the placement test takes its questions from it.
 

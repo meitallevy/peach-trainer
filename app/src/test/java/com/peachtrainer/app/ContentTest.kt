@@ -5,6 +5,7 @@ import com.peachtrainer.app.lessons.introduce
 import com.peachtrainer.app.lessons.lessonFromJson
 import com.peachtrainer.app.lessons.toJson
 import com.peachtrainer.app.music.BarreItem
+import com.peachtrainer.app.music.BuiltChordItem
 import com.peachtrainer.app.music.Clef
 import com.peachtrainer.app.music.Family
 import com.peachtrainer.app.music.IntervalItem
@@ -126,7 +127,7 @@ class ContentTest {
             assertTrue("$skill ends with a checkpoint", path.last().checkpoint)
             for (lesson in path) {
                 assertTrue(lesson.id, lesson.checkpoint || lesson.mood.isNotBlank())
-                assertTrue("${lesson.id} has too many buttons", lesson.items.all { lesson.choices(it).size <= 14 })
+                assertTrue("${lesson.id} has too many buttons", lesson.skill.isBuilt || lesson.items.all { lesson.choices(it).size <= 14 })
             }
         }
     }
@@ -229,6 +230,10 @@ class ContentTest {
         assertNull("no double flats", letters(Skill.WRITTEN_CHORDS, "dim7", c))
         assertEquals("A B C D E F G♯ A", letters(Skill.WRITTEN_SCALES, "harmonic", Written(33)))
         assertEquals("A C D E♭ E G A", letters(Skill.WRITTEN_SCALES, "blues", Written(33)))
+        assertEquals("C E♭ G♭ B♭♭", letters(Skill.BUILD_CHORDS, "dim7", c))
+        assertEquals("C E G B♭ D♭", letters(Skill.BUILD_CHORDS, "7b9", c))
+        assertEquals("F C♯", letters(Skill.BUILD_INTERVALS, "d4", Written(38), Play.DOWN))
+        assertEquals("C♯m7♭5", (Skill.BUILD_CHORDS.item("m7b5") as BuiltChordItem).symbol(Written(28, 1), names))
         assertEquals("Si♭", NoteNames(NoteNaming.SOLFEGE).spell(Written(6, -1)))
         val key = { id: String -> (Skill.KEYS.item(id) as KeyItem).fifths }
         assertEquals(listOf(0, 1, 2, 6, 7, -1, -3, -6, -7), listOf("C", "G", "D", "F#", "C#", "F", "Eb", "Gb", "Cb").map(key))

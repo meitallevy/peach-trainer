@@ -23,12 +23,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.peachtrainer.app.R
 import com.peachtrainer.app.music.NoteNames
 import com.peachtrainer.app.music.NoteNaming
+import com.peachtrainer.app.music.pitchClass
 
 enum class KeyMark { CORRECT, WRONG }
 
@@ -50,6 +53,59 @@ fun PianoKeyboard(
         val blackWidth = whiteWidth * 0.78f
         for ((note, afterWhite) in BLACK) {
             Key(note, blackWidth, 124.dp, whiteWidth * afterWhite - blackWidth / 2, true, note in enabled, marks[note], note == ringing, names, onKey)
+        }
+    }
+}
+
+/** A key of the [KeyRange] that stands out, with the name to write on it. */
+data class KeyLabel(val color: Color, val name: String)
+
+/** Any stretch of the piano that begins and ends with a white key, by MIDI numbers. */
+@Composable
+fun KeyRange(
+    keys: IntRange,
+    names: NoteNames,
+    modifier: Modifier = Modifier,
+    labels: Map<Int, KeyLabel> = emptyMap(),
+    /** Whether the other white keys show their names. */
+    showNames: Boolean = false,
+    height: Dp = 210.dp,
+    onKey: ((midi: Int) -> Unit)? = null,
+) {
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val (white, black) = keys.partition { pitchClass(it) in WHITE }
+        val whiteWidth = maxWidth / white.size
+        val blackWidth = whiteWidth * 0.7f
+        for (midi in white + black) {
+            val isBlack = midi in black
+            val label = labels[midi]
+            val whiteBefore = white.count { it < midi }
+            val shape = RoundedCornerShape(bottomStart = 8.dp, bottomEnd = 8.dp, topStart = 3.dp, topEnd = 3.dp)
+            val name = label?.name ?: if (showNames && !isBlack) names.concert[midi] else ""
+            // The octave tells two keys with the same name apart.
+            val description = "Key ${names.concert[midi]}${midi / 12 - 1}"
+            Box(
+                Modifier
+                    .offset(x = if (isBlack) whiteWidth * whiteBefore - blackWidth / 2 else whiteWidth * whiteBefore)
+                    .width(if (isBlack) blackWidth else whiteWidth)
+                    .height(if (isBlack) height * 0.6f else height)
+                    .padding(horizontal = 1.dp)
+                    .clip(shape)
+                    .background(label?.color ?: if (isBlack) Peach.Ink else Color.White)
+                    // A chosen key keeps an edge, or it would melt into a chosen neighbour.
+                    .border(if (label != null) 1.5.dp else 1.dp, if (label != null) Color.White else if (isBlack) Color.Transparent else Peach.Line, shape)
+                    .then(if (onKey == null) Modifier else Modifier.clickable(role = Role.Button) { onKey(midi) })
+                    .semantics {
+                        contentDescription = description
+                        selected = label != null
+                    },
+                contentAlignment = Alignment.BottomCenter,
+            ) {
+                val ink = if (label != null || isBlack) Color.White else Peach.Ink
+                // Names such as Sol♯ are wider than a black key, so the sign goes below.
+                val text = if (names.naming == NoteNaming.SOLFEGE) name.replaceFirst(Regex("(?=[♯♭])"), "\n") else name
+                Text(text, Modifier.padding(bottom = 10.dp), color = ink, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, softWrap = false)
+            }
         }
     }
 }

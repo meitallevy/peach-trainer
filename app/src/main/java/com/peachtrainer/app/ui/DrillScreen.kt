@@ -42,10 +42,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.peachtrainer.app.R
+import com.peachtrainer.app.music.BuiltChordItem
 import com.peachtrainer.app.music.Item
 import com.peachtrainer.app.music.KeyItem
 import com.peachtrainer.app.music.NoteNames
 import com.peachtrainer.app.music.Picture
+import com.peachtrainer.app.music.Play
 import com.peachtrainer.app.music.Skill
 import com.peachtrainer.app.music.openString
 import com.peachtrainer.app.music.pitchClass
@@ -66,6 +68,8 @@ fun DrillScreen(
     onYesNo: (Boolean) -> Unit,
     onHear: (String) -> Unit,
     onNext: () -> Unit,
+    onKey: (Int) -> Unit = {},
+    onCheck: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().padding(bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.padding(start = 8.dp, end = 20.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -100,17 +104,21 @@ fun DrillScreen(
                     val wanted = question.skill.item(question.sounding).phrase(names)
                     if (question.pictures.isEmpty()) "Find $wanted on ${stringName(question.prompt.string, names)}" else "Which one is $wanted?"
                 }
+                is Question.Build -> buildTitle(question, names)
                 is Question.YesNo -> "Is this ${question.skill.item(question.asked).phrase(names)}?"
             }
             Text(title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
             Spacer(Modifier.height(20.dp))
-            if (state.question.skill.isSeen) {
+            if (state.question is Question.Build) {
+                BuiltNotes(state, names, onReplay)
+            } else if (state.question.skill.isSeen) {
                 ShownPicture(state, names)
             } else {
                 SoundWave(isPlaying, Modifier.fillMaxWidth().height(90.dp).clickable(onClickLabel = "Play again", onClick = onReplay))
             }
             Text(
                 when {
+                    state.question is Question.Build -> buildHint(state)
                     state.canHearOptions && state.question.let { it is Question.Find && it.pictures.isEmpty() } -> "Tap any fret to hear it"
                     state.canHearOptions -> "Tap any answer to hear it"
                     state.question.skill.isSeen -> ""
@@ -123,12 +131,19 @@ fun DrillScreen(
         }
 
         Box(Modifier.fillMaxWidth().heightIn(min = 112.dp).padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
-            state.answer?.let { Feedback(it, names, state.waitsForNext, onNext) }
+            val answer = state.answer
+            if (answer != null) {
+                Feedback(answer, names, state.waitsForNext, onNext)
+            } else if ((state.question as? Question.Build)?.isOneKey == false) {
+                ChunkyButton("Check", onCheck, Modifier.fillMaxWidth(), enabled = state.pressed.isNotEmpty())
+            }
         }
         Spacer(Modifier.height(12.dp))
 
         val question = state.question
-        if (question !is Question.YesNo || state.canHearOptions) {
+        if (question is Question.Build) {
+            BuildKeys(question, state, names, onKey)
+        } else if (question !is Question.YesNo || state.canHearOptions) {
             Options(question, state, names, onChoose = if (state.answer == null) onChoose else onHear)
         } else {
             Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -158,6 +173,57 @@ private fun ShownPicture(state: DrillState, names: NoteNames) {
         is Picture.Staff -> PeachCard { StaffView(picture, Modifier.align(Alignment.CenterHorizontally), minGaps = 17f) }
         else -> PeachCard { PictureView(picture, names, frets, Modifier.align(Alignment.CenterHorizontally)) }
     }
+}
+
+private fun buildTitle(question: Question.Build, names: NoteNames): String {
+    val item = question.item
+    val start = question.prompt.start
+    if (item is BuiltChordItem) return "Build ${item.symbol(start, names)}"
+    return "Find the note ${item.phrase(names)} ${if (question.prompt.play == Play.DOWN) "below" else "above"} ${names.spell(start)}"
+}
+
+private fun buildHint(state: DrillState): String {
+    val isOneKey = (state.question as Question.Build).isOneKey
+    return when {
+        state.canHearOptions -> "Tap the notes or any key to hear them"
+        state.answer != null || isOneKey -> ""
+        else -> "Choose every note, in any octave"
+    }
+}
+
+/** Once it is answered: the notes as they are written. A tap plays them. */
+@Composable
+private fun BuiltNotes(state: DrillState, names: NoteNames, onHear: () -> Unit) {
+    if (state.answer == null) return
+    val picture = state.question.pictureOf(state.question.sounding) ?: return
+    PeachCard(Modifier.clickable(onClickLabel = "Play", role = Role.Button, onClick = onHear)) {
+        PictureView(picture, names, 0..0, Modifier.align(Alignment.CenterHorizontally))
+    }
+    Spacer(Modifier.height(8.dp))
+}
+
+@Composable
+private fun BuildKeys(question: Question.Build, state: DrillState, names: NoteNames, onKey: (Int) -> Unit) {
+    val accent = LocalAccent.current
+    val answer = state.answer
+    val labels = buildMap {
+        if (question.isOneKey) put(question.prompt.start.midi, KeyLabel(accent.main, names.spell(question.prompt.start)))
+        if (answer == null) {
+            for (midi in state.pressed) put(midi, KeyLabel(accent.main, ""))
+        } else {
+            val wanted = question.wanted
+            for (midi in answer.pressed) {
+                // The right note in another octave is right too.
+                val right = wanted.entries.find { !question.isOneKey && pitchClass(it.key) == pitchClass(midi) }?.value
+                put(midi, if (right == null) KeyLabel(Peach.Bad, names.concert[midi]) else KeyLabel(Peach.Good, names.spell(right)))
+            }
+            val found = answer.pressed.map(::pitchClass)
+            for ((midi, note) in wanted) {
+                if (question.isOneKey || pitchClass(midi) !in found) put(midi, KeyLabel(Peach.Good, names.spell(note)))
+            }
+        }
+    }
+    KeyRange(question.keys, names, Modifier.padding(horizontal = 12.dp), labels, question.lesson.keyNames, onKey = onKey)
 }
 
 /** Such as "string 5 (A)". */
@@ -231,6 +297,7 @@ private fun Feedback(answer: Answer, names: NoteNames, waitsForNext: Boolean, on
     val skill = answer.question.skill
     val played = skill.item(answer.question.sounding).phrase(names)
     val question = answer.question
+    if (question is Question.Build) return BuildFeedback(question, answer, names, waitsForNext, onNext)
     val given = answer.given?.takeIf { question is Question.Find }?.let { skill.item(it).phrase(names) }
     val text = when {
         // What it should have been is marked in green.
@@ -240,11 +307,30 @@ private fun Feedback(answer: Answer, names: NoteNames, waitsForNext: Boolean, on
         question is Question.YesNo && !question.answerIsYes -> "Right, that was $played"
         else -> "Right, it’s $played"
     }
+    FeedbackText(text, answer.correct, waitsForNext, onNext)
+}
+
+@Composable
+private fun BuildFeedback(question: Question.Build, answer: Answer, names: NoteNames, waitsForNext: Boolean, onNext: () -> Unit) {
+    val given = answer.given?.let { question.skill.item(it).phrase(names) }
+    val isDown = question.prompt.play == Play.DOWN
+    val text = when {
+        answer.correct -> if (question.isOneKey) "Right!" else "Right, it’s ${question.item.phrase(names)}"
+        given != null -> "That’s $given"
+        !question.isOneKey -> "Not quite. It’s ${question.item.phrase(names)}"
+        answer.pressed.single() == question.prompt.start.midi -> "That’s the same note"
+        else -> if (isDown) "That’s above it, not below" else "That’s below it, not above"
+    }
+    FeedbackText(text, answer.correct, waitsForNext, onNext)
+}
+
+@Composable
+private fun FeedbackText(text: String, isRight: Boolean, waitsForNext: Boolean, onNext: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text,
             style = MaterialTheme.typography.headlineSmall,
-            color = if (answer.correct) Peach.Good else Peach.Bad,
+            color = if (isRight) Peach.Good else Peach.Bad,
             textAlign = TextAlign.Center,
         )
         if (waitsForNext) ChunkyButton("Next", onNext, Modifier.fillMaxWidth())

@@ -1,6 +1,7 @@
 package com.peachtrainer.app.lessons
 
 import com.peachtrainer.app.music.BarreItem
+import com.peachtrainer.app.music.BuiltItem
 import com.peachtrainer.app.music.Clef
 import com.peachtrainer.app.music.Item
 import com.peachtrainer.app.music.KeyItem
@@ -14,6 +15,7 @@ import com.peachtrainer.app.music.WrittenNoteItem
 import com.peachtrainer.app.music.fretOf
 import com.peachtrainer.app.music.pitchClass
 import com.peachtrainer.app.sound.NoteEvent
+import kotlin.math.abs
 import kotlin.random.Random
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -63,6 +65,8 @@ data class Lesson(
     val writing: List<Writing> = listOf(Writing.STAFF),
     /** For the other written music: whether it may start on a black key. */
     val blackRoots: Boolean = false,
+    /** For building on the piano: whether the white keys show their names. */
+    val keyNames: Boolean = false,
     /** Closes a part of the path. The placement test asks questions from the checkpoints. */
     val checkpoint: Boolean = false,
 ) {
@@ -130,9 +134,34 @@ data class Lesson(
                 val lowestRoot = if (skill == Skill.WRITTEN_SCALES) 55 else if (play == Play.DOWN) 64 else 52
                 shape.copy(root = lowestRoot + pitchClass(start.midi - lowestRoot), start = start)
             }
+            Skill.BUILD_INTERVALS, Skill.BUILD_CHORDS -> {
+                val built = skill.item(item) as BuiltItem
+                val play = if (skill == Skill.BUILD_INTERVALS) play.pick() else Play.UP
+                val start = buildStarts(built, base.copy(play = play)).pick()
+                base.copy(root = start.midi, play = play, start = start)
+            }
             Skill.KEYS -> base.copy(letters = writing.pick() == Writing.LETTERS)
             else -> base
         }
+    }
+
+    /** The notes [built] can start from, placed so that the whole octave fits on the keys that are shown. */
+    private fun buildStarts(built: BuiltItem, prompt: Prompt): List<Written> {
+        val white = (28..34).map { Written(it) }
+        val black = if (!blackRoots) emptyList() else {
+            (28..34).flatMap { step -> listOf(1, -1).map { Written(step, it) } }
+                .filter { pitchClass(it.midi) in BLACK_KEYS }
+                .groupBy { it.midi }.values
+                // Of C♯ and D♭, the one that is easier to write: C♯ minor, but D♭ major.
+                .flatMap { twins ->
+                    val signs = twins.associateWith { twin -> built.notes(prompt.copy(start = twin)).sumOf { abs(it.alter) } }
+                    twins.filter { signs[it] == signs.values.min() }
+                }
+        }
+        return (white + black)
+            .filter { built.picture(prompt.copy(start = it)) != null }
+            .map { if (it.midi > 64) it.copy(step = it.step - 7) else it }
+            .map { if (prompt.play == Play.DOWN) it.copy(step = it.step + 7) else it }
     }
 
     private fun prompt(random: Random): Prompt {

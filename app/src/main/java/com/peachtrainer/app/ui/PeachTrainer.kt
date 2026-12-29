@@ -141,6 +141,8 @@ private fun Content(screen: Screen, model: TrainerViewModel, actions: DeviceActi
             onChoose = model::choose,
             onYesNo = model::answerYesNo,
             onHear = model::hear,
+            onKey = model::pressKey,
+            onCheck = model::checkKeys,
             onNext = model::nextQuestion,
         )
         is Screen.Results -> ResultsScreen(

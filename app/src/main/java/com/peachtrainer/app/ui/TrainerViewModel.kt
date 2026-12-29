@@ -70,6 +70,8 @@ data class DrillState(
     /** False until the sound itself starts, so the reference can't be answered by mistake. */
     val canAnswer: Boolean = false,
     val answer: Answer? = null,
+    /** The piano keys chosen so far for a chord. */
+    val pressed: Set<Int> = emptySet(),
     /** After the answer: the option that is playing now. */
     val heard: String? = null,
     /** False while a right answer is about to move on by itself. */
@@ -208,9 +210,30 @@ class TrainerViewModel(
     private fun pickTimbre(skill: Skill) =
         if (skill.family == Family.GUITAR) Timbre.GUITAR else settings.value.timbre ?: Timbre.entries.random()
 
-    fun choose(item: String) = answer { if (it.current is Question.YesNo) null else it.choose(item) }
+    fun choose(item: String) = answer { if (it.current is Question.Choice || it.current is Question.Find) it.choose(item) else null }
 
     fun answerYesNo(yes: Boolean) = answer { if (it.current is Question.YesNo) it.answerYesNo(yes) else null }
+
+    /** A piano key: the answer to an interval, one more or one less note of a chord, or once answered just its sound. */
+    fun pressKey(midi: Int) {
+        val state = (_screen.value as? Screen.DrillRun)?.state ?: return
+        val question = state.question as? Question.Build ?: return
+        when {
+            state.answer != null -> {
+                autoAdvance?.cancel()
+                updateDrill { it.copy(heard = null, waitsForNext = true) }
+                play { player.play(listOf(NoteEvent(midi, 0, KEY_MS)), state.timbre) }
+            }
+            question.isOneKey -> answer { it.build(setOf(midi)) }
+            else -> updateDrill { it.copy(pressed = if (midi in it.pressed) it.pressed - midi else it.pressed + midi) }
+        }
+    }
+
+    /** Checks the chord that was built. */
+    fun checkKeys() {
+        val pressed = (_screen.value as? Screen.DrillRun)?.state?.pressed.orEmpty()
+        if (pressed.isNotEmpty()) answer { if (it.current is Question.Build) it.build(pressed) else null }
+    }
 
     private fun answer(give: (Drill) -> Answer?) {
         val run = drill ?: return
@@ -432,6 +455,7 @@ class TrainerViewModel(
         private const val REFERENCE_MS = 700
         private const val RESET_MS = 500
         private const val GAP_MS = 250
+        private const val KEY_MS = 1200
         private const val COMPARE_GAP_MS = 350L
         private const val CORRECT_PAUSE_MS = 1200L
         private const val RESET_LOWEST = 55
