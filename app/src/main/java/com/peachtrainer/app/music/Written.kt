@@ -257,12 +257,65 @@ data class KeyItem(val fifths: Int, val minor: Boolean) : Item {
     }
 }
 
+/** Something to find on the keys of a piano. The prompt's start is the given note or the root. */
+sealed interface BuiltItem : Item {
+    /** Everything it is made of, the start included. */
+    fun notes(prompt: Prompt): List<Written>
+
+    /** The notes to find. */
+    fun wanted(prompt: Prompt): List<Written> = notes(prompt)
+}
+
+data class BuiltIntervalItem(val interval: WrittenIntervalItem) : BuiltItem {
+    override val id get() = interval.id
+
+    override fun name(names: NoteNames) = interval.name(names)
+
+    /** "Diminished 5th" and not "tritone", because the spelling matters here. */
+    override fun phrase(names: NoteNames) = withArticle(interval.label.lowercase())
+
+    override fun sound(prompt: Prompt) = interval.sound(prompt)
+
+    override fun notes(prompt: Prompt): List<Written> {
+        val sign = if (prompt.play == Play.DOWN) -1 else 1
+        return listOf(prompt.start, prompt.start.up(sign * interval.degrees, sign * interval.semitones))
+    }
+
+    override fun wanted(prompt: Prompt) = notes(prompt).drop(1)
+
+    override fun picture(prompt: Prompt) = written(prompt.copy(letters = true), notes(prompt), stacked = false, prompt.play)
+}
+
+/** [suffix] is what follows the root in chord notation, such as m7 in Cm7. */
+data class BuiltChordItem(val chord: ChordItem, val degrees: List<Int>, val suffix: String) : BuiltItem {
+    override val id get() = chord.id
+
+    override fun name(names: NoteNames) = chord.name(names)
+
+    override fun phrase(names: NoteNames) = chord.phrase(names)
+
+    fun symbol(root: Written, names: NoteNames) = names.spell(root) + suffix
+
+    override fun sound(prompt: Prompt) = chord.sound(prompt.copy(play = Play.TOGETHER))
+
+    override fun notes(prompt: Prompt) = chord.steps.zip(degrees) { semitones, degree -> prompt.start.up(degree, semitones) }
+
+    /** On the keys a double flat is as easy as any other note, so here nothing is left out. */
+    override fun picture(prompt: Prompt) = Picture.Letters(notes(prompt))
+}
+
+/** The keys to show for a question: at least an octave from the [start], and always from a C to an E or from an F to a B. */
+fun keysAround(start: Written, play: Play): IntRange {
+    val lowest = if (play == Play.DOWN) start.midi - 12 else start.midi
+    return if (lowest >= Written.MIDDLE_C.midi) 60..76 else 53..71
+}
+
 val WRITTEN_NOTES: List<Item> = listOf(0, 1, -1).flatMap { alter ->
     // E♯, B♯, C♭ and F♭ are left for the scales that need them.
     (0..6).filterNot { alter == 1 && it in listOf(2, 6) || alter == -1 && it in listOf(0, 3) }.map { WrittenNoteItem(it, alter) }
 }
 
-val WRITTEN_INTERVALS: List<Item> = listOf(
+val WRITTEN_INTERVALS: List<WrittenIntervalItem> = listOf(
     WrittenIntervalItem("m2", "Minor 2nd", 1, 1),
     WrittenIntervalItem("M2", "Major 2nd", 1, 2),
     WrittenIntervalItem("m3", "Minor 3rd", 2, 3),
@@ -282,6 +335,8 @@ val WRITTEN_INTERVALS: List<Item> = listOf(
     WrittenIntervalItem("d7", "Diminished 7th", 6, 9),
 )
 
+val BUILT_INTERVALS: List<Item> = WRITTEN_INTERVALS.map(::BuiltIntervalItem)
+
 /** [chords] and [scales] are the ones the ear trainers use. */
 fun writtenChords(chords: List<ChordItem>): List<Item> {
     val degrees = mapOf(
@@ -291,6 +346,22 @@ fun writtenChords(chords: List<ChordItem>): List<Item> {
         "sus4" to listOf(0, 3, 4), "sus2" to listOf(0, 1, 4),
     )
     return chords.filter { it.id in degrees }.map { WrittenChordItem(it, degrees.getValue(it.id)) }
+}
+
+fun builtChords(chords: List<ChordItem>): List<Item> {
+    val triad = listOf(0, 2, 4)
+    val seventh = listOf(0, 2, 4, 6)
+    val ninth = listOf(0, 2, 4, 6, 8)
+    val spelling = mapOf(
+        "major" to (triad to ""), "minor" to (triad to "m"), "dim" to (triad to "dim"), "aug" to (triad to "aug"),
+        "sus4" to (listOf(0, 3, 4) to "sus4"), "sus2" to (listOf(0, 1, 4) to "sus2"),
+        "7" to (seventh to "7"), "maj7" to (seventh to "maj7"), "m7" to (seventh to "m7"),
+        "m7b5" to (seventh to "m7♭5"), "dim7" to (seventh to "dim7"), "mM7" to (seventh to "m(maj7)"),
+        "aug7" to (seventh to "aug7"), "7sus4" to (listOf(0, 3, 4, 6) to "7sus4"),
+        "6" to (listOf(0, 2, 4, 5) to "6"), "m6" to (listOf(0, 2, 4, 5) to "m6"), "add9" to (listOf(0, 2, 4, 8) to "add9"),
+        "9" to (ninth to "9"), "maj9" to (ninth to "maj9"), "m9" to (ninth to "m9"), "7b9" to (ninth to "7♭9"),
+    )
+    return chords.map { chord -> spelling.getValue(chord.id).let { (degrees, suffix) -> BuiltChordItem(chord, degrees, suffix) } }
 }
 
 fun writtenScales(scales: List<ScaleItem>): List<Item> {

@@ -1,0 +1,262 @@
+[
+  {
+    "id": "build-chords-major",
+    "skill": "BUILD_CHORDS",
+    "title": "Major chords on the keys",
+    "mood": "Four half steps, then three",
+    "explanation": "A letter alone, such as C, means a major chord. Start on that note, go up four half steps and then three more: C, E, G. Tap every note and then Check. A minor chord has a small m, as in Cm, and starts with the three: C, E♭, G.",
+    "newItems": ["major", "minor"],
+    "items": ["major", "minor"],
+    "keyNames": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-no-names",
+    "skill": "BUILD_CHORDS",
+    "title": "Major and minor without names",
+    "mood": "Find the root by the black keys",
+    "explanation": "The names on the keys are gone. Find the root first: C is left of the two black keys, F is left of the three.",
+    "items": ["major", "minor"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-dim",
+    "skill": "BUILD_CHORDS",
+    "title": "Diminished: dim",
+    "mood": "Three and three",
+    "explanation": "Cdim is a minor chord with its 5th a half step lower: C, E♭, G♭. Some books write a small circle, C°.",
+    "newItems": ["dim"],
+    "items": ["major", "minor", "dim"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-aug",
+    "skill": "BUILD_CHORDS",
+    "title": "Augmented: aug",
+    "mood": "Four and four",
+    "explanation": "Caug is a major chord with its 5th a half step higher: C, E, G♯. Some books write C+.",
+    "newItems": ["aug"],
+    "items": ["major", "minor", "aug"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-check-triads",
+    "skill": "BUILD_CHORDS",
+    "title": "The four triads on the keys",
+    "explanation": "Major, minor, diminished and augmented, on any white key.",
+    "items": ["major", "minor", "dim", "aug"],
+    "checkpoint": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-black-major",
+    "skill": "BUILD_CHORDS",
+    "title": "Major and minor on black keys",
+    "mood": "From B♭, F♯ and friends",
+    "explanation": "The distances stay the same: four and three, or three and four. The sign belongs to the root, so B♭m is a minor chord on B♭.",
+    "items": ["major", "minor"],
+    "blackRoots": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-black-triads",
+    "skill": "BUILD_CHORDS",
+    "title": "Triads from any key",
+    "mood": "Dim and aug too",
+    "explanation": "All four kinds, on black and white keys.",
+    "items": ["major", "minor", "dim", "aug"],
+    "blackRoots": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-sus",
+    "skill": "BUILD_CHORDS",
+    "title": "Suspended: sus4 and sus2",
+    "mood": "The 3rd moves away",
+    "explanation": "In Csus4 the 3rd is replaced by the 4th: C, F, G. In Csus2 by the 2nd: C, D, G. The 5th stays where it is.",
+    "newItems": ["sus4", "sus2"],
+    "items": ["major", "minor", "sus4", "sus2"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-check-three",
+    "skill": "BUILD_CHORDS",
+    "title": "Every chord of three notes",
+    "explanation": "The four triads and the suspended chords, from any key.",
+    "items": ["major", "minor", "dim", "aug", "sus4", "sus2"],
+    "blackRoots": true,
+    "checkpoint": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-seventh",
+    "skill": "BUILD_CHORDS",
+    "title": "Dominant 7th: 7",
+    "mood": "A major chord and a minor 7th",
+    "explanation": "C7 is C, E, G and B♭. The 7 alone always means the minor 7th, two half steps below the octave.",
+    "newItems": ["7"],
+    "items": ["major", "7"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-major-seventh",
+    "skill": "BUILD_CHORDS",
+    "title": "Major 7th: maj7",
+    "mood": "A half step below the octave",
+    "explanation": "Cmaj7 is C, E, G and B. Compare it with C7, where the top note is a half step lower. Some books write CM7 or a small triangle.",
+    "newItems": ["maj7"],
+    "items": ["7", "maj7"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-minor-seventh",
+    "skill": "BUILD_CHORDS",
+    "title": "Minor 7th: m7",
+    "mood": "A minor chord and a minor 7th",
+    "explanation": "Cm7 is C, E♭, G and B♭. The m is about the 3rd and the 7 about the 7th, so read them one by one.",
+    "newItems": ["m7"],
+    "items": ["7", "maj7", "m7"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-half-dim",
+    "skill": "BUILD_CHORDS",
+    "title": "Half-diminished: m7♭5",
+    "mood": "Read it piece by piece",
+    "explanation": "Cm7♭5 says it all: Cm7, with the 5th a half step lower. C, E♭, G♭, B♭. Another way to write it is Cø.",
+    "newItems": ["m7b5"],
+    "items": ["m7", "m7b5"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-dim-seventh",
+    "skill": "BUILD_CHORDS",
+    "title": "Diminished 7th: dim7",
+    "mood": "Three, three and three",
+    "explanation": "Cdim7 is a stack of minor 3rds: C, E♭, G♭ and then B♭♭, which is the same key as A. All the gaps are equal.",
+    "newItems": ["dim7"],
+    "items": ["m7b5", "dim7"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-check-sevenths",
+    "skill": "BUILD_CHORDS",
+    "title": "The five 7th chords on the keys",
+    "explanation": "7, maj7, m7, m7♭5 and dim7, on any white key.",
+    "items": ["7", "maj7", "m7", "m7b5", "dim7"],
+    "checkpoint": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-black-sevenths",
+    "skill": "BUILD_CHORDS",
+    "title": "7th chords from any key",
+    "mood": "More black keys",
+    "explanation": "Build the triad first and add the 7th last. Counting back from the octave is quickest.",
+    "items": ["7", "maj7", "m7", "m7b5", "dim7"],
+    "blackRoots": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-sixths",
+    "skill": "BUILD_CHORDS",
+    "title": "6th chords: 6 and m6",
+    "mood": "A step above the 5th",
+    "explanation": "C6 is a major chord with the major 6th: C, E, G, A. Cm6 is a minor chord with that same A.",
+    "newItems": ["6", "m6"],
+    "items": ["6", "m6", "7", "m7"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-minor-major",
+    "skill": "BUILD_CHORDS",
+    "title": "Minor-major 7th: m(maj7)",
+    "mood": "Two signs in one",
+    "explanation": "Cm(maj7) is C, E♭, G and B: a minor chord with a major 7th. The brackets keep the two apart.",
+    "newItems": ["mM7"],
+    "items": ["m7", "maj7", "mM7"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-altered-sevenths",
+    "skill": "BUILD_CHORDS",
+    "title": "7sus4 and aug7",
+    "mood": "A 7th chord with one change",
+    "explanation": "C7sus4 is C7 with the 4th in place of the 3rd: C, F, G, B♭. Caug7 is C7 with the 5th a half step higher: C, E, G♯, B♭.",
+    "newItems": ["7sus4", "aug7"],
+    "items": ["7", "7sus4", "aug7"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-check-four",
+    "skill": "BUILD_CHORDS",
+    "title": "Every chord of four notes",
+    "explanation": "All the 7th and 6th chords, from any key.",
+    "items": ["7", "maj7", "m7", "m7b5", "dim7", "6", "m6", "mM7", "7sus4", "aug7"],
+    "blackRoots": true,
+    "checkpoint": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-add-ninth",
+    "skill": "BUILD_CHORDS",
+    "title": "Added 9th: add9",
+    "mood": "The 2nd, an octave up",
+    "explanation": "The 9th is the same note as the 2nd. Cadd9 is a major chord with a D: C, E, G, D. There is no 7th in it, unlike in C9.",
+    "newItems": ["add9"],
+    "items": ["major", "add9", "sus2"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-ninth",
+    "skill": "BUILD_CHORDS",
+    "title": "Dominant 9th: 9",
+    "mood": "Five notes",
+    "explanation": "C9 is C7 with a 9th on top: C, E, G, B♭, D. A 9 without add always brings the minor 7th along.",
+    "newItems": ["9"],
+    "items": ["7", "add9", "9"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-ninths",
+    "skill": "BUILD_CHORDS",
+    "title": "maj9 and m9",
+    "mood": "The 7th comes along",
+    "explanation": "Cmaj9 is Cmaj7 with a D, and Cm9 is Cm7 with a D. Build the 7th chord and add the note a whole step above the root.",
+    "newItems": ["maj9", "m9"],
+    "items": ["9", "maj9", "m9"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-flat-ninth",
+    "skill": "BUILD_CHORDS",
+    "title": "Dominant flat 9th: 7♭9",
+    "mood": "A half step above the root",
+    "explanation": "C7♭9 is C7 with a D♭: C, E, G, B♭, D♭. Without its root it is a diminished 7th chord.",
+    "newItems": ["7b9"],
+    "items": ["7", "9", "7b9"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-check-five",
+    "skill": "BUILD_CHORDS",
+    "title": "The 9th chords",
+    "explanation": "Added, dominant, major, minor and flat, from any key.",
+    "items": ["add9", "9", "maj9", "m9", "7b9"],
+    "blackRoots": true,
+    "checkpoint": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-chords-master",
+    "skill": "BUILD_CHORDS",
+    "title": "Chord building master",
+    "explanation": "Every chord in the book, on any key.",
+    "items": ["major", "minor", "dim", "aug", "sus4", "sus2", "7", "maj7", "m7", "m7b5", "dim7", "6", "m6", "mM7", "7sus4", "aug7", "add9", "9", "maj9", "m9", "7b9"],
+    "blackRoots": true,
+    "questions": 30,
+    "passPercent": 90,
+    "checkpoint": true,
+    "yesNoQuestions": 0
+  }
+]

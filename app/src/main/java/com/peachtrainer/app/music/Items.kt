@@ -23,12 +23,17 @@ enum class Skill(val label: String, val question: String, val family: Family = F
     BARRE("Barre chords", "Which chord is this?", Family.GUITAR),
     READING("Reading notes", "Which note is this?", Family.THEORY),
     WRITTEN_INTERVALS("Written intervals", "Which interval is this?", Family.THEORY),
+    BUILD_INTERVALS("Building intervals", "Which key is it?", Family.THEORY),
     WRITTEN_CHORDS("Written chords", "What chord is this?", Family.THEORY),
+    BUILD_CHORDS("Building chords", "Which keys are in it?", Family.THEORY),
     WRITTEN_SCALES("Written scales", "Which scale is this?", Family.THEORY),
     KEYS("Keys", "Which key is this?", Family.THEORY);
 
     /** Whether questions are shown instead of played. */
     val isSeen: Boolean get() = family != Family.EAR
+
+    /** Whether the answer is given on the keys of a piano. */
+    val isBuilt: Boolean get() = this == BUILD_INTERVALS || this == BUILD_CHORDS
 
     /** Everything this trainer can ask, in teaching order. */
     val items: List<Item> get() = ITEMS.getValue(this)
@@ -174,7 +179,7 @@ data class ProgressionItem(
     }
 }
 
-private fun withArticle(words: String) = (if (words.first() in "aeio") "an " else "a ") + words
+internal fun withArticle(words: String) = (if (words.first() in "aeio") "an " else "a ") + words
 
 private val INTERVALS = listOf(
     "Minor 2nd", "Major 2nd", "Minor 3rd", "Major 3rd", "Perfect 4th", "Tritone",
@@ -318,7 +323,9 @@ private val ITEMS: Map<Skill, List<Item>> = mapOf(
     Skill.BARRE to BARRE_CHORDS,
     Skill.READING to WRITTEN_NOTES,
     Skill.WRITTEN_INTERVALS to WRITTEN_INTERVALS,
+    Skill.BUILD_INTERVALS to BUILT_INTERVALS,
     Skill.WRITTEN_CHORDS to writtenChords(CHORDS),
+    Skill.BUILD_CHORDS to builtChords(CHORDS),
     Skill.WRITTEN_SCALES to writtenScales(SCALES),
     Skill.KEYS to KEYS,
 )

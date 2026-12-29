@@ -2,10 +2,14 @@ package com.peachtrainer.app.training
 
 import com.peachtrainer.app.lessons.Ask
 import com.peachtrainer.app.lessons.Lesson
+import com.peachtrainer.app.music.BuiltItem
 import com.peachtrainer.app.music.Item
 import com.peachtrainer.app.music.Picture
 import com.peachtrainer.app.music.Prompt
 import com.peachtrainer.app.music.Skill
+import com.peachtrainer.app.music.Written
+import com.peachtrainer.app.music.keysAround
+import com.peachtrainer.app.music.pitchClass
 import com.peachtrainer.app.sound.NoteEvent
 import kotlin.random.Random
 
@@ -50,10 +54,37 @@ sealed interface Question {
     ) : Question {
         val answerIsYes: Boolean get() = sounding == asked
     }
+
+    /** "Which note is a minor 3rd above E♭?" or "Build Cm7", answered on the keys of a piano. */
+    data class Build(override val lesson: Lesson, override val sounding: String, override val prompt: Prompt) : Question {
+        val item: BuiltItem get() = skill.item(sounding) as BuiltItem
+
+        /** The keys on screen, as MIDI numbers. */
+        val keys: IntRange get() = keysAround(prompt.start, prompt.play)
+
+        /** An interval is answered with one key, a chord with several. */
+        val isOneKey: Boolean get() = skill == Skill.BUILD_INTERVALS
+
+        /** The right keys, each with its note. What lies above the last key is taken an octave lower. */
+        val wanted: Map<Int, Written> get() = wantedFor(item)
+
+        private fun wantedFor(item: BuiltItem) = item.wanted(prompt).associateBy { if (it.midi > keys.last) it.midi - 12 else it.midi }
+
+        /** The notes of a chord may be in any octave, and more than once. */
+        fun isAnswer(pressed: Set<Int>, item: BuiltItem = this.item): Boolean =
+            if (isOneKey) pressed == wantedFor(item).keys else pressed.map(::pitchClass).toSet() == wantedFor(item).keys.map(::pitchClass).toSet()
+
+        /** What was built instead, if it has a name. One from the same lesson is more likely to be meant. */
+        fun mistakenFor(pressed: Set<Int>): String? =
+            skill.items.sortedByDescending { it.id in lesson.items }.firstOrNull { isAnswer(pressed, it as BuiltItem) }?.id
+    }
 }
 
-/** [item] is what the question was about, for mastery. [given] is the wrong item chosen, if one was. */
-data class Answer(val question: Question, val correct: Boolean, val item: String, val given: String?)
+/**
+ * [item] is what the question was about, for mastery. [given] is the wrong item chosen, if one was.
+ * [pressed] are the piano keys of a [Question.Build].
+ */
+data class Answer(val question: Question, val correct: Boolean, val item: String, val given: String?, val pressed: Set<Int> = emptySet())
 
 /** Decides what a run of questions is about. */
 interface QuestionSource {
@@ -132,7 +163,7 @@ class Drill(private val source: QuestionSource, private val random: Random = Ran
     }
 
     fun choose(item: String): Answer {
-        val question = checkNotNull(current).also { check(it !is Question.YesNo) }
+        val question = checkNotNull(current).also { check(it is Question.Choice || it is Question.Find) }
         val correct = item == question.sounding
         return record(Answer(question, correct, question.sounding, item.takeUnless { correct }))
     }
@@ -142,6 +173,12 @@ class Drill(private val source: QuestionSource, private val random: Random = Ran
         val correct = yes == question.answerIsYes
         // Saying "no" to a C is about C, and so is saying "yes" to something else.
         return record(Answer(question, correct, question.asked, question.asked.takeIf { !correct && yes }))
+    }
+
+    fun build(pressed: Set<Int>): Answer {
+        val question = current as Question.Build
+        val correct = question.isAnswer(pressed)
+        return record(Answer(question, correct, question.sounding, if (correct) null else question.mistakenFor(pressed), pressed))
     }
 
     /** Moves on to the next question, or to null at the end. */
@@ -193,6 +230,7 @@ class Drill(private val source: QuestionSource, private val random: Random = Ran
 
     private fun ask(topic: Topic): Question {
         val lesson = topic.lesson
+        if (lesson.skill.isBuilt) return Question.Build(lesson, topic.item, lesson.prompt(random, topic.item))
         if (topic.yesNo) {
             val sounding = if (random.nextBoolean()) topic.item else otherItem(topic)
             return Question.YesNo(lesson, sounding, lesson.prompt(random, sounding), asked = topic.item)

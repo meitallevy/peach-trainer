@@ -87,7 +87,7 @@ fun EditorScreen(
                 Stepper("Questions", lesson.questions, 5..60, 5) {
                     lesson = lesson.copy(questions = it, yesNoQuestions = minOf(lesson.yesNoQuestions, it))
                 }
-                Stepper("Yes/no questions first", lesson.yesNoQuestions, 0..lesson.questions, 1) { lesson = lesson.copy(yesNoQuestions = it) }
+                if (!lesson.skill.isBuilt) Stepper("Yes/no questions first", lesson.yesNoQuestions, 0..lesson.questions, 1) { lesson = lesson.copy(yesNoQuestions = it) }
                 Stepper("Pass mark", lesson.passPercent, 50..100, 5, "%") { lesson = lesson.copy(passPercent = it) }
             }
             lesson.tunes.forEachIndexed { i, tune ->

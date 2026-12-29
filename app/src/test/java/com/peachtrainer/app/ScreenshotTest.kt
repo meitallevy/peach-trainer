@@ -240,9 +240,38 @@ class ScreenshotTest {
     @Config(qualifiers = "w320dp-h568dp-320dpi", fontScale = 1.3f)
     fun smallPhoneWithPictures() = seen("seen-small", "shapes-check-open", "G", given = "C", pictures = listOf("C", "G", "Am", "F"))
 
+    private fun build(name: String, id: String, item: String, index: Int = 0, pressed: Set<Int> = emptySet(), checked: Boolean = false, names: NoteNames = this.names) {
+        val lesson = lesson(id)
+        val question = Question.Build(lesson, item, lesson.prompt(Random(index), item))
+        val answer = if (checked) Answer(question, question.isAnswer(pressed), item, question.mistakenFor(pressed).takeIf { it != item }, pressed) else null
+        show(question.skill) {
+            DrillScreen(
+                DrillState(Run.OfLesson(lesson), question, 8, 20, Timbre.PIANO, canAnswer = true, answer = answer, pressed = pressed, waitsForNext = answer?.correct == false),
+                names, false, {}, {}, {}, {}, {}, {},
+            )
+        }
+        save(name)
+    }
+
+    @Test
+    fun buildInterval() = build("build-interval", "build-intervals-thirds", "m3")
+
+    @Test
+    fun buildIntervalWrong() = build("build-interval-wrong", "build-intervals-master", "d7", index = 5, pressed = setOf(66), checked = true)
+
+    @Test
+    fun buildChord() = build("build-chord", "build-chords-black-sevenths", "m7b5", index = 3, pressed = setOf(61, 64))
+
+    @Test
+    fun buildChordWrong() = build("build-chord-wrong", "build-chords-master", "9", index = 1, pressed = setOf(60, 64, 67), checked = true)
+
+    @Test
+    @Config(qualifiers = "w320dp-h568dp-320dpi", fontScale = 1.3f)
+    fun buildOnSmallPhone() = build("build-small", "build-chords-master", "mM7", index = 2, pressed = setOf(60, 61, 67), checked = true, names = NoteNames(NoteNaming.SOLFEGE))
+
     @Test
     fun seenLessons() {
-        val ids = listOf("fretboard-string-5", "shapes-first", "barre-a-seven", "barre-black-major", "reading-g-a-b", "written-intervals-seconds", "written-chords-dim", "written-scales-harmonic", "keys-minor-sharps")
+        val ids = listOf("fretboard-string-5", "shapes-first", "barre-a-seven", "barre-black-major", "reading-g-a-b", "written-intervals-seconds", "written-chords-dim", "written-scales-harmonic", "keys-minor-sharps", "build-intervals-down-seconds", "build-intervals-fourth-fifth", "build-chords-ninths")
         var shown by mutableStateOf(lesson(ids.first()))
         compose.setContent {
             PeachTheme {

@@ -1,0 +1,249 @@
+[
+  {
+    "id": "build-intervals-seconds",
+    "skill": "BUILD_INTERVALS",
+    "title": "2nds on the keys",
+    "mood": "The very next key, or one further",
+    "explanation": "You get a note and an interval, and tap the other note. A half step is the very next key, black or white, and makes a minor 2nd. Two half steps make a major 2nd. The given note is coloured, so you only have to find the other one.",
+    "newItems": ["m2", "M2"],
+    "items": ["m2", "M2"],
+    "keyNames": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-thirds",
+    "skill": "BUILD_INTERVALS",
+    "title": "3rds on the keys",
+    "mood": "Three or four half steps",
+    "explanation": "Count half steps from the given key, without counting the key itself: three for a minor 3rd, four for a major 3rd. From C, three keys up is E♭ and four is E.",
+    "newItems": ["m3", "M3"],
+    "items": ["m2", "M2", "m3", "M3"],
+    "keyNames": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-fourth-fifth",
+    "skill": "BUILD_INTERVALS",
+    "title": "4ths and 5ths on the keys",
+    "mood": "Five and seven half steps",
+    "explanation": "A perfect 4th is five half steps, a perfect 5th seven. From a white key you nearly always land on another white key. The exceptions are a 4th up from F and a 5th up from B.",
+    "newItems": ["P4", "P5"],
+    "items": ["m3", "M3", "P4", "P5"],
+    "keyNames": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-octave",
+    "skill": "BUILD_INTERVALS",
+    "title": "The octave as a landmark",
+    "mood": "The same key, one group further",
+    "explanation": "Twelve half steps bring you to the key with the same name. Black keys come in groups of two and three, and an octave up you are at the same place in the next group.",
+    "newItems": ["P8"],
+    "items": ["P4", "P5", "P8"],
+    "keyNames": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-no-names",
+    "skill": "BUILD_INTERVALS",
+    "title": "Without names",
+    "mood": "The black keys show the way",
+    "explanation": "From here on the keys have no names, as on a real piano. C is left of the group of two black keys, and F is left of the group of three.",
+    "items": ["m2", "M2", "m3", "M3"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-check-small",
+    "skill": "BUILD_INTERVALS",
+    "title": "Up to the 5th on the keys",
+    "explanation": "Every interval up to the perfect 5th, upwards from a white key.",
+    "items": ["m2", "M2", "m3", "M3", "P4", "P5"],
+    "checkpoint": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-sixths",
+    "skill": "BUILD_INTERVALS",
+    "title": "6ths on the keys",
+    "mood": "One or two past the 5th",
+    "explanation": "Go to the perfect 5th first. One half step further is a minor 6th, two is a major 6th.",
+    "newItems": ["m6", "M6"],
+    "items": ["P5", "m6", "M6"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-sevenths",
+    "skill": "BUILD_INTERVALS",
+    "title": "7ths on the keys",
+    "mood": "Step back from the octave",
+    "explanation": "Go to the octave first. One half step back is a major 7th, two back is a minor 7th.",
+    "newItems": ["m7", "M7"],
+    "items": ["m7", "M7", "P8"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-large",
+    "skill": "BUILD_INTERVALS",
+    "title": "Wide leaps on the keys",
+    "mood": "5th to octave",
+    "explanation": "All the wide ones. Start from the 5th or from the octave, whichever is closer.",
+    "items": ["P5", "m6", "M6", "m7", "M7", "P8"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-tritone",
+    "skill": "BUILD_INTERVALS",
+    "title": "The tritone on the keys",
+    "mood": "One key, two names",
+    "explanation": "Six half steps, exactly half an octave. An augmented 4th and a diminished 5th are the same key, only written differently: from C it is F♯ or G♭.",
+    "newItems": ["A4", "d5"],
+    "items": ["P4", "A4", "d5", "P5"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-check-up",
+    "skill": "BUILD_INTERVALS",
+    "title": "Every interval upwards",
+    "explanation": "All thirteen, from the minor 2nd to the octave, upwards from any white key.",
+    "items": ["m2", "M2", "m3", "M3", "P4", "A4", "d5", "P5", "m6", "M6", "m7", "M7", "P8"],
+    "checkpoint": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-down-seconds",
+    "skill": "BUILD_INTERVALS",
+    "title": "2nds and 3rds down",
+    "mood": "Now to the left",
+    "explanation": "Below means to the left. The counting is the same: a minor 3rd below E is three half steps down, at C♯.",
+    "items": ["m2", "M2", "m3", "M3"],
+    "play": ["DOWN"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-down-fourth-fifth",
+    "skill": "BUILD_INTERVALS",
+    "title": "4ths and 5ths down",
+    "mood": "Turned around",
+    "explanation": "A 5th down lands on the same note as a 4th up, one octave lower. That helps if you know one of them better.",
+    "items": ["P4", "P5", "P8"],
+    "play": ["DOWN"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-down-wide",
+    "skill": "BUILD_INTERVALS",
+    "title": "Wide leaps down",
+    "mood": "6ths and 7ths to the left",
+    "explanation": "Go down an octave and come back up: one half step for a major 7th, two for a minor 7th. For the 6ths, go two or one past the 5th.",
+    "items": ["m6", "M6", "m7", "M7"],
+    "play": ["DOWN"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-check-down",
+    "skill": "BUILD_INTERVALS",
+    "title": "Every interval downwards",
+    "explanation": "All thirteen again, this time below the given note.",
+    "items": ["m2", "M2", "m3", "M3", "P4", "A4", "d5", "P5", "m6", "M6", "m7", "M7", "P8"],
+    "play": ["DOWN"],
+    "checkpoint": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-both",
+    "skill": "BUILD_INTERVALS",
+    "title": "Up or down",
+    "mood": "Read the question twice",
+    "explanation": "Above or below changes from question to question. Look at the direction before you count.",
+    "items": ["m2", "M2", "m3", "M3", "P4", "P5"],
+    "play": ["UP", "DOWN"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-both-wide",
+    "skill": "BUILD_INTERVALS",
+    "title": "Up or down, wide",
+    "mood": "Direction first, then the distance",
+    "explanation": "The same with the wide ones.",
+    "items": ["A4", "d5", "m6", "M6", "m7", "M7", "P8"],
+    "play": ["UP", "DOWN"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-black",
+    "skill": "BUILD_INTERVALS",
+    "title": "From a black key",
+    "mood": "Small steps from B♭, F♯ and friends",
+    "explanation": "The number of half steps never changes, so count exactly as before. Two black keys side by side are two half steps apart, except across the gap between the groups, where it is three.",
+    "items": ["m2", "M2", "m3", "M3"],
+    "play": ["UP", "DOWN"],
+    "blackRoots": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-black-mid",
+    "skill": "BUILD_INTERVALS",
+    "title": "4ths and 5ths from a black key",
+    "mood": "Black to black, mostly",
+    "explanation": "From a black key a perfect 4th or 5th usually ends on a black key too. The exceptions are a 4th up from F♯, a 5th up from B♭, and the same pairs downwards.",
+    "items": ["P4", "A4", "d5", "P5"],
+    "play": ["UP", "DOWN"],
+    "blackRoots": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-black-wide",
+    "skill": "BUILD_INTERVALS",
+    "title": "Wide leaps from a black key",
+    "mood": "6ths, 7ths and octaves",
+    "explanation": "Octave and 5th are your landmarks here as well.",
+    "items": ["m6", "M6", "m7", "M7", "P8"],
+    "play": ["UP", "DOWN"],
+    "blackRoots": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-check-any",
+    "skill": "BUILD_INTERVALS",
+    "title": "From any key",
+    "explanation": "All thirteen intervals, up and down, from every key.",
+    "items": ["m2", "M2", "m3", "M3", "P4", "A4", "d5", "P5", "m6", "M6", "m7", "M7", "P8"],
+    "play": ["UP", "DOWN"],
+    "blackRoots": true,
+    "checkpoint": true,
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-aug-dim",
+    "skill": "BUILD_INTERVALS",
+    "title": "Augmented and diminished on the keys",
+    "mood": "Stretched and squeezed",
+    "explanation": "An augmented interval is a half step wider than the major or perfect one, and a diminished one a half step narrower than the minor or perfect one. An augmented 2nd is three half steps, a diminished 4th four, an augmented 5th eight and a diminished 7th nine.",
+    "newItems": ["A2", "d4", "A5", "d7"],
+    "items": ["A2", "d4", "A5", "d7"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-twins",
+    "skill": "BUILD_INTERVALS",
+    "title": "Same key, other name",
+    "mood": "Two ways to say it",
+    "explanation": "The pairs that share a key: augmented 2nd and minor 3rd, diminished 4th and major 3rd, augmented 5th and minor 6th, diminished 7th and major 6th.",
+    "items": ["A2", "m3", "d4", "M3", "A5", "m6", "d7", "M6"],
+    "play": ["UP", "DOWN"],
+    "yesNoQuestions": 0
+  },
+  {
+    "id": "build-intervals-master",
+    "skill": "BUILD_INTERVALS",
+    "title": "Interval building master",
+    "explanation": "Every interval, up and down, from any key.",
+    "items": ["m2", "M2", "m3", "M3", "P4", "A4", "d5", "P5", "m6", "M6", "m7", "M7", "P8", "A2", "d4", "A5", "d7"],
+    "play": ["UP", "DOWN"],
+    "blackRoots": true,
+    "questions": 30,
+    "passPercent": 90,
+    "checkpoint": true,
+    "yesNoQuestions": 0
+  }
+]

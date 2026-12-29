@@ -16,6 +16,7 @@ val shippedLessons: Map<Skill, List<Lesson>> = Skill.entries.associateWith { ski
 
 fun Drill.answer(correctly: Boolean): Answer = when (val question = checkNotNull(current)) {
     is Question.YesNo -> answerYesNo(question.answerIsYes == correctly)
+    is Question.Build -> build(if (correctly) question.wanted.keys else setOf(question.prompt.start.midi))
     is Question.Choice, is Question.Find ->
         choose(if (correctly) question.sounding else question.options.first { it.id != question.sounding }.id)
 }

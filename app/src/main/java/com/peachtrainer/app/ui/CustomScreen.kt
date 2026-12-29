@@ -109,6 +109,15 @@ fun SoundOptions(lesson: Lesson, onChange: (Lesson) -> Unit) {
             PlayOptions(lesson, listOf(Play.UP to "Up", Play.DOWN to "Down", Play.TOGETHER to "Together"), onChange, "Direction")
             ClefOptions(lesson, onChange)
         }
+        Skill.BUILD_INTERVALS -> {
+            PlayOptions(lesson, listOf(Play.UP to "Up", Play.DOWN to "Down"), onChange, "Direction")
+            StartOptions(lesson, onChange)
+            KeyNameOptions(lesson, onChange)
+        }
+        Skill.BUILD_CHORDS -> {
+            StartOptions(lesson, onChange)
+            KeyNameOptions(lesson, onChange)
+        }
         Skill.WRITTEN_CHORDS -> {
             AskOptions(lesson, "Name it", "Find it", onChange)
             WritingOptions(lesson, onChange)
@@ -167,10 +176,19 @@ private fun WritingOptions(lesson: Lesson, onChange: (Lesson) -> Unit) {
             ChoiceChip(writing.label, writing in lesson.writing, { onChange(lesson.copy(writing = lesson.writing.toggled(writing))) })
         }
     }
-    OptionCard("Starts on") {
-        ChoiceChip("White keys", !lesson.blackRoots, { onChange(lesson.copy(blackRoots = false)) }, single = true)
-        ChoiceChip("Any key", lesson.blackRoots, { onChange(lesson.copy(blackRoots = true)) }, single = true)
-    }
+    StartOptions(lesson, onChange)
+}
+
+@Composable
+private fun StartOptions(lesson: Lesson, onChange: (Lesson) -> Unit) = OptionCard("Starts on") {
+    ChoiceChip("White keys", !lesson.blackRoots, { onChange(lesson.copy(blackRoots = false)) }, single = true)
+    ChoiceChip("Any key", lesson.blackRoots, { onChange(lesson.copy(blackRoots = true)) }, single = true)
+}
+
+@Composable
+private fun KeyNameOptions(lesson: Lesson, onChange: (Lesson) -> Unit) = OptionCard("Names on the white keys") {
+    ChoiceChip("Hidden", !lesson.keyNames, { onChange(lesson.copy(keyNames = false)) }, single = true)
+    ChoiceChip("Shown", lesson.keyNames, { onChange(lesson.copy(keyNames = true)) }, single = true)
 }
 
 @Composable

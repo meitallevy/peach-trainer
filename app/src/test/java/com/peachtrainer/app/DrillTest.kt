@@ -3,7 +3,10 @@ package com.peachtrainer.app
 import com.peachtrainer.app.lessons.Ask
 import com.peachtrainer.app.lessons.Lesson
 import com.peachtrainer.app.music.Octave
+import com.peachtrainer.app.music.Play
+import com.peachtrainer.app.music.Prompt
 import com.peachtrainer.app.music.Skill
+import com.peachtrainer.app.music.Written
 import com.peachtrainer.app.training.Drill
 import com.peachtrainer.app.training.LessonSource
 import com.peachtrainer.app.training.Mastery
@@ -14,6 +17,7 @@ import com.peachtrainer.app.training.SkillProgress
 import com.peachtrainer.app.training.planSession
 import com.peachtrainer.app.training.starsFor
 import java.util.concurrent.TimeUnit
+import kotlin.math.abs
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -154,6 +158,7 @@ class DrillTest {
                 when (question) {
                     is Question.Find -> assertEquals("${lesson.id} ${question.pictures}", question.pictures.size, alike)
                     is Question.Choice -> assertTrue("${lesson.id} ${question.sounding}", alike >= 3)
+                    is Question.Build -> error("Nothing is built here")
                     is Question.YesNo -> assertEquals(lesson.id, lookOf(question, question.asked), lookOf(question, question.sounding))
                 }
             }
@@ -167,6 +172,50 @@ class DrillTest {
                 val look = lookOf(question, question.sounding)
                 if (question.pictures.isEmpty() || lesson.choices(question.sounding).count { it.look == look } < 2) continue
                 assertTrue("${lesson.id} ${question.sounding} in ${question.pictures}", question.pictures.count { lookOf(question, it) == look } >= 2)
+            }
+        }
+    }
+
+    private fun build(skill: Skill, item: String, start: Written, play: Play = Play.UP) =
+        Question.Build(shippedLessons.getValue(skill).last(), item, Prompt(start.midi, play, start = start))
+
+    @Test
+    fun `an interval is one key in the right direction`() {
+        val eFlat = Written(30, -1)
+        val up = build(Skill.BUILD_INTERVALS, "m3", eFlat)
+        assertEquals(mapOf(66 to Written(32, -1)), up.wanted)
+        assertTrue(up.isAnswer(setOf(66)))
+        assertEquals("M3", up.mistakenFor(setOf(67)))
+        assertNull(up.mistakenFor(setOf(60)))
+        val down = build(Skill.BUILD_INTERVALS, "m3", Written(37, -1), Play.DOWN)
+        assertEquals(setOf(72), down.wanted.keys)
+        assertFalse(down.isAnswer(setOf(60)))
+        // The same key has two names, and each is right for its own question.
+        assertTrue(build(Skill.BUILD_INTERVALS, "A4", Written(28)).isAnswer(setOf(66)))
+        assertTrue(build(Skill.BUILD_INTERVALS, "d5", Written(28)).isAnswer(setOf(66)))
+    }
+
+    @Test
+    fun `a chord needs all of its notes, in any octave`() {
+        val minorSeventh = build(Skill.BUILD_CHORDS, "m7", Written(28))
+        assertEquals(setOf(60, 63, 67, 70), minorSeventh.wanted.keys)
+        assertTrue(minorSeventh.isAnswer(setOf(60, 63, 67, 70)))
+        assertTrue(minorSeventh.isAnswer(setOf(72, 60, 75, 67, 70)))
+        assertFalse(minorSeventh.isAnswer(setOf(60, 63, 67)))
+        assertFalse(minorSeventh.isAnswer(setOf(60, 63, 67, 70, 62)))
+        assertEquals("minor", minorSeventh.mistakenFor(setOf(60, 63, 67)))
+        assertNull(minorSeventh.mistakenFor(setOf(60, 61)))
+    }
+
+    @Test
+    fun `whatever has to be built fits on the keys that are shown`() {
+        for (skill in listOf(Skill.BUILD_INTERVALS, Skill.BUILD_CHORDS)) for (lesson in shippedLessons.getValue(skill)) repeat(20) { seed ->
+            for (question in drill(lesson, seed).runAll().answers.map { it.question as Question.Build }) {
+                val what = "${lesson.id} ${question.sounding} ${question.prompt}"
+                assertTrue(what, question.prompt.start.midi in question.keys && question.wanted.keys.all { it in question.keys })
+                assertEquals(what, question.item.wanted(question.prompt).size, question.wanted.size)
+                assertTrue(what, question.wanted.all { (midi, note) -> (note.midi - midi) % 12 == 0 && abs(note.alter) <= 2 })
+                assertTrue(what, question.isAnswer(question.wanted.keys))
             }
         }
     }

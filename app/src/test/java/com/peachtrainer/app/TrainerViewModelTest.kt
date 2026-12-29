@@ -79,6 +79,10 @@ class TrainerViewModelTest {
     private fun answer(correctly: Boolean) {
         when (val question = drill!!.question) {
             is Question.YesNo -> model.answerYesNo(question.answerIsYes == correctly)
+            is Question.Build -> {
+                for (midi in if (correctly) question.wanted.keys else setOf(question.prompt.start.midi)) model.pressKey(midi)
+                model.checkKeys()
+            }
             is Question.Choice, is Question.Find ->
                 model.choose(if (correctly) question.sounding else question.options.first { it.id != question.sounding }.id)
         }
@@ -232,6 +236,40 @@ class TrainerViewModelTest {
             if (skill.family == Family.GUITAR) assertEquals(Timbre.GUITAR, played.single().second)
             model.back()
         }
+    }
+
+    private fun buildQuestion(skill: Skill): Question.Build {
+        model.start(Run.OfLesson(shippedLessons.getValue(skill).last()))
+        waitFor("a question") { drill?.canAnswer == true && drill?.question?.skill == skill }
+        return drill!!.question as Question.Build
+    }
+
+    @Test
+    fun `one key answers an interval`() {
+        val question = buildQuestion(Skill.BUILD_INTERVALS)
+        model.pressKey(question.wanted.keys.single())
+        assertTrue(drill!!.answer!!.correct)
+        assertTrue(played.isEmpty())
+        model.pressKey(60)
+        waitFor("the key") { played.size == 1 }
+        assertEquals(listOf(60), played.single().first.map { it.midi })
+        assertTrue("listening stops it from moving on", drill!!.waitsForNext)
+    }
+
+    @Test
+    fun `chord keys can be taken back until they are checked`() {
+        val question = buildQuestion(Skill.BUILD_CHORDS)
+        model.checkKeys()
+        assertNull("nothing chosen yet", drill!!.answer)
+        val wrong = question.keys.first { midi -> question.wanted.keys.none { (it - midi) % 12 == 0 } }
+        for (midi in question.wanted.keys.toList() + wrong + wrong) model.pressKey(midi)
+        assertEquals(question.wanted.keys, drill!!.pressed)
+        assertNull(drill!!.answer)
+        model.checkKeys()
+        assertTrue(drill!!.answer!!.correct)
+        model.replayQuestion()
+        waitFor("the chord") { played.size == 1 }
+        assertEquals(question.soundOf(question.sounding), played.single().first)
     }
 
     @Test
