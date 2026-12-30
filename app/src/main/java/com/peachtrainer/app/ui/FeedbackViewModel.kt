@@ -110,7 +110,7 @@ fun placeOf(screen: Screen, model: TrainerViewModel): String = when (screen) {
             is Question.Build -> "asked to build `${question.sounding}` from `${question.prompt.start}`${answer?.let { ", pressed ${it.pressed.sorted()} for ${question.wanted.keys.sorted()}" }.orEmpty()}"
             is Question.Find -> "asked to find `${question.sounding}`${question.pictures.takeIf { it.isNotEmpty() }?.let { " among $it" }.orEmpty()}"
         }
-        val given = answer?.let { if (it.correct) ", answered right" else ", answered wrong" + it.given?.let { item -> " with `$item`" }.orEmpty() }
+        val given = answer?.let { if (it.skipped) ", skipped" else if (it.correct) ", answered right" else ", answered wrong" + it.given?.let { item -> " with `$item`" }.orEmpty() }
         "Drill in ${question.skill.label}, lesson `${question.lesson.id}`, question $number of $total, $asked${given.orEmpty()}, ${timbre.label}, `${question.prompt}`"
     }
     is Screen.Results -> "Results, ${screen.result.correct} of ${screen.result.total} right"
