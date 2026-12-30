@@ -32,6 +32,7 @@ import com.peachtrainer.app.music.NoteNames
 import com.peachtrainer.app.music.NoteNaming
 import com.peachtrainer.app.music.Prompt
 import com.peachtrainer.app.music.Skill
+import com.peachtrainer.app.music.Written
 import com.peachtrainer.app.sound.Timbre
 import com.peachtrainer.app.training.Answer
 import com.peachtrainer.app.training.Question
@@ -66,6 +67,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -251,6 +253,37 @@ class ScreenshotTest {
             )
         }
         save(name)
+    }
+
+    private fun skipped(name: String, question: Question) {
+        drill(question, Answer(question, false, question.sounding, null, skipped = true))
+        save(name)
+    }
+
+    @Test
+    fun skippedFind() {
+        val lesson = lesson("written-intervals-together")
+        skipped("skipped-find", Question.Find(lesson, "m2", lesson.prompt(Random(0), "m2"), listOf("m2", "M3", "P5", "M2")))
+    }
+
+    @Test
+    fun skippedKey() {
+        val lesson = lesson("build-intervals-master")
+        skipped("skipped-key", Question.Build(lesson, "M6", lesson.prompt(Random(4), "M6")))
+    }
+
+    /** As much room as is left on Meital's phone, between the camera and the navigation bar. */
+    @Test
+    @Config(qualifiers = "w411dp-h800dp-420dpi")
+    fun theWholeStaffIsVisible() {
+        val lesson = lesson("written-intervals-check-staff")
+        val question = Question.Choice(lesson, "A4", Prompt(57, start = Written(33)))
+        drill(question)
+        val staff = compose.onNodeWithContentDescription("Staff", substring = true)
+        val full = staff.fetchSemanticsNode()
+        assertEquals("nothing is cut off", full.size.height.toFloat(), full.boundsInRoot.height, 1f)
+        assertTrue("and it can still be read", full.size.height > 90 * 2.6f)
+        save("staff-fits")
     }
 
     @Test

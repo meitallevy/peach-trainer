@@ -209,7 +209,8 @@ fun StaffView(staff: Picture.Staff, modifier: Modifier = Modifier, minGaps: Floa
     val signature = abs(staff.fifths)
     val noteWidth = if (staff.groups.size > 3) 3.3f else 4f
     val width = 4f + signature * 1.05f + staff.groups.size * noteWidth + if (staff.groups.isEmpty()) 1.5f else 0.5f
-    Canvas(modifier.fillMaxWidth().aspectRatio(max(width, minGaps) / (halfGaps / 2f)).semantics { contentDescription = description }) {
+    // As wide as possible, or narrower where the height is limited.
+    Canvas(modifier.aspectRatio(max(width, minGaps) / (halfGaps / 2f)).semantics { contentDescription = description }) {
         val gap = size.height / (halfGaps / 2f)
         val y = { step: Int -> (highest - step) * gap / 2 }
         val line = max(1f, gap * 0.1f)

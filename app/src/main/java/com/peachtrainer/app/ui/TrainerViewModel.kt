@@ -235,6 +235,13 @@ class TrainerViewModel(
         if (pressed.isNotEmpty()) answer { if (it.current is Question.Build) it.build(pressed) else null }
     }
 
+    /** Shows the right answer, except in the placement test, which only wants to know what is known. */
+    fun skip() {
+        answer { it.skip() }
+        val state = (_screen.value as? Screen.DrillRun)?.state ?: return
+        if (state.run is Run.Placement && state.answer?.skipped == true) nextQuestion()
+    }
+
     private fun answer(give: (Drill) -> Answer?) {
         val run = drill ?: return
         val state = (_screen.value as? Screen.DrillRun)?.state ?: return

@@ -14,6 +14,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,6 +39,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -70,6 +72,7 @@ fun DrillScreen(
     onNext: () -> Unit,
     onKey: (Int) -> Unit = {},
     onCheck: () -> Unit = {},
+    onSkip: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().padding(bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.padding(start = 8.dp, end = 20.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -89,11 +92,7 @@ fun DrillScreen(
             Text(if (isPlacement) state.question.skill.label else "${state.number}/${state.total}", style = MaterialTheme.typography.labelLarge, color = Peach.Quiet)
         }
 
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
+        QuestionArea(Modifier.weight(1f).padding(horizontal = 20.dp)) {
             val title = when (val question = state.question) {
                 is Question.Choice -> when ((question.skill.item(question.sounding) as? KeyItem)?.minor) {
                     true -> "Which minor key is this?"
@@ -107,14 +106,15 @@ fun DrillScreen(
                 is Question.Build -> buildTitle(question, names)
                 is Question.YesNo -> "Is this ${question.skill.item(question.asked).phrase(names)}?"
             }
-            Text(title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(20.dp))
-            if (state.question is Question.Build) {
-                BuiltNotes(state, names, onReplay)
-            } else if (state.question.skill.isSeen) {
-                ShownPicture(state, names)
-            } else {
-                SoundWave(isPlaying, Modifier.fillMaxWidth().height(90.dp).clickable(onClickLabel = "Play again", onClick = onReplay))
+            Text(title, Modifier.padding(bottom = 16.dp), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+            Box(contentAlignment = Alignment.Center) {
+                if (state.question is Question.Build) {
+                    BuiltNotes(state, names, onReplay)
+                } else if (state.question.skill.isSeen) {
+                    ShownPicture(state, names)
+                } else {
+                    SoundWave(isPlaying, Modifier.fillMaxWidth().height(90.dp).clickable(onClickLabel = "Play again", onClick = onReplay))
+                }
             }
             Text(
                 when {
@@ -125,6 +125,7 @@ fun DrillScreen(
                     state.canAnswer -> "Tap the wave to hear it again"
                     else -> "Listen…"
                 },
+                Modifier.padding(top = 4.dp),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Peach.Quiet,
             )
@@ -135,7 +136,12 @@ fun DrillScreen(
             if (answer != null) {
                 Feedback(answer, names, state.waitsForNext, onNext)
             } else if ((state.question as? Question.Build)?.isOneKey == false) {
-                ChunkyButton("Check", onCheck, Modifier.fillMaxWidth(), enabled = state.pressed.isNotEmpty())
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    ChunkyButton("Skip", onSkip, Modifier.weight(1f), quiet = true)
+                    ChunkyButton("Check", onCheck, Modifier.weight(2f), enabled = state.pressed.isNotEmpty())
+                }
+            } else {
+                ChunkyButton("Skip", onSkip, Modifier.width(140.dp), quiet = true, enabled = state.canAnswer)
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -155,6 +161,34 @@ fun DrillScreen(
     }
 }
 
+/**
+ * The title, what the question shows and a hint, in the middle of the free space. The picture shrinks
+ * until all of it can be seen. Only where it would get too small to read, the area scrolls.
+ */
+@Composable
+private fun QuestionArea(modifier: Modifier, content: @Composable () -> Unit) {
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val free = constraints.maxHeight
+        Layout(content, Modifier.verticalScroll(rememberScrollState())) { (title, picture, hint), constraints ->
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            val above = title.measure(loose)
+            val below = hint.measure(loose)
+            val room = maxOf(free - above.height - below.height, SMALLEST_PICTURE.roundToPx())
+            val shown = picture.measure(loose.copy(maxHeight = room))
+            val used = above.height + shown.height + below.height
+            layout(constraints.maxWidth, maxOf(free, used)) {
+                var y = (maxOf(free, used) - used) / 2
+                for (part in listOf(above, shown, below)) {
+                    part.placeRelative((constraints.maxWidth - part.width) / 2, y)
+                    y += part.height
+                }
+            }
+        }
+    }
+}
+
+private val SMALLEST_PICTURE = 110.dp
+
 /** A yes or no question shows the possible sounds only once it stops to wait for the user. */
 private val DrillState.canHearOptions get() = answer != null && waitsForNext
 
@@ -169,7 +203,7 @@ private fun ShownPicture(state: DrillState, names: NoteNames) {
             val name = if (state.answer == null) "" else question.skill.item(question.sounding).name(names)
             Fretboard(frets, listOf(Dot(picture.string, picture.fret, LocalAccent.current.main, name)), Modifier.fillMaxWidth())
         }
-        is Picture.Shape -> PeachCard(Modifier.widthIn(max = 230.dp)) { PictureView(picture, names, frets) }
+        is Picture.Shape -> PeachCard(Modifier.widthIn(max = 230.dp)) { PictureView(picture, names, frets, Modifier.align(Alignment.CenterHorizontally)) }
         is Picture.Staff -> PeachCard { StaffView(picture, Modifier.align(Alignment.CenterHorizontally), minGaps = 17f) }
         else -> PeachCard { PictureView(picture, names, frets, Modifier.align(Alignment.CenterHorizontally)) }
     }
@@ -300,6 +334,7 @@ private fun Feedback(answer: Answer, names: NoteNames, waitsForNext: Boolean, on
     if (question is Question.Build) return BuildFeedback(question, answer, names, waitsForNext, onNext)
     val given = answer.given?.takeIf { question is Question.Find }?.let { skill.item(it).phrase(names) }
     val text = when {
+        answer.skipped && question is Question.Find -> SKIPPED
         // What it should have been is marked in green.
         given != null -> "That’s $given"
         question is Question.Find -> "Right!"
@@ -307,8 +342,10 @@ private fun Feedback(answer: Answer, names: NoteNames, waitsForNext: Boolean, on
         question is Question.YesNo && !question.answerIsYes -> "Right, that was $played"
         else -> "Right, it’s $played"
     }
-    FeedbackText(text, answer.correct, waitsForNext, onNext)
+    FeedbackText(text, answer, waitsForNext, onNext)
 }
+
+private const val SKIPPED = "It’s the one in green"
 
 @Composable
 private fun BuildFeedback(question: Question.Build, answer: Answer, names: NoteNames, waitsForNext: Boolean, onNext: () -> Unit) {
@@ -317,20 +354,21 @@ private fun BuildFeedback(question: Question.Build, answer: Answer, names: NoteN
     val text = when {
         answer.correct -> if (question.isOneKey) "Right!" else "Right, it’s ${question.item.phrase(names)}"
         given != null -> "That’s $given"
+        answer.skipped -> if (question.isOneKey) SKIPPED else "It’s ${question.item.phrase(names)}"
         !question.isOneKey -> "Not quite. It’s ${question.item.phrase(names)}"
         answer.pressed.single() == question.prompt.start.midi -> "That’s the same note"
         else -> if (isDown) "That’s above it, not below" else "That’s below it, not above"
     }
-    FeedbackText(text, answer.correct, waitsForNext, onNext)
+    FeedbackText(text, answer, waitsForNext, onNext)
 }
 
 @Composable
-private fun FeedbackText(text: String, isRight: Boolean, waitsForNext: Boolean, onNext: () -> Unit) {
+private fun FeedbackText(text: String, answer: Answer, waitsForNext: Boolean, onNext: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text,
             style = MaterialTheme.typography.headlineSmall,
-            color = if (isRight) Peach.Good else Peach.Bad,
+            color = if (answer.correct) Peach.Good else if (answer.skipped) Peach.Ink else Peach.Bad,
             textAlign = TextAlign.Center,
         )
         if (waitsForNext) ChunkyButton("Next", onNext, Modifier.fillMaxWidth())

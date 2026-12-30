@@ -245,6 +245,42 @@ class TrainerViewModelTest {
     }
 
     @Test
+    fun `a skipped question shows the answer and comes back`() {
+        for (skill in Skill.entries) {
+            model.start(Run.OfLesson(shippedLessons.getValue(skill).last()))
+            waitFor("a question") { drill?.canAnswer == true && drill?.question?.skill == skill }
+            val missed = drill!!.question.sounding
+            model.skip()
+            assertTrue(drill!!.answer!!.skipped && !drill!!.answer!!.correct && drill!!.waitsForNext)
+            repeat(2) {
+                val number = drill!!.number
+                model.nextQuestion()
+                waitFor("a question") { drill?.number == number + 1 && drill?.canAnswer == true }
+                answer(correctly = true)
+            }
+            val number = drill!!.number
+            model.nextQuestion()
+            waitFor("the missed one") { drill?.number == number + 1 }
+            assertEquals("$skill", missed, drill!!.question.sounding)
+            model.back()
+        }
+    }
+
+    @Test
+    fun `skipping in the placement test goes straight on`() {
+        model.start(Run.Placement(Family.THEORY))
+        waitFor("a question") { drill?.canAnswer == true }
+        assertEquals(Skill.READING, drill!!.question.skill)
+        model.skip()
+        assertEquals(2, drill!!.number)
+        assertNull(drill!!.answer)
+        model.skip()
+        assertEquals("two are enough to know", Skill.WRITTEN_INTERVALS, drill!!.question.skill)
+        repeat(100) { model.skip() }
+        waitFor("the starting points") { model.screen.value is Screen.Placed }
+    }
+
+    @Test
     fun `one key answers an interval`() {
         val question = buildQuestion(Skill.BUILD_INTERVALS)
         model.pressKey(question.wanted.keys.single())

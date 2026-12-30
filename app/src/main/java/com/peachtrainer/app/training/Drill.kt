@@ -82,9 +82,16 @@ sealed interface Question {
 
 /**
  * [item] is what the question was about, for mastery. [given] is the wrong item chosen, if one was.
- * [pressed] are the piano keys of a [Question.Build].
+ * [pressed] are the piano keys of a [Question.Build]. A [skipped] question counts as not known.
  */
-data class Answer(val question: Question, val correct: Boolean, val item: String, val given: String?, val pressed: Set<Int> = emptySet())
+data class Answer(
+    val question: Question,
+    val correct: Boolean,
+    val item: String,
+    val given: String?,
+    val pressed: Set<Int> = emptySet(),
+    val skipped: Boolean = false,
+)
 
 /** Decides what a run of questions is about. */
 interface QuestionSource {
@@ -179,6 +186,12 @@ class Drill(private val source: QuestionSource, private val random: Random = Ran
         val question = current as Question.Build
         val correct = question.isAnswer(pressed)
         return record(Answer(question, correct, question.sounding, if (correct) null else question.mistakenFor(pressed), pressed))
+    }
+
+    fun skip(): Answer {
+        val question = checkNotNull(current)
+        val item = if (question is Question.YesNo) question.asked else question.sounding
+        return record(Answer(question, correct = false, item, given = null, skipped = true))
     }
 
     /** Moves on to the next question, or to null at the end. */
